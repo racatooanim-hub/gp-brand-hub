@@ -1,0 +1,25 @@
+{
+  "id": "emoji-it-home-e074d6",
+  "name": "Emoji_it_home",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:36.749Z",
+  "updatedAt": "2026-12-04T10:52:43.096Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_it_home.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#62E41C",
+  "bytes": 20240
+}

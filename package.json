@@ -1,0 +1,28 @@
+{
+  "name": "gp-brand-hub",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c green,cyan \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm run dev -w @gp/server",
+    "dev:web": "npm run dev -w @gp/web",
+    "build": "npm run build -w @gp/web",
+    "build:static": "node scripts/build-static.mjs",
+    "start": "npm run build && npm run start -w @gp/server",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p apps/server && tsc --noEmit -p apps/web",
+    "import:legacy": "tsx scripts/import-legacy.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "concurrently": "^9.1.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

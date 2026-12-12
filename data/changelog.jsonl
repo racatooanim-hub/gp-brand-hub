@@ -1,0 +1,111 @@
+{"ts":"2026-12-04T09:26:30.375Z","who":"локально","what":"assets","summary":"Загружено во «Входящие»: logo_gp"}
+{"ts":"2026-12-04T09:27:20.423Z","who":"локально","what":"logos","summary":"Логотип «primary»: загружен logo_gp.png"}
+{"ts":"2026-12-04T09:27:25.927Z","who":"локально","what":"logos","summary":"Логотип «onDark»: загружен logo_gp.png"}
+{"ts":"2026-12-04T10:12:25.624Z","who":"локально","what":"assets","summary":"«logo_gp»: статус inbox → approved"}
+{"ts":"2026-12-04T10:13:47.412Z","who":"локально","what":"assets","summary":"«logo_gp»: статус approved → inbox"}
+{"ts":"2026-12-04T10:13:50.187Z","who":"локально","what":"assets","summary":"«logo_gp»: статус inbox → approved"}
+{"ts":"2026-12-04T10:24:12.622Z","who":"локально","what":"assets","summary":"Загружено во «Входящие»: bg_square_1"}
+{"ts":"2026-12-04T10:24:18.949Z","who":"локально","what":"assets","summary":"«bg_square_1»: статус inbox → approved"}
+{"ts":"2026-12-04T10:28:45.709Z","who":"локально","what":"prompts","summary":"Промпт «Фон для поста» сохранён (версия 1)"}
+{"ts":"2026-12-04T10:30:14.803Z","who":"локально","what":"prompts","summary":"Промпт «Фон для поста» сохранён (версия 2)"}
+{"ts":"2026-12-04T10:34:14.882Z","who":"локально","what":"assets","summary":"Загружено во «Входящие»: bg_square_2"}
+{"ts":"2026-12-04T10:34:27.507Z","who":"локально","what":"assets","summary":"«bg_square_2»: статус inbox → approved"}
+{"ts":"2026-12-04T10:35:29.009Z","who":"локально","what":"assets","summary":"Загружено во «Входящие»: bg_square_3"}
+{"ts":"2026-12-04T10:35:31.509Z","who":"локально","what":"assets","summary":"«bg_square_3»: статус inbox → approved"}
+{"ts":"2026-12-04T10:36:32.047Z","who":"локально","what":"exports","summary":"Экспорт «1000+»: 10 файл(ов)"}
+{"ts":"2026-12-04T10:39:40.119Z","who":"локально","what":"assets","summary":"Загружено во «Входящие»: bg_square_4"}
+{"ts":"2026-12-04T10:39:43.280Z","who":"локально","what":"assets","summary":"«bg_square_4»: статус inbox → approved"}
+{"ts":"2026-12-04T10:41:01.318Z","who":"локально","what":"assets","summary":"Загружено во «Входящие»: bg_square_5"}
+{"ts":"2026-12-04T10:42:00.937Z","who":"локально","what":"assets","summary":"«bg_square_5»: статус inbox → approved"}
+{"ts":"2026-12-04T10:42:04.488Z","who":"локально","what":"assets","summary":"«bg_square_4»: статус approved → archived"}
+{"ts":"2026-12-04T10:42:07.758Z","who":"локально","what":"assets","summary":"«bg_square_2»: статус approved → archived"}
+{"ts":"2026-12-04T10:49:39.502Z","who":"локально","what":"assets","summary":"Загружено во «Входящие»: Emoji_base_crazyeyes, Emoji_base_cry, Emoji_base_done, Emoji_base_eyes, Emoji_base_heart, Emoji_base_hearteyes, Emoji_base_no, Emoji_base_sad, Emoji_base_shit, Emoji_base_surprise, Emoji_base_yes, Emoji_base_yespurple, Emoji_cat_angry, Emoji_cat_cool, Emoji_cat_cry, Emoji_cat_deadinside, Emoji_cat_deadinside2, Emoji_cat_error, Emoji_cat_evil, Emoji_cat_hiton, Emoji_cat_hiton2, Emoji_cat_hypnosis, Emoji_cat_laughing, Emoji_cat_love, Emoji_cat_love2, Emoji_cat_sleeping, Emoji_cat_wow, Emoji_game_chest, Emoji_game_cubes, Emoji_game_dead, Emoji_game_deadboss, Emoji_game_gamepad, Emoji_game_gamepadbroken, Emoji_game_gg, Emoji_game_heartbroken, Emoji_game_levelup, Emoji_game_plus, Emoji_it_404, Emoji_it_bage, Emoji_it_brain, Emoji_it_brilliant, Emoji_it_bug, Emoji_it_cup, Emoji_it_fire, Emoji_it_gold, Emoji_it_home, Emoji_it_redbutton, Emoji_it_rocket, Emoji_it_securitydone, Emoji_it_settings, Emoji_it_up, Emoji_robot_ai, Emoji_robot_angry, Emoji_robot_cool, Emoji_robot_deadinside, Emoji_robot_double, Emoji_robot_evilplan, Emoji_robot_facepalm, Emoji_robot_hypnosis, Emoji_robot_laughing, Emoji_robot_love, Emoji_robot_lovely, Emoji_robot_mindblown, Emoji_robot_nocomments, Emoji_robot_panic, Emoji_robot_sleeping"}
+{"ts":"2026-12-04T10:51:30.598Z","who":"локально","what":"assets","summary":"«Emoji_robot_sleeping»: статус inbox → approved"}
+{"ts":"2026-12-04T10:51:38.650Z","who":"локально","what":"assets","summary":"«Emoji_robot_panic»: статус inbox → approved"}
+{"ts":"2026-12-04T10:51:43.115Z","who":"локально","what":"assets","summary":"«Emoji_robot_nocomments»: статус inbox → approved"}
+{"ts":"2026-12-04T10:51:45.402Z","who":"локально","what":"assets","summary":"«Emoji_robot_mindblown»: статус inbox → approved"}
+{"ts":"2026-12-04T10:51:47.970Z","who":"локально","what":"assets","summary":"«Emoji_robot_lovely»: статус inbox → approved"}
+{"ts":"2026-12-04T10:51:50.211Z","who":"локально","what":"assets","summary":"«Emoji_robot_love»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:07.482Z","who":"локально","what":"assets","summary":"«Emoji_robot_laughing»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:10.123Z","who":"локально","what":"assets","summary":"«Emoji_robot_hypnosis»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:12.634Z","who":"локально","what":"assets","summary":"«Emoji_robot_facepalm»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:14.891Z","who":"локально","what":"assets","summary":"«Emoji_robot_evilplan»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:17.331Z","who":"локально","what":"assets","summary":"«Emoji_robot_double»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:19.659Z","who":"локально","what":"assets","summary":"«Emoji_robot_deadinside»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:23.096Z","who":"локально","what":"assets","summary":"«Emoji_robot_cool»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:25.770Z","who":"локально","what":"assets","summary":"«Emoji_robot_angry»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:27.931Z","who":"локально","what":"assets","summary":"«Emoji_robot_ai»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:30.403Z","who":"локально","what":"assets","summary":"«Emoji_it_up»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:32.625Z","who":"локально","what":"assets","summary":"«Emoji_it_settings»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:35.258Z","who":"локально","what":"assets","summary":"«Emoji_it_securitydone»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:37.979Z","who":"локально","what":"assets","summary":"«Emoji_it_rocket»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:40.587Z","who":"локально","what":"assets","summary":"«Emoji_it_redbutton»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:43.108Z","who":"локально","what":"assets","summary":"«Emoji_it_home»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:45.179Z","who":"локально","what":"assets","summary":"«Emoji_it_gold»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:47.419Z","who":"локально","what":"assets","summary":"«Emoji_it_fire»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:51.242Z","who":"локально","what":"assets","summary":"«Emoji_it_cup»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:53.443Z","who":"локально","what":"assets","summary":"«Emoji_it_bug»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:55.426Z","who":"локально","what":"assets","summary":"«Emoji_it_brilliant»: статус inbox → approved"}
+{"ts":"2026-12-04T10:52:58.889Z","who":"локально","what":"assets","summary":"«Emoji_it_brain»: статус inbox → approved"}
+{"ts":"2026-12-04T10:53:01.378Z","who":"локально","what":"assets","summary":"«Emoji_it_bage»: статус inbox → approved"}
+{"ts":"2026-12-04T10:53:05.035Z","who":"локально","what":"assets","summary":"«Emoji_it_404»: статус inbox → approved"}
+{"ts":"2026-12-04T10:53:07.411Z","who":"локально","what":"assets","summary":"«Emoji_game_plus»: статус inbox → approved"}
+{"ts":"2026-12-04T10:53:09.603Z","who":"локально","what":"assets","summary":"«Emoji_game_levelup»: статус inbox → approved"}
+{"ts":"2026-12-04T10:53:11.827Z","who":"локально","what":"assets","summary":"«Emoji_game_heartbroken»: статус inbox → approved"}
+{"ts":"2026-12-04T10:53:14.496Z","who":"локально","what":"assets","summary":"«Emoji_game_gg»: статус inbox → approved"}
+{"ts":"2026-12-04T10:53:17.962Z","who":"локально","what":"assets","summary":"«Emoji_game_gamepadbroken»: статус inbox → approved"}
+{"ts":"2026-12-04T10:53:20.353Z","who":"локально","what":"assets","summary":"«Emoji_game_gamepad»: статус inbox → approved"}
+{"ts":"2026-12-04T10:57:12.009Z","who":"локально","what":"assets","summary":"«arrows»: статус archived → inbox"}
+{"ts":"2026-12-04T10:57:17.611Z","who":"локально","what":"assets","summary":"«arrows»: статус inbox → approved"}
+{"ts":"2026-12-04T11:48:33.470Z","who":"локально","what":"exports","summary":"Экспорт «1000+»: 10 файл(ов)"}
+{"ts":"2026-12-04T11:57:08.247Z","who":"локально","what":"assets","summary":"Загружено: bg_square_6"}
+{"ts":"2026-12-04T11:57:23.284Z","who":"локально","what":"assets","summary":"Загружено: preview"}
+{"ts":"2026-12-04T11:57:49.097Z","who":"локально","what":"assets","summary":"Убран фон у preview-253a4d, новый ассет preview-253a4d-nobg-02797f"}
+{"ts":"2026-12-04T12:06:01.223Z","who":"локально","what":"assets","summary":"«preview (без фона)» перенесён в корзину (library/.trash)"}
+{"ts":"2026-12-04T12:08:12.432Z","who":"локально","what":"assets","summary":"Загружено: bg_square_7"}
+{"ts":"2026-12-04T12:08:16.526Z","who":"локально","what":"assets","summary":"«preview» перенесён в корзину (library/.trash)"}
+{"ts":"2026-12-04T12:08:23.013Z","who":"локально","what":"assets","summary":"«bg_square_6» перенесён в корзину (library/.trash)"}
+{"ts":"2026-12-04T12:08:28.222Z","who":"локально","what":"assets","summary":"«bg_square_3» перенесён в корзину (library/.trash)"}
+{"ts":"2026-12-04T12:08:31.677Z","who":"локально","what":"assets","summary":"«bg_square_1» перенесён в корзину (library/.trash)"}
+{"ts":"2026-12-04T12:12:13.550Z","who":"локально","what":"assets","summary":"Загружено: bg_square_7"}
+{"ts":"2026-12-04T12:12:16.961Z","who":"локально","what":"assets","summary":"«bg_square_7» перенесён в корзину (library/.trash)"}
+{"ts":"2026-12-04T12:15:43.644Z","who":"локально","what":"prompts","summary":"Промпт «Фон для поста» сохранён (версия 3)"}
+{"ts":"2026-12-04T12:16:44.007Z","who":"локально","what":"prompts","summary":"Промпт «Фон для поста» сохранён (версия 4)"}
+{"ts":"2026-12-04T12:19:33.497Z","who":"локально","what":"exports","summary":"Экспорт «1000+»: 4 файл(ов)"}
+{"ts":"2026-12-04T12:19:56.496Z","who":"локально","what":"exports","summary":"Экспорт «1000+»: 4 файл(ов)"}
+{"ts":"2026-12-04T12:21:14.477Z","who":"локально","what":"assets","summary":"Загружено: bg_square_8"}
+{"ts":"2026-12-04T12:23:19.963Z","who":"локально","what":"assets","summary":"Загружено: bg_square_9"}
+{"ts":"2026-12-04T12:24:07.007Z","who":"локально","what":"assets","summary":"Загружено: bg_square_10"}
+{"ts":"2026-12-04T12:25:08.461Z","who":"локально","what":"assets","summary":"Загружено: bg_square_11"}
+{"ts":"2026-12-04T12:26:12.439Z","who":"локально","what":"exports","summary":"Экспорт «Обновления за сентябрь»: 8 файл(ов)"}
+{"ts":"2026-12-04T12:33:01.682Z","who":"локально","what":"exports","summary":"Экспорт «Обновления за сентябрь»: 8 файл(ов)"}
+{"ts":"2026-12-04T12:33:23.911Z","who":"локально","what":"exports","summary":"Экспорт «Обновления за сентябрь»: 8 файл(ов)"}
+{"ts":"2026-12-04T12:46:49.212Z","who":"локально","what":"exports","summary":"Экспорт «1000+»: 2 файл(ов)"}
+{"ts":"2026-12-04T12:51:11.306Z","who":"локально","what":"exports","summary":"Экспорт «1000+»: 4 файл(ов)"}
+{"ts":"2026-12-04T12:52:27.443Z","who":"локально","what":"exports","summary":"Экспорт e_mx8zflsjqj2l удалён из истории"}
+{"ts":"2026-12-04T12:52:27.473Z","who":"локально","what":"exports","summary":"Экспорт e_mx8z9zkaprb5 удалён из истории"}
+{"ts":"2026-12-04T13:02:51.790Z","who":"локально","what":"exports","summary":"Экспорт «1000+»: 4 файл(ов)"}
+{"ts":"2026-12-04T13:07:52.784Z","who":"локально","what":"exports","summary":"Экспорт «1000+»: 4 файл(ов)"}
+{"ts":"2026-12-04T13:31:23.720Z","who":"локально","what":"assets","summary":"«bg-arrows-wide»: статус archived → approved"}
+{"ts":"2026-12-04T13:31:46.920Z","who":"локально","what":"assets","summary":"«bg_square_10» перенесён в корзину (library/.trash)"}
+{"ts":"2026-12-04T13:39:45.384Z","who":"локально","what":"exports","summary":"Экспорт «Новые способы авторизации»: 10 файл(ов)"}
+{"ts":"2026-12-04T13:51:19.048Z","who":"локально","what":"assets","summary":"Загружено: bg_square_12, bg_square_13"}
+{"ts":"2026-12-04T14:06:55.980Z","who":"локально","what":"assets","summary":"Загружено: char"}
+{"ts":"2026-12-04T14:27:39.475Z","who":"локально","what":"exports","summary":"Экспорт «Новые способы авторизации (копия)»: 10 файл(ов)"}
+{"ts":"2026-12-04T14:30:48.788Z","who":"локально","what":"exports","summary":"Экспорт «Новые способы авторизации (копия)»: 5 файл(ов)"}
+{"ts":"2026-12-04T14:31:04.053Z","who":"локально","what":"exports","summary":"Экспорт «Новые способы авторизации (копия)»: 10 файл(ов)"}
+{"ts":"2026-12-04T14:32:57.867Z","who":"локально","what":"exports","summary":"Экспорт «Новые способы авторизации (копия)»: 10 файл(ов)"}
+{"ts":"2026-12-04T14:48:41.202Z","who":"локально","what":"exports","summary":"Экспорт «Новые способы авторизации (копия)»: 10 файл(ов)"}
+{"ts":"2026-12-04T14:51:00.060Z","who":"локально","what":"exports","summary":"Экспорт «Новые способы авторизации (копия)»: 2 файл(ов)"}
+{"ts":"2026-12-07T07:59:47.742Z","who":"локально","what":"assets","summary":"«arrows»: статус approved → archived"}
+{"ts":"2026-12-07T08:00:24.630Z","who":"локально","what":"assets","summary":"«bg_square_8» перенесён в корзину (library/.trash)"}
+{"ts":"2026-12-07T08:19:42.866Z","who":"локально","what":"assets","summary":"Загружено: test-partner-logo"}
+{"ts":"2026-12-07T08:20:20.681Z","who":"локально","what":"assets","summary":"«test-partner-logo» перенесён в корзину (library/.trash)"}
+{"ts":"2026-12-07T10:00:35.557Z","who":"локально","what":"templates","summary":"Создан шаблон «Новая фича или модуль (копия)» (feature-2) копией «Новая фича или модуль»"}
+{"ts":"2026-12-07T10:00:47.354Z","who":"локально","what":"templates","summary":"Шаблон «Тест копии» показан в студии"}
+{"ts":"2026-12-07T10:00:49.060Z","who":"локально","what":"templates","summary":"Изменён порядок шаблонов в студии"}
+{"ts":"2026-12-07T10:08:48.256Z","who":"локально","what":"templates","summary":"Создан шаблон «Новая фича или модуль (копия)» (feature-2) копией «Новая фича или модуль»"}
+{"ts":"2026-12-07T10:08:57.331Z","who":"локально","what":"templates","summary":"Шаблон «Новая фича или модуль (копия)»: layouts.square.elements"}
+{"ts":"2026-12-07T10:09:47.689Z","who":"локально","what":"templates","summary":"Шаблон «Новая фича или модуль (копия)» отправлен в архив"}
+{"ts":"2026-12-07T10:10:23.632Z","who":"локально","what":"formats","summary":"formats.json: items"}
+{"ts":"2026-12-07T10:10:33.654Z","who":"локально","what":"templates","summary":"Изменён порядок шаблонов в студии"}

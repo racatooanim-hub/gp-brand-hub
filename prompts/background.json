@@ -1,0 +1,13 @@
+{
+  "id": "background",
+  "title": "Фон для поста",
+  "purpose": "backgrounds",
+  "models": ["openai", "gemini"],
+  "transparent": false,
+  "text": "Background plate for a social media post. For this plate the style is smooth, flowing, minimal and streamlined: sculptural translucent glass ribbons with soft rounded forms, rich saturated color, vivid luminous green with strong neon bloom, and only thin vivid purple, blue and amber highlights along the edges. Subject: {subject} Three or four large, smooth, sweeping ribbons curve gracefully around the outer edges of the frame and bleed off the borders, like one fluid gesture. Simple clean shapes, generous negative space, very few details. The center is an open, empty, soft dark gradient with a faint green glow, completely free of objects. Avoid: any frame, border, glass panel, slab, card, or rectangle or rounded square in the center; small floating particles, confetti, tiny capsules; clutter and busy details. {format_hint}",
+  "defaultSubject": "Flowing translucent glass ribbons with a vivid green glow.",
+  "notes": "убери стеклянный фрейм, оставь только фон",
+  "rating": null,
+  "version": 4,
+  "updatedAt": "2026-12-04T12:16:43.994Z"
+}

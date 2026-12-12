@@ -1,0 +1,25 @@
+{
+  "id": "emoji-cat-laughing-21e66d",
+  "name": "Emoji_cat_laughing",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:33.679Z",
+  "updatedAt": "2026-12-04T10:49:33.679Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_cat_laughing.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#0C0519",
+  "bytes": 60993
+}

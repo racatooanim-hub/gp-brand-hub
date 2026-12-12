@@ -1,0 +1,25 @@
+{
+  "id": "emoji-cat-angry-13fd6d",
+  "name": "Emoji_cat_angry",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:32.275Z",
+  "updatedAt": "2026-12-04T10:49:32.275Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_cat_angry.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#0B0418",
+  "bytes": 57967
+}

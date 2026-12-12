@@ -1,0 +1,104 @@
+{
+  "draft": true,
+  "note": "Размеры площадок меняются. Перед запуском сверить с актуальными требованиями.",
+  "items": [
+    {
+      "id": "square",
+      "title": "Квадрат",
+      "use": "Посты ВК, Telegram, соцсети",
+      "width": 1080,
+      "height": 1080,
+      "safe": { "top": 80, "right": 80, "bottom": 80, "left": 80 },
+      "minFont": 36,
+      "video": { "minSec": 3, "maxSec": 15 },
+      "platformUi": "Нет",
+      "layoutClass": "square"
+    },
+    {
+      "id": "portrait",
+      "title": "Портрет",
+      "use": "Лента ВК и Instagram-подобные",
+      "width": 1080,
+      "height": 1350,
+      "safe": { "top": 80, "right": 80, "bottom": 80, "left": 80 },
+      "minFont": 36,
+      "video": { "minSec": 3, "maxSec": 15 },
+      "platformUi": "Нет",
+      "layoutClass": "square"
+    },
+    {
+      "id": "story",
+      "title": "Сторис",
+      "use": "Сторис, клипы, Reels-подобные",
+      "width": 1080,
+      "height": 1920,
+      "safe": { "top": 250, "right": 80, "bottom": 340, "left": 80 },
+      "minFont": 40,
+      "video": { "minSec": 3, "maxSec": 8 },
+      "platformUi": "Сверху аватар и название, снизу поле ответа и кнопки",
+      "layoutClass": "tall"
+    },
+    {
+      "id": "wide",
+      "title": "Широкий",
+      "use": "ЛК, чейнджлоги, превью, Telegram",
+      "width": 1280,
+      "height": 720,
+      "safe": { "top": 64, "right": 80, "bottom": 64, "left": 80 },
+      "minFont": 32,
+      "video": { "minSec": 3, "maxSec": 15 },
+      "platformUi": "Нет",
+      "layoutClass": "wide"
+    },
+    {
+      "id": "email",
+      "title": "Шапка письма",
+      "use": "Email-рассылки",
+      "width": 600,
+      "height": 200,
+      "exportScale": 2,
+      "safe": { "top": 14, "right": 14, "bottom": 14, "left": 14 },
+      "minFont": 14,
+      "video": null,
+      "platformUi": "Нет. Экспорт @2x даёт 1200 × 400",
+      "layoutClass": "banner"
+    },
+    {
+      "id": "speaker",
+      "title": "Спикер",
+      "use": "Карточка спикера GP CONF",
+      "width": 1064,
+      "height": 1080,
+      "safe": { "top": 56, "right": 56, "bottom": 56, "left": 56 },
+      "minFont": 28,
+      "video": { "minSec": 3, "maxSec": 8 },
+      "platformUi": "Нет",
+      "layoutClass": "square"
+    },
+    {
+      "id": "cover",
+      "title": "Обложка сообщества",
+      "use": "Обложка группы или канала",
+      "width": null,
+      "height": null,
+      "verify": true,
+      "safe": null,
+      "minFont": null,
+      "video": null,
+      "platformUi": "Размер уточнить у площадки",
+      "layoutClass": "wide"
+    },
+    {
+      "id": "slide",
+      "title": "Слайд",
+      "use": "Презентации",
+      "width": 1920,
+      "height": 1080,
+      "safe": { "top": 80, "right": 120, "bottom": 80, "left": 120 },
+      "minFont": 36,
+      "video": null,
+      "platformUi": "Нет",
+      "layoutClass": "wide"
+    }
+  ]
+}

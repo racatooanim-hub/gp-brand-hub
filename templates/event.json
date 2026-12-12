@@ -1,0 +1,386 @@
+{
+  "id": "event",
+  "title": "Событие или митап",
+  "description": "Название, дата и время, место и до трёх докладов со спикерами.",
+  "brand": "gp",
+  "order": 6,
+  "enabled": false,
+  "fields": [
+    {
+      "id": "kicker",
+      "label": "Надзаголовок",
+      "type": "text",
+      "maxChars": 24,
+      "example": {
+        "ru": "Митап GamePush",
+        "en": "GamePush meetup"
+      }
+    },
+    {
+      "id": "title",
+      "label": "Название",
+      "type": "text",
+      "maxChars": 44,
+      "required": true,
+      "example": {
+        "ru": "Как монетизировать веб-игру в 2027",
+        "en": "Monetizing web games in 2027"
+      }
+    },
+    {
+      "id": "when",
+      "label": "Дата и время",
+      "type": "text",
+      "maxChars": 32,
+      "required": true,
+      "example": {
+        "ru": "12 декабря, 19:00",
+        "en": "December 12, 7 PM"
+      }
+    },
+    {
+      "id": "place",
+      "label": "Место",
+      "type": "text",
+      "maxChars": 50,
+      "example": {
+        "ru": "Москва, Loft Hall и онлайн",
+        "en": "Moscow, Loft Hall and online"
+      }
+    },
+    {
+      "id": "talks",
+      "label": "Доклады",
+      "type": "list",
+      "maxItems": 3,
+      "maxChars": 50,
+      "hint": "Каждый доклад с новой строки: «Спикер — тема», до трёх.",
+      "example": {
+        "ru": [
+          "Анна Соколова — реклама без потери игроков",
+          "Иван Петров — покупки внутри игры",
+          "Мария Ким — аналитика для инди"
+        ],
+        "en": [
+          "Anna Sokolova — ads without losing players",
+          "Ivan Petrov — in-game purchases",
+          "Maria Kim — analytics for indies"
+        ]
+      }
+    }
+  ],
+  "formats": [
+    "square",
+    "portrait",
+    "story",
+    "wide"
+  ],
+  "alignOptions": [
+    "left"
+  ],
+  "defaultAlign": "left",
+  "accent": true,
+  "visual": {
+    "background": {
+      "category": "backgrounds",
+      "tags": [
+        "calm"
+      ]
+    }
+  },
+  "layouts": {
+    "square": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.07
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.13,
+            "w": 1,
+            "h": 0.87
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "middle"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.02,
+          "items": [
+            {
+              "field": "kicker",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.036,
+                "min": 0.0335
+              },
+              "color": "accent",
+              "maxLines": 1
+            },
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.07,
+                "min": 0.048
+              },
+              "color": "text",
+              "maxLines": 2,
+              "gapAfter": 0.008
+            },
+            {
+              "field": "when",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.042,
+                "min": 0.0335
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "place",
+              "role": "text",
+              "size": {
+                "max": 0.036,
+                "min": 0.0335
+              },
+              "color": "textMuted",
+              "maxLines": 2,
+              "gapAfter": 0.012
+            },
+            {
+              "field": "talks",
+              "role": "text",
+              "size": {
+                "max": 0.036,
+                "min": 0.0335
+              },
+              "color": "text",
+              "maxLines": 2
+            }
+          ]
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.05
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.1,
+            "w": 1,
+            "h": 0.9
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "middle"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.024,
+          "items": [
+            {
+              "field": "kicker",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.0402,
+                "min": 0.0372
+              },
+              "color": "accent",
+              "maxLines": 1
+            },
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.085,
+                "min": 0.055
+              },
+              "color": "text",
+              "maxLines": 3,
+              "gapAfter": 0.01
+            },
+            {
+              "field": "when",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.046,
+                "min": 0.0372
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "place",
+              "role": "text",
+              "size": {
+                "max": 0.0402,
+                "min": 0.0372
+              },
+              "color": "textMuted",
+              "maxLines": 2,
+              "gapAfter": 0.014
+            },
+            {
+              "field": "talks",
+              "role": "text",
+              "size": {
+                "max": 0.0402,
+                "min": 0.0372
+              },
+              "color": "text",
+              "maxLines": 3
+            }
+          ]
+        }
+      ]
+    },
+    "wide": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.16,
+            "h": 0.1
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.14,
+            "w": 1,
+            "h": 0.86
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "top"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.012,
+          "items": [
+            {
+              "field": "kicker",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.026,
+                "min": 0.0252
+              },
+              "color": "accent",
+              "maxLines": 1
+            },
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.055,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 2,
+              "gapAfter": 0.004
+            },
+            {
+              "field": "when",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.03,
+                "min": 0.0252
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "place",
+              "role": "text",
+              "size": {
+                "max": 0.026,
+                "min": 0.0252
+              },
+              "color": "textMuted",
+              "maxLines": 1,
+              "gapAfter": 0.006
+            },
+            {
+              "field": "talks",
+              "role": "text",
+              "size": {
+                "max": 0.027,
+                "min": 0.0252
+              },
+              "color": "text",
+              "maxLines": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "motion": [
+    "bgDrift",
+    "glassSweep",
+    "flutedShift",
+    "textReveal",
+    "pulseAccent"
+  ],
+  "archived": true
+}

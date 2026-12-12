@@ -1,0 +1,13 @@
+{
+  "id": "background",
+  "title": "Фон для поста",
+  "purpose": "backgrounds",
+  "models": ["openai", "gemini"],
+  "transparent": false,
+  "text": "Background plate for a social media post. Three or four large, smooth, sweeping glass ribbons that curve gracefully around the outer edges of the frame and bleed off the borders, like one fluid gesture. Simple clean shapes, generous negative space, very few details. The center is an open, empty, soft dark gradient with a faint green glow, completely free of objects. Square 1:1 composition. {format_hint}",
+  "defaultSubject": "Abstract premium glass ribbons and rounded slabs with a soft green glow.",
+  "notes": "убери стеклянный фрейм, оставь только фон",
+  "rating": null,
+  "version": 3,
+  "updatedAt": "2026-12-04T12:15:43.630Z"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "lockup-abc1a0",
+  "name": "lockup",
+  "category": "logos",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "лого"
+  ],
+  "formats": [
+    "email"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.727Z",
+  "updatedAt": "2026-12-04T08:27:30.773Z",
+  "source": {
+    "type": "legacy",
+    "origin": "lockup.svg"
+  },
+  "original": "original.svg",
+  "width": 4912,
+  "height": 1640,
+  "hasAlpha": true,
+  "dominant": "#20DC01",
+  "bytes": 78950
+}

@@ -1,0 +1,28 @@
+{
+  "id": "gp-logo-c2b76b",
+  "name": "gp-logo",
+  "category": "logos",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "лого"
+  ],
+  "formats": [
+    "wide",
+    "slide"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.865Z",
+  "updatedAt": "2026-12-04T08:27:27.244Z",
+  "source": {
+    "type": "legacy",
+    "origin": "gp-logo.png"
+  },
+  "original": "original.png",
+  "width": 624,
+  "height": 392,
+  "hasAlpha": true,
+  "dominant": "#20DB03",
+  "bytes": 78178
+}

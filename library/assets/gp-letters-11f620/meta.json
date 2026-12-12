@@ -1,0 +1,28 @@
+{
+  "id": "gp-letters-11f620",
+  "name": "gp-letters",
+  "category": "3d",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "референс",
+    "жидкое стекло"
+  ],
+  "formats": [
+    "portrait"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.993Z",
+  "updatedAt": "2026-12-04T08:27:27.685Z",
+  "source": {
+    "type": "legacy",
+    "origin": "liquid-glass-refs/gp-letters.png"
+  },
+  "original": "original.png",
+  "width": 333,
+  "height": 421,
+  "hasAlpha": true,
+  "dominant": "#357704",
+  "bytes": 193631
+}

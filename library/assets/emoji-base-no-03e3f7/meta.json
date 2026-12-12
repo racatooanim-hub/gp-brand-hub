@@ -1,0 +1,25 @@
+{
+  "id": "emoji-base-no-03e3f7",
+  "name": "Emoji_base_no",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:31.409Z",
+  "updatedAt": "2026-12-04T10:49:31.409Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_base_no.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#84F201",
+  "bytes": 25719
+}

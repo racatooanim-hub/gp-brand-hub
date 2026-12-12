@@ -1,0 +1,25 @@
+{
+  "id": "emoji-robot-nocomments-c95b23",
+  "name": "Emoji_robot_nocomments",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:39.148Z",
+  "updatedAt": "2026-12-04T10:51:43.103Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_robot_nocomments.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#010202",
+  "bytes": 37104
+}

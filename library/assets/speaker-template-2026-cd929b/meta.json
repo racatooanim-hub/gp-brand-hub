@@ -1,0 +1,29 @@
+{
+  "id": "speaker-template-2026-cd929b",
+  "name": "speaker-template-2026",
+  "category": "sources",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "шаблон",
+    "спикер"
+  ],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.862Z",
+  "updatedAt": "2026-12-04T08:28:08.908Z",
+  "source": {
+    "type": "legacy",
+    "origin": "speaker-template-2026.svg"
+  },
+  "original": "original.svg",
+  "width": 1064,
+  "height": 1080,
+  "hasAlpha": true,
+  "dominant": "#021903",
+  "bytes": 2283610
+}

@@ -1,0 +1,102 @@
+import { useEffect, useState } from "react";
+import { STATIC, brandFileUrl, fetchBrand } from "./api";
+import { resetStatic } from "./static/mock";
+import { logout } from "./static/session";
+import { useConfirm } from "./confirm";
+import { BrandCtx, DesignerCtx } from "./context";
+import { Aurora } from "./components/Aurora";
+import { useConnected, useLive } from "./live";
+import { useBrandTheme } from "./theme";
+import { AssetsPage } from "./pages/AssetsPage";
+import { BrandPage } from "./pages/BrandPage";
+import { PromptsPage } from "./pages/PromptsPage";
+import { StudioPage } from "./pages/StudioPage";
+import { TemplatesPage } from "./pages/TemplatesPage";
+
+const NAV = [
+  { id: "brand", label: "Бренд" },
+  { id: "assets", label: "Ассеты" },
+  { id: "prompts", label: "Промпты" },
+  { id: "studio", label: "Студия постов" },
+  { id: "templates", label: "Шаблоны" },
+] as const;
+
+function useRoute() {
+  const read = () => location.hash.replace(/^#\/?/, "").split("/");
+  const [parts, setParts] = useState(read);
+  useEffect(() => {
+    const on = () => setParts(read());
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return { route: parts[0] || "brand", sub: parts[1] || "" };
+}
+
+export function App() {
+  const { route, sub } = useRoute();
+  const connected = useConnected();
+  const ask = useConfirm();
+  const { data: brand, error } = useLive("brand", fetchBrand);
+  const [designer, setDesigner] = useState(() => localStorage.getItem("gp-designer") === "1");
+  useBrandTheme(brand?.tokens);
+
+  useEffect(() => {
+    localStorage.setItem("gp-designer", designer ? "1" : "0");
+  }, [designer]);
+
+  const logoFile = brand?.logos.items.find((l) => l.id === "primary")?.file ?? brand?.logos.items.find((l) => l.file)?.file;
+
+  if (error && !brand) {
+    return (
+      <div className="boot">
+        <h1>Не удалось загрузить бренд</h1>
+        <p>{error}</p>
+      </div>
+    );
+  }
+  if (!brand) return <div className="boot">Загрузка…</div>;
+
+  return (
+    <BrandCtx.Provider value={brand}>
+      <DesignerCtx.Provider value={designer}>
+        <div className="shell">
+          <Aurora />
+          <aside className="side">
+            <div className="logo">
+              {logoFile && <img className="logo-mark" src={brandFileUrl(logoFile)} alt="GamePush" />}
+              <span>Brand Hub</span>
+            </div>
+            <nav>
+              {NAV.map((n) => (
+                <a key={n.id} href={`#/${n.id}`} className={`nav-item ${route === n.id ? "active" : ""}`}>
+                  {n.label}
+                </a>
+              ))}
+            </nav>
+            <div className="side-foot">
+              <label className="switch">
+                <input type="checkbox" checked={designer} onChange={(e) => setDesigner(e.target.checked)} />
+                <span>Режим дизайнера</span>
+              </label>
+              {STATIC ? (
+                <div className="conn on static" title="Сервера нет: правки сохраняются только в этом браузере и пропадут, когда выйдет новая версия хаба.">
+                  <i /> Веб-версия
+                  <button className="link-btn" onClick={async () => (await ask("Стереть все свои правки в этом браузере и вернуть данные бренда как в сборке?")) && resetStatic()}>Сбросить</button>
+                  <button className="link-btn" onClick={() => void logout()}>Выйти</button>
+                </div>
+              ) : (
+                <div className={`conn ${connected ? "on" : ""}`}>
+                  <i /> {connected ? "Живое обновление включено" : "Нет связи с сервером"}
+                </div>
+              )}
+              <div className="muted ver">Токены {brand.tokens.version}</div>
+            </div>
+          </aside>
+          <main className={`main ${(route === "studio" || route === "templates") && sub && sub !== "formats" ? "full" : ""}`}>
+            {route === "assets" ? <AssetsPage /> : route === "studio" ? <StudioPage draftId={sub || undefined} /> : route === "prompts" ? <PromptsPage /> : route === "templates" ? <TemplatesPage sub={sub} /> : <BrandPage />}
+          </main>
+        </div>
+      </DesignerCtx.Provider>
+    </BrandCtx.Provider>
+  );
+}

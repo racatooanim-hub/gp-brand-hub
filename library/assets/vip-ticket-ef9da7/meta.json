@@ -1,0 +1,29 @@
+{
+  "id": "vip-ticket-ef9da7",
+  "name": "vip-ticket",
+  "category": "3d",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "референс",
+    "жидкое стекло"
+  ],
+  "formats": [
+    "wide",
+    "slide"
+  ],
+  "safeZone": null,
+  "author": "sse-check",
+  "createdAt": "2026-12-04T07:53:42.020Z",
+  "updatedAt": "2026-12-04T08:32:05.446Z",
+  "source": {
+    "type": "legacy",
+    "origin": "liquid-glass-refs/vip-ticket.png"
+  },
+  "original": "original.png",
+  "width": 841,
+  "height": 508,
+  "hasAlpha": true,
+  "dominant": "#021B03",
+  "bytes": 423436
+}

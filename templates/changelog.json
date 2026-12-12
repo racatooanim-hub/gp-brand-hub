@@ -1,0 +1,257 @@
+{
+  "id": "changelog",
+  "title": "Чейнджлог или дайджест месяца",
+  "description": "Заголовок и список из 3–6 пунктов.",
+  "brand": "gp",
+  "order": 5,
+  "enabled": false,
+  "fields": [
+    {
+      "id": "title",
+      "label": "Заголовок",
+      "type": "text",
+      "maxChars": 32,
+      "required": true,
+      "example": {
+        "ru": "Обновления за сентябрь",
+        "en": "September updates"
+      }
+    },
+    {
+      "id": "items",
+      "label": "Пункты",
+      "type": "list",
+      "maxItems": 6,
+      "maxChars": 40,
+      "required": true,
+      "hint": "Каждый пункт с новой строки, от 3 до 6",
+      "example": {
+        "ru": [
+          "Новые способы авторизации в SDK",
+          "Интеграция с двумя новыми площадками",
+          "Быстрее загрузка облачных сохранений",
+          "Обновлённый личный кабинет"
+        ],
+        "en": [
+          "New login methods in the SDK",
+          "Integration with two new platforms",
+          "Faster cloud save loading",
+          "Updated dashboard"
+        ]
+      }
+    }
+  ],
+  "formats": [
+    "wide",
+    "square",
+    "portrait",
+    "story"
+  ],
+  "alignOptions": [
+    "left"
+  ],
+  "defaultAlign": "left",
+  "accent": true,
+  "visual": {
+    "background": {
+      "category": "backgrounds",
+      "tags": [
+        "calm"
+      ]
+    }
+  },
+  "layouts": {
+    "square": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.07
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.13,
+            "w": 1,
+            "h": 0.87
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "top"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.03,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.075,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "items",
+              "role": "text",
+              "size": {
+                "max": 0.038,
+                "min": 0.0335
+              },
+              "color": "text",
+              "maxLines": 3
+            }
+          ]
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.05
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.09,
+            "w": 1,
+            "h": 0.91
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "top"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.035,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.085,
+                "min": 0.055
+              },
+              "color": "text",
+              "maxLines": 3
+            },
+            {
+              "field": "items",
+              "role": "text",
+              "size": {
+                "max": 0.043,
+                "min": 0.0372
+              },
+              "color": "text",
+              "maxLines": 3
+            }
+          ]
+        }
+      ]
+    },
+    "wide": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.16,
+            "h": 0.1
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.14,
+            "w": 1,
+            "h": 0.86
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "top"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.022,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.055,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "items",
+              "role": "text",
+              "size": {
+                "max": 0.029,
+                "min": 0.0252
+              },
+              "color": "text",
+              "maxLines": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "motion": [
+    "bgDrift",
+    "glassSweep",
+    "flutedShift",
+    "textReveal",
+    "pulseAccent",
+    "pixelIn"
+  ],
+  "archived": true
+}

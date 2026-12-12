@@ -1,0 +1,25 @@
+{
+  "id": "emoji-it-rocket-41a46f",
+  "name": "Emoji_it_rocket",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:36.973Z",
+  "updatedAt": "2026-12-04T10:52:37.968Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_it_rocket.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#010203",
+  "bytes": 33100
+}

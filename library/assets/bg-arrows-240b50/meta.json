@@ -1,0 +1,28 @@
+{
+  "id": "bg-arrows-240b50",
+  "name": "bg-arrows",
+  "category": "backgrounds",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "фон"
+  ],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.957Z",
+  "updatedAt": "2026-12-04T08:27:24.394Z",
+  "source": {
+    "type": "legacy",
+    "origin": "bg-arrows.png"
+  },
+  "original": "original.png",
+  "width": 1024,
+  "height": 1024,
+  "hasAlpha": false,
+  "dominant": "#010600",
+  "bytes": 1104160
+}

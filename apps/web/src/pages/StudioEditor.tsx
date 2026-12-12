@@ -1,0 +1,352 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PostData, type Template } from "@gp/core";
+import { FILES, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchAssets, fetchDraft, localAssetUrl, saveDraft } from "../api";
+import { useBrand } from "../context";
+import { useLive } from "../live";
+import { useToast } from "../toast";
+import { useConfirm } from "../confirm";
+import { useFontsReady, useImageMap, logoUrls } from "../studio/browser";
+import { ExportDialog } from "../studio/ExportDialog";
+import { FieldsForm } from "../studio/FieldsForm";
+import { useHistory } from "../studio/history";
+import { PostCanvas } from "../studio/PostCanvas";
+import { MotionPlayer } from "../studio/MotionPlayer";
+
+type State = { templateId: string; data: PostData };
+type ViewLang = "ru" | "en" | "both";
+const NEXT_LANG: Record<ViewLang, ViewLang> = { ru: "en", en: "both", both: "ru" };
+
+function isTyping(t: EventTarget | null) {
+  const el = t as HTMLElement | null;
+  return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
+}
+
+export function StudioEditor({ draftId }: { draftId: string }) {
+  const brand = useBrand();
+  const toast = useToast();
+  const ask = useConfirm();
+  const hist = useHistory<State>();
+  // Берём и скрытые шаблоны: черновик со скрытым или архивным шаблоном должен открываться
+  const { data: allTemplates } = useLive("templates", fetchAllTemplates);
+  const templates = useMemo(() => allTemplates?.filter((t) => (t.enabled !== false && !t.archived) || t.id === hist.value?.templateId) ?? null, [allTemplates, hist.value?.templateId]);
+  const { data: assetList } = useLive("assets", fetchAssets);
+  const fontsReady = useFontsReady(brand.tokens);
+
+  const [name, setName] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [status, setStatus] = useState<"saved" | "saving" | "error">("saved");
+  const [fmtIds, setFmtIds] = useState<string[] | null>(null);
+  const [viewLang, setViewLang] = useState<ViewLang>("ru");
+  const [showExport, setShowExport] = useState(false);
+  const [big, setBig] = useState<{ format: FormatItem; lang: Lang } | null>(null);
+  const [tileIssues, setTileIssues] = useState<Record<string, Issue[]>>({});
+
+  const value = hist.value;
+  const template = templates?.find((t) => t.id === value?.templateId) ?? null;
+
+  // ── Загрузка черновика ──
+  const loaded = useRef(false);
+  const savedSnapshot = useRef("");
+  useEffect(() => {
+    loaded.current = false;
+    hist.reset(null);
+    setLoadError("");
+    fetchDraft(draftId)
+      .then((d) => {
+        setName(d.name);
+        hist.reset({ templateId: d.templateId, data: d.data });
+        savedSnapshot.current = JSON.stringify([d.name, d.templateId, d.data]);
+        loaded.current = true;
+      })
+      .catch((e: Error) => setLoadError(e.message));
+  }, [draftId]);
+
+  // ── Автосохранение ──
+  const latest = useRef({ name, value });
+  latest.current = { name, value };
+  const timer = useRef<number | undefined>(undefined);
+  const flush = useCallback(async () => {
+    const { name: n, value: v } = latest.current;
+    if (!v || !loaded.current) return;
+    const snap = JSON.stringify([n, v.templateId, v.data]);
+    if (snap === savedSnapshot.current) return;
+    setStatus("saving");
+    try {
+      await saveDraft(draftId, { name: n, templateId: v.templateId, data: v.data });
+      savedSnapshot.current = snap;
+      setStatus("saved");
+    } catch {
+      setStatus("error");
+    }
+  }, [draftId]);
+  useEffect(() => {
+    if (!loaded.current || !value) return;
+    if (JSON.stringify([name, value.templateId, value.data]) === savedSnapshot.current) return;
+    setStatus("saving");
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(flush, 900);
+    return () => window.clearTimeout(timer.current);
+  }, [value, name, flush]);
+  useEffect(() => () => void flush(), [flush]); // при уходе со страницы сохраняем несохранённое
+
+  // ── Форматы шаблона ──
+  const allFormats = useMemo(
+    () => (template ? brand.formats.items.filter((f) => template.formats.includes(f.id) && f.width && f.height) : []),
+    [brand.formats.items, template],
+  );
+  const activeFmtIds = useMemo(() => {
+    const ids = (fmtIds ?? allFormats.map((f) => f.id)).filter((id) => allFormats.some((f) => f.id === id));
+    return ids.length ? ids : allFormats.map((f) => f.id);
+  }, [fmtIds, allFormats]);
+  const shownFormats = allFormats.filter((f) => activeFmtIds.includes(f.id));
+  const langs: Lang[] = viewLang === "both" ? ["ru", "en"] : [viewLang];
+
+  // ── Картинки и логотипы ──
+  const imageUrls = useMemo(() => {
+    const urls: Record<string, string> = {};
+    const add = (id?: string | null) => {
+      if (!id) return;
+      const meta = assetList?.find((a) => a.id === id);
+      urls[id] = localAssetUrl(id, "image.webp") ?? `${FILES}/library/${id}/image.webp${meta ? `?v=${encodeURIComponent(meta.updatedAt)}` : ""}`;
+    };
+    add(value?.data.backgroundAssetId);
+    add(value?.data.partnerLogo);
+    for (const v of Object.values(value?.data.fields ?? {})) {
+      if (v && typeof v === "object" && "assetId" in v) add(v.assetId);
+    }
+    return urls;
+  }, [value?.data, assetList]);
+  const images = useImageMap(imageUrls);
+  const logos = useImageMap(useMemo(() => logoUrls(brand), [brand]));
+  const assets = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, { id: a.id, name: a.name, status: a.status }])), [assetList]);
+  const assetNames = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, a.name])), [assetList]);
+
+  // ── Действия ──
+  const updateData = useCallback(
+    (fn: (d: PostData) => PostData, opts?: { separate?: boolean }) => hist.set((s) => ({ ...s, data: fn(s.data) }), opts),
+    [hist.set],
+  );
+
+  const switchTemplate = (id: string) => {
+    const to = templates?.find((t) => t.id === id);
+    if (!to || !template || !value) return;
+    hist.set({ templateId: id, data: carryOverData(value.data, template, to) }, { separate: true });
+    setFmtIds(null);
+    setTileIssues({});
+  };
+
+  const duplicate = async () => {
+    if (!value) return;
+    try {
+      const d = await createDraft(value.templateId, value.data, `${name || postTitle(template!, value.data)} (копия)`);
+      location.hash = `#/studio/${d.id}`;
+      toast("Копия создана");
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
+  };
+
+  const remove = async () => {
+    if (!(await ask("Удалить черновик? Готовые экспорты в истории останутся."))) return;
+    try {
+      loaded.current = false;
+      await deleteDraft(draftId);
+      location.hash = "#/studio";
+    } catch (e) {
+      loaded.current = true;
+      toast((e as Error).message, "error");
+    }
+  };
+
+  // ── Горячие клавиши ──
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        setShowExport(true);
+      } else if (mod && !isTyping(e.target) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        e.shiftKey ? hist.redo() : hist.undo();
+      } else if (mod && !isTyping(e.target) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        hist.redo();
+      } else if (e.altKey && e.code === "KeyL") {
+        e.preventDefault();
+        setViewLang((l) => NEXT_LANG[l]);
+      } else if (e.key === "Escape") {
+        setBig(null);
+      }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, [hist.undo, hist.redo]);
+
+  // ── Замечания ──
+  const dataIssues = useMemo(() => (template && value ? checkPost(template, value.data, langs, assets) : []), [template, value?.data, viewLang, assets]);
+  const onTileIssues = useCallback((key: string, issues: Issue[]) => {
+    setTileIssues((m) => (JSON.stringify(m[key]) === JSON.stringify(issues) ? m : { ...m, [key]: issues }));
+  }, []);
+  const summary = useMemo(() => {
+    const map = new Map<string, { issue: Issue; where: string[] }>();
+    const add = (issue: Issue, where: string) => {
+      const k = `${issue.severity}|${issue.message}`;
+      const e = map.get(k) ?? { issue, where: [] };
+      if (where && !e.where.includes(where)) e.where.push(where);
+      map.set(k, e);
+    };
+    dataIssues.forEach((i) => add(i, ""));
+    for (const f of shownFormats) {
+      for (const l of langs) (tileIssues[`${f.id}:${l}`] ?? []).forEach((i) => add(i, `${f.title} · ${l.toUpperCase()}`));
+    }
+    return [...map.values()].sort((a, b) => (a.issue.severity === b.issue.severity ? 0 : a.issue.severity === "error" ? -1 : 1));
+  }, [dataIssues, tileIssues, shownFormats, viewLang]);
+
+  if (loadError) {
+    return (
+      <div className="page">
+        <h2>Черновик не открылся</h2>
+        <p className="form-error">{loadError}</p>
+        <a className="btn" href="#/studio">К списку</a>
+      </div>
+    );
+  }
+  if (!value || !templates) return <div className="boot">Загрузка…</div>;
+  if (!template) {
+    return (
+      <div className="page">
+        <h2>Шаблон «{value.templateId}» не найден</h2>
+        <p className="muted">Возможно, его отключили. Выберите другой шаблон, данные полей с тем же названием перенесутся.</p>
+        <select onChange={(e) => e.target.value && switchTemplate(e.target.value)} defaultValue="">
+          <option value="">Выберите шаблон…</option>
+          {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+        </select>
+      </div>
+    );
+  }
+
+  const base = { brand: brand.tokens, template, data: value.data, images, logos, assets };
+  const title = name || postTitle(template, value.data);
+  const bigScale = big ? Math.min(1, (window.innerWidth * 0.86) / (big.format.width ?? 1080), (window.innerHeight * 0.78) / (big.format.height ?? 1080)) : 1;
+  const toggleFormat = (id: string) => {
+    const next = activeFmtIds.includes(id) ? activeFmtIds.filter((x) => x !== id) : [...activeFmtIds, id];
+    setFmtIds(next.length ? next : activeFmtIds);
+  };
+
+  return (
+    <div className="editor">
+      <div className="editor-bar">
+        <a className="btn ghost" href="#/studio">← Студия</a>
+        <input className="name-input" value={name} placeholder={title} onChange={(e) => setName(e.target.value)} aria-label="Название поста" />
+        <select value={template.id} onChange={(e) => switchTemplate(e.target.value)} aria-label="Шаблон">
+          {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+        </select>
+        <div className="spacer" />
+        <span className={`save-state ${status}`}>{status === "saving" ? "Сохраняю…" : status === "error" ? "Не сохранилось" : "Сохранено"}</span>
+        <button className="btn ghost" onClick={hist.undo} disabled={!hist.canUndo} title="Отменить (Ctrl+Z)">↶</button>
+        <button className="btn ghost" onClick={hist.redo} disabled={!hist.canRedo} title="Вернуть (Ctrl+Shift+Z)">↷</button>
+        <button className="btn ghost" onClick={duplicate} title="Создать копию">Копия</button>
+        <button className="btn ghost danger" onClick={remove}>Удалить</button>
+        <button className="btn primary" onClick={() => setShowExport(true)} title="Ctrl+E">Экспорт</button>
+      </div>
+
+      <div className="editor-body">
+        <aside className="editor-form">
+          <p className="muted">{template.description}</p>
+          <FieldsForm template={template} data={value.data} update={updateData} formatIds={activeFmtIds} assetNames={assetNames} />
+        </aside>
+
+        <section className="editor-preview">
+          <div className="preview-bar">
+            <div className="chips">
+              {allFormats.map((f) => (
+                <button key={f.id} className={`chip ${activeFmtIds.includes(f.id) ? "on" : ""}`} onClick={() => toggleFormat(f.id)}>
+                  {f.title}<small>{f.width}×{f.height}</small>
+                </button>
+              ))}
+            </div>
+            <div className="chips seg" title="Alt+L">
+              {(["ru", "en", "both"] as ViewLang[]).map((l) => (
+                <button key={l} className={`chip ${viewLang === l ? "on" : ""}`} onClick={() => setViewLang(l)}>
+                  {l === "both" ? "RU + EN" : l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={`summary ${summary.some((s) => s.issue.severity === "error") ? "bad" : summary.length ? "warn" : "ok"}`}>
+            {summary.length === 0 ? (
+              <span>Замечаний нет. Можно экспортировать.</span>
+            ) : (
+              <details open={summary.some((s) => s.issue.severity === "error")}>
+                <summary>Замечаний: {summary.length}</summary>
+                <ul className="issues">
+                  {summary.map((g, i) => (
+                    <li key={i} className={g.issue.severity}>
+                      <span className={`badge ${g.issue.severity === "error" ? "bad" : "warn"}`}>{g.issue.severity === "error" ? "Ошибка" : "Замечание"}</span>
+                      <div>{g.issue.message}{g.where.length > 0 && <small className="muted"> {g.where.join(", ")}</small>}</div>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
+
+          {!STATIC && (value.data.motion?.presets ?? []).some((id) => !template.motion || template.motion.includes(id)) && shownFormats.length > 0 && (
+            <MotionPlayer base={base} formats={shownFormats} lang={langs[0]} config={brand.motion ?? DEFAULT_MOTION} ready={fontsReady} />
+          )}
+
+          <div className="tiles">
+            {shownFormats.flatMap((f) =>
+              langs.map((l) => {
+                const key = `${f.id}:${l}`;
+                const bad = tileIssues[key]?.some((i) => i.severity === "error");
+                const n = tileIssues[key]?.length ?? 0;
+                return (
+                  <figure key={key} className={`tile ${bad ? "bad" : n ? "warn" : ""}`} style={{ flexBasis: f.width! > f.height! ? "100%" : undefined }}>
+                    <button className="tile-canvas" onClick={() => setBig({ format: f, lang: l })} aria-label={`Открыть ${f.title} ${l.toUpperCase()} крупно`}>
+                      <PostCanvas
+                        ready={fontsReady}
+                        label={`${f.title} ${l.toUpperCase()}`}
+                        args={{ ...base, format: f, lang: l, scale: Math.min(0.5, 560 / f.width!), placeholders: true }}
+                        onIssues={(i) => onTileIssues(key, i)}
+                      />
+                    </button>
+                    <figcaption>
+                      <strong>{f.title}</strong> · {l.toUpperCase()} <small className="muted">{f.width}×{f.height}</small>
+                      {n > 0 && <span className={`badge ${bad ? "bad" : "warn"}`}>{n}</span>}
+                    </figcaption>
+                  </figure>
+                );
+              }),
+            )}
+          </div>
+        </section>
+      </div>
+
+      {big && (
+        <div className="modal-backdrop lightbox" onMouseDown={() => setBig(null)}>
+          <div onMouseDown={(e) => e.stopPropagation()}>
+            <PostCanvas ready={fontsReady} args={{ ...base, format: big.format, lang: big.lang, scale: bigScale, placeholders: true }} label="Крупный предпросмотр" />
+            <p className="muted center">{big.format.title} · {big.lang.toUpperCase()} · Esc, чтобы закрыть</p>
+          </div>
+        </div>
+      )}
+
+      {showExport && (
+        <ExportDialog
+          base={base}
+          template={template}
+          data={value.data}
+          draftId={draftId}
+          postName={title}
+          allFormats={allFormats}
+          initialFormats={activeFmtIds}
+          initialLangs={["ru", "en"]}
+          onClose={() => setShowExport(false)}
+          onDone={() => {}}
+        />
+      )}
+    </div>
+  );
+}

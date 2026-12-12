@@ -1,0 +1,29 @@
+{
+  "id": "lk-en-818f16",
+  "name": "lk-en",
+  "category": "sources",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "референс",
+    "скриншот"
+  ],
+  "formats": [
+    "wide",
+    "slide"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.434Z",
+  "updatedAt": "2026-12-04T08:28:09.319Z",
+  "source": {
+    "type": "legacy",
+    "origin": "refs/lk-en.png"
+  },
+  "original": "original.png",
+  "width": 1024,
+  "height": 576,
+  "hasAlpha": false,
+  "dominant": "#071902",
+  "bytes": 507649
+}

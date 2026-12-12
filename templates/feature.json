@@ -1,0 +1,416 @@
+{
+  "id": "feature",
+  "title": "Новая фича или модуль",
+  "description": "Заголовок, одна строка описания, 3D-объект фичи и цвет продукта.",
+  "brand": "gp",
+  "order": 1,
+  "enabled": false,
+  "fields": [
+    {
+      "id": "product",
+      "label": "Продукт",
+      "type": "select",
+      "required": true,
+      "options": [
+        {
+          "id": "sdk",
+          "label": {
+            "ru": "SDK",
+            "en": "SDK"
+          }
+        },
+        {
+          "id": "backend",
+          "label": {
+            "ru": "Бэкенд",
+            "en": "Backend"
+          }
+        },
+        {
+          "id": "distribution",
+          "label": {
+            "ru": "Дистрибуция",
+            "en": "Distribution"
+          }
+        },
+        {
+          "id": "whiteLabel",
+          "label": {
+            "ru": "White Label",
+            "en": "White Label"
+          }
+        }
+      ],
+      "example": "sdk"
+    },
+    {
+      "id": "title",
+      "label": "Заголовок",
+      "type": "text",
+      "maxChars": 40,
+      "required": true,
+      "example": {
+        "ru": "Новые способы авторизации",
+        "en": "New login methods"
+      }
+    },
+    {
+      "id": "subtitle",
+      "label": "Описание",
+      "type": "text",
+      "maxChars": 70,
+      "example": {
+        "ru": "Вход через VK, Telegram и Яндекс в один клик",
+        "en": "Sign in with VK, Telegram and Yandex in one click"
+      }
+    },
+    {
+      "id": "object",
+      "label": "3D-объект",
+      "type": "asset",
+      "category": "3d",
+      "required": true
+    }
+  ],
+  "formats": [
+    "square",
+    "portrait",
+    "story",
+    "wide",
+    "email"
+  ],
+  "alignOptions": [
+    "left",
+    "center",
+    "right"
+  ],
+  "defaultAlign": "left",
+  "mirrorable": true,
+  "accent": false,
+  "visual": {
+    "background": {
+      "category": "backgrounds",
+      "tags": [
+        "calm"
+      ]
+    },
+    "prompt": "feature-object"
+  },
+  "layouts": {
+    "square": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.07
+          }
+        },
+        {
+          "type": "object",
+          "field": "object",
+          "box": {
+            "x": 0.12,
+            "y": 0.07,
+            "w": 0.76,
+            "h": 0.5
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.54,
+            "w": 1,
+            "h": 0.46
+          },
+          "glass": "frosted",
+          "radius": "xl"
+        },
+        {
+          "type": "badge",
+          "field": "product",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 0.14
+          },
+          "size": 0.026130000000000004
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0.2,
+            "w": 1,
+            "h": 0.8
+          },
+          "valign": "top",
+          "gap": 0.014,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.075,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3
+            },
+            {
+              "field": "subtitle",
+              "role": "text",
+              "size": {
+                "max": 0.0362,
+                "min": 0.0335
+              },
+              "color": "textMuted",
+              "maxLines": 3
+            }
+          ]
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.05
+          }
+        },
+        {
+          "type": "object",
+          "field": "object",
+          "box": {
+            "x": 0.05,
+            "y": 0.06,
+            "w": 0.9,
+            "h": 0.46
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.55,
+            "w": 1,
+            "h": 0.45
+          },
+          "glass": "frosted",
+          "radius": "xl"
+        },
+        {
+          "type": "badge",
+          "field": "product",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 0.1
+          },
+          "size": 0.029016
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0.16,
+            "w": 1,
+            "h": 0.84
+          },
+          "valign": "top",
+          "gap": 0.016,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.085,
+                "min": 0.055
+              },
+              "color": "text",
+              "maxLines": 3
+            },
+            {
+              "field": "subtitle",
+              "role": "text",
+              "size": {
+                "max": 0.0402,
+                "min": 0.0372
+              },
+              "color": "textMuted",
+              "maxLines": 3
+            }
+          ]
+        }
+      ]
+    },
+    "wide": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.16,
+            "h": 0.1
+          }
+        },
+        {
+          "type": "object",
+          "field": "object",
+          "box": {
+            "x": 0,
+            "y": 0.14,
+            "w": 0.38,
+            "h": 0.86
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0.34,
+            "y": 0,
+            "w": 0.66,
+            "h": 1
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "middle"
+        },
+        {
+          "type": "badge",
+          "field": "product",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 0.12
+          },
+          "size": 0.019656
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0.2,
+            "w": 1,
+            "h": 0.8
+          },
+          "valign": "top",
+          "gap": 0.012,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.058,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 3
+            },
+            {
+              "field": "subtitle",
+              "role": "text",
+              "size": {
+                "max": 0.0272,
+                "min": 0.0252
+              },
+              "color": "textMuted",
+              "maxLines": 3
+            }
+          ]
+        }
+      ]
+    },
+    "banner": {
+      "pad": 0.03,
+      "elements": [
+        {
+          "type": "object",
+          "field": "object",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 1
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0.18,
+            "y": 0,
+            "w": 0.82,
+            "h": 1
+          },
+          "glass": "frosted",
+          "radius": "m"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "middle",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.06,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "subtitle",
+              "role": "text",
+              "size": {
+                "max": 0.03,
+                "min": 0.025
+              },
+              "color": "textMuted",
+              "maxLines": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "motion": [
+    "bgDrift",
+    "objectFloat",
+    "glassSweep",
+    "flutedShift",
+    "textReveal",
+    "pulseAccent",
+    "pixelIn"
+  ],
+  "archived": true
+}

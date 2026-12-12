@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "fps": 30,
+  "duration": {
+    "min": 3,
+    "max": 8,
+    "default": 5
+  },
+  "presets": [
+    {
+      "id": "bgDrift",
+      "title": "Дрейф фона",
+      "description": "Фон мягко приближается и отдаляется с лёгким растяжением, по нему плавают размытые пятна света разного размера.",
+      "strength": 1,
+      "cycles": 1,
+      "seamless": true
+    },
+    {
+      "id": "objectFloat",
+      "title": "Парение объекта",
+      "description": "3D-объект плавно покачивается вверх-вниз.",
+      "strength": 1,
+      "cycles": 2,
+      "seamless": true
+    },
+    {
+      "id": "glassSweep",
+      "title": "Блик по стеклу",
+      "description": "Диагональный блик пробегает по стеклянной карточке.",
+      "strength": 1,
+      "cycles": 1,
+      "seamless": true
+    },
+    {
+      "id": "flutedShift",
+      "title": "Ребристое стекло",
+      "description": "Рёбра рифлёного стекла медленно смещаются, свет переливается за ними.",
+      "strength": 1,
+      "cycles": 1,
+      "seamless": true
+    },
+    {
+      "id": "textReveal",
+      "title": "Появление текста",
+      "description": "Текст выезжает построчно снизу и проявляется.",
+      "strength": 1,
+      "cycles": 1,
+      "seamless": false
+    },
+    {
+      "id": "pulseAccent",
+      "title": "Пульс акцента",
+      "description": "Мягкая пульсация акцентного цвета, бейджа и маркеров списка.",
+      "strength": 1,
+      "cycles": 3,
+      "seamless": true
+    },
+    {
+      "id": "pixelIn",
+      "title": "Пиксельное появление",
+      "description": "Логотип и объект собираются из крупных пикселей.",
+      "strength": 1,
+      "cycles": 1,
+      "seamless": false
+    },
+    {
+      "id": "counter",
+      "title": "Счётчик",
+      "description": "Число разгоняется от нуля и на финальном значении вспыхивает.",
+      "strength": 1,
+      "cycles": 1,
+      "seamless": false
+    }
+  ]
+}

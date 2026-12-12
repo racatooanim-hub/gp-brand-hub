@@ -1,0 +1,25 @@
+{
+  "id": "emoji-cat-love-387cde",
+  "name": "Emoji_cat_love",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:33.834Z",
+  "updatedAt": "2026-12-04T10:49:33.834Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_cat_love.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#0B0418",
+  "bytes": 63455
+}

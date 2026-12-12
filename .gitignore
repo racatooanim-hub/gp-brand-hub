@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-static/
+build/
+.env
+static-users.json
+data/*.db
+data/*.db-*
+exports/*
+!exports/.gitkeep
+library/.trash/
+.DS_Store
+*.log

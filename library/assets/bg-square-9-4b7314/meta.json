@@ -1,0 +1,25 @@
+{
+  "id": "bg-square-9-4b7314",
+  "name": "bg_square_9",
+  "category": "backgrounds",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T12:23:19.929Z",
+  "updatedAt": "2026-12-04T12:23:19.929Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "bg_square_9.png"
+  },
+  "original": "original.png",
+  "width": 1024,
+  "height": 1024,
+  "hasAlpha": false,
+  "dominant": "#032606",
+  "bytes": 1147162
+}

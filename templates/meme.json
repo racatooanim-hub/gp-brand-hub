@@ -1,0 +1,202 @@
+{
+  "id": "meme",
+  "title": "Мем или лёгкий пост",
+  "description": "Картинка и короткая подпись, минимум рамок.",
+  "brand": "gp",
+  "order": 11,
+  "enabled": false,
+  "fields": [
+    {
+      "id": "picture",
+      "label": "Картинка",
+      "type": "asset",
+      "category": "photos",
+      "required": true,
+      "hint": "Мем, скриншот или фото. Обрезку подгоните ползунками."
+    },
+    {
+      "id": "caption",
+      "label": "Подпись",
+      "type": "text",
+      "maxChars": 80,
+      "example": {
+        "ru": "Когда SDK обновился, а игра всё ещё работает",
+        "en": "When the SDK updated and the game still works"
+      }
+    }
+  ],
+  "formats": [
+    "square",
+    "portrait",
+    "story",
+    "wide"
+  ],
+  "alignOptions": [
+    "center",
+    "left",
+    "right"
+  ],
+  "defaultAlign": "center",
+  "accent": false,
+  "visual": {
+    "background": {
+      "category": "backgrounds",
+      "tags": [
+        "calm"
+      ]
+    }
+  },
+  "layouts": {
+    "square": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.07
+          }
+        },
+        {
+          "type": "image",
+          "field": "picture",
+          "box": {
+            "x": 0,
+            "y": 0.1,
+            "w": 1,
+            "h": 0.66
+          },
+          "radius": "l"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0,
+            "y": 0.8,
+            "w": 1,
+            "h": 0.2
+          },
+          "valign": "middle",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "caption",
+              "role": "display",
+              "size": {
+                "max": 0.06,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 3
+            }
+          ]
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.05
+          }
+        },
+        {
+          "type": "image",
+          "field": "picture",
+          "box": {
+            "x": 0,
+            "y": 0.08,
+            "w": 1,
+            "h": 0.62
+          },
+          "radius": "l"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0,
+            "y": 0.74,
+            "w": 1,
+            "h": 0.26
+          },
+          "valign": "middle",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "caption",
+              "role": "display",
+              "size": {
+                "max": 0.075,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3
+            }
+          ]
+        }
+      ]
+    },
+    "wide": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.16,
+            "h": 0.1
+          }
+        },
+        {
+          "type": "image",
+          "field": "picture",
+          "box": {
+            "x": 0,
+            "y": 0.14,
+            "w": 0.56,
+            "h": 0.86
+          },
+          "radius": "l"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.6,
+            "y": 0.14,
+            "w": 0.4,
+            "h": 0.86
+          },
+          "valign": "middle",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "caption",
+              "role": "display",
+              "size": {
+                "max": 0.05,
+                "min": 0.035
+              },
+              "color": "text",
+              "maxLines": 5
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "motion": [
+    "bgDrift",
+    "textReveal",
+    "pulseAccent",
+    "pixelIn"
+  ],
+  "archived": true
+}

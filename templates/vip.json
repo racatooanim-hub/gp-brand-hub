@@ -1,0 +1,385 @@
+{
+  "id": "vip",
+  "title": "VIP-билет GP CONF",
+  "description": "3D-объект билета, цена и что входит в VIP: до пяти пунктов.",
+  "brand": "conf",
+  "order": 18,
+  "enabled": false,
+  "fields": [
+    {
+      "id": "object",
+      "label": "3D-объект",
+      "type": "asset",
+      "category": "3d",
+      "required": true,
+      "hint": "Билет, бейдж или другой символ VIP. Можно сгенерировать."
+    },
+    {
+      "id": "title",
+      "label": "Заголовок",
+      "type": "text",
+      "maxChars": 36,
+      "required": true,
+      "example": {
+        "ru": "VIP-билет на GP CONF",
+        "en": "GP CONF VIP ticket"
+      }
+    },
+    {
+      "id": "price",
+      "label": "Цена",
+      "type": "text",
+      "maxChars": 20,
+      "example": {
+        "ru": "24 900 ₽",
+        "en": "$299"
+      }
+    },
+    {
+      "id": "includes",
+      "label": "Что входит",
+      "type": "list",
+      "maxItems": 5,
+      "maxChars": 36,
+      "required": true,
+      "hint": "Каждый пункт с новой строки, до пяти.",
+      "example": {
+        "ru": [
+          "Первый ряд и отдельный вход",
+          "Ужин со спикерами",
+          "Записи всех докладов",
+          "Мерч GamePush"
+        ],
+        "en": [
+          "Front row and a separate entrance",
+          "Dinner with the speakers",
+          "Recordings of all talks",
+          "GamePush merch"
+        ]
+      }
+    },
+    {
+      "id": "note",
+      "label": "Примечание",
+      "type": "text",
+      "maxChars": 36,
+      "example": {
+        "ru": "Осталось 20 мест",
+        "en": "20 seats left"
+      }
+    }
+  ],
+  "formats": [
+    "square",
+    "portrait",
+    "story",
+    "wide"
+  ],
+  "alignOptions": [
+    "left"
+  ],
+  "defaultAlign": "left",
+  "mirrorable": true,
+  "accent": true,
+  "visual": {
+    "background": {
+      "category": "backgrounds",
+      "tags": [
+        "conf"
+      ]
+    },
+    "prompt": "feature-object"
+  },
+  "layouts": {
+    "square": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "conf",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.24,
+            "h": 0.08
+          }
+        },
+        {
+          "type": "object",
+          "field": "object",
+          "box": {
+            "x": 0.28,
+            "y": 0.07,
+            "w": 0.44,
+            "h": 0.26
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.35,
+            "w": 1,
+            "h": 0.65
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "top"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.012,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.062,
+                "min": 0.045
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "price",
+              "role": "display",
+              "size": {
+                "max": 0.07,
+                "min": 0.05
+              },
+              "color": "accent",
+              "maxLines": 1,
+              "gapAfter": 0.006
+            },
+            {
+              "field": "includes",
+              "role": "text",
+              "size": {
+                "max": 0.036,
+                "min": 0.0335
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "note",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.036,
+                "min": 0.0335
+              },
+              "color": "accent",
+              "maxLines": 1
+            }
+          ]
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "conf",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.3,
+            "h": 0.06
+          }
+        },
+        {
+          "type": "object",
+          "field": "object",
+          "box": {
+            "x": 0.18,
+            "y": 0.08,
+            "w": 0.64,
+            "h": 0.28
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.39,
+            "w": 1,
+            "h": 0.61
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "top"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.016,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.08,
+                "min": 0.055
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "price",
+              "role": "display",
+              "size": {
+                "max": 0.085,
+                "min": 0.06
+              },
+              "color": "accent",
+              "maxLines": 1,
+              "gapAfter": 0.008
+            },
+            {
+              "field": "includes",
+              "role": "text",
+              "size": {
+                "max": 0.0402,
+                "min": 0.0372
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "note",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.0402,
+                "min": 0.0372
+              },
+              "color": "accent",
+              "maxLines": 1
+            }
+          ]
+        }
+      ]
+    },
+    "wide": {
+      "pad": 0.035,
+      "elements": [
+        {
+          "type": "logo",
+          "item": "conf",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.11
+          }
+        },
+        {
+          "type": "object",
+          "field": "object",
+          "box": {
+            "x": 0,
+            "y": 0.14,
+            "w": 0.31,
+            "h": 0.86
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0.33,
+            "y": 0,
+            "w": 0.67,
+            "h": 1
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "middle"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.009,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "size": {
+                "max": 0.048,
+                "min": 0.036
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "price",
+              "role": "display",
+              "size": {
+                "max": 0.05,
+                "min": 0.036
+              },
+              "color": "accent",
+              "maxLines": 1,
+              "gapAfter": 0.004
+            },
+            {
+              "field": "includes",
+              "role": "text",
+              "size": {
+                "max": 0.027,
+                "min": 0.0252
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "note",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.027,
+                "min": 0.0252
+              },
+              "color": "accent",
+              "maxLines": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "motion": [
+    "bgDrift",
+    "objectFloat",
+    "glassSweep",
+    "flutedShift",
+    "textReveal",
+    "pulseAccent",
+    "pixelIn"
+  ],
+  "archived": true
+}

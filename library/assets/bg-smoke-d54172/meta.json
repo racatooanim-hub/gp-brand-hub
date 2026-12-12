@@ -1,0 +1,25 @@
+{
+  "id": "bg-smoke-d54172",
+  "name": "bg-smoke",
+  "category": "backgrounds",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "фон"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.683Z",
+  "updatedAt": "2026-12-04T08:27:25.825Z",
+  "source": {
+    "type": "legacy",
+    "origin": "bg-smoke.png"
+  },
+  "original": "original.png",
+  "width": 1536,
+  "height": 1024,
+  "hasAlpha": false,
+  "dominant": "#040500",
+  "bytes": 1067968
+}

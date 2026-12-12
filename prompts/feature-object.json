@@ -1,0 +1,15 @@
+{
+  "id": "feature-object",
+  "title": "3D-объект фичи",
+  "purpose": "3d",
+  "models": [
+    "openai",
+    "gemini"
+  ],
+  "transparent": true,
+  "version": 1,
+  "text": "One single isolated 3D object that symbolises a product feature: {subject} Three-quarter camera angle, centered, soft studio lighting. {format_hint} Transparent background, no floor, no shadow plate, no extra objects.",
+  "defaultSubject": "A rounded glass key tile with a glowing green core.",
+  "notes": "Один объект, понятный силуэт. Для SDK, бэкенда и других продуктов пишите нужный акцентный цвет.",
+  "rating": null
+}

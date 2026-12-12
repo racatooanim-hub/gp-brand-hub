@@ -1,0 +1,25 @@
+{
+  "id": "emoji-game-plus-5b268d",
+  "name": "Emoji_game_plus",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:35.543Z",
+  "updatedAt": "2026-12-04T10:53:07.400Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_game_plus.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#63E518",
+  "bytes": 30537
+}

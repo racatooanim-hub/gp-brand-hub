@@ -1,0 +1,25 @@
+{
+  "id": "bg-liquid-wide-5f406b",
+  "name": "bg-liquid-wide",
+  "category": "backgrounds",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "фон"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.925Z",
+  "updatedAt": "2026-12-04T08:27:25.145Z",
+  "source": {
+    "type": "legacy",
+    "origin": "bg-liquid-wide.png"
+  },
+  "original": "original.png",
+  "width": 1536,
+  "height": 1024,
+  "hasAlpha": false,
+  "dominant": "#041902",
+  "bytes": 1397125
+}

@@ -1,0 +1,25 @@
+{
+  "id": "gp-frame-f84048",
+  "name": "gp-frame",
+  "category": "sources",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "рамка"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.746Z",
+  "updatedAt": "2026-12-04T08:27:27.058Z",
+  "source": {
+    "type": "legacy",
+    "origin": "gp-frame.svg"
+  },
+  "original": "original.svg",
+  "width": 959,
+  "height": 267,
+  "hasAlpha": true,
+  "dominant": "#071A09",
+  "bytes": 1251
+}

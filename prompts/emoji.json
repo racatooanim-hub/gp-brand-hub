@@ -1,0 +1,15 @@
+{
+  "id": "emoji",
+  "title": "Эмодзи",
+  "purpose": "emoji",
+  "models": [
+    "openai",
+    "gemini"
+  ],
+  "transparent": true,
+  "version": 1,
+  "text": "One expressive glossy glass emoji-style character, readable at 64 px: {subject} Centered and isolated. {format_hint}",
+  "defaultSubject": "A happy rounded game controller.",
+  "notes": "",
+  "rating": null
+}

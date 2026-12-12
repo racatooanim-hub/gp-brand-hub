@@ -1,0 +1,195 @@
+import fs from "node:fs";
+import path from "node:path";
+import { Hono } from "hono";
+import { zipSync } from "fflate";
+import { DIRS, readJson, safeJoin, writeFileAtomic, MIME } from "./config";
+import { drafts, exportsTable, newId, type ExportFile } from "./db";
+import { logChange } from "./changelog";
+
+export const studio = new Hono();
+
+// ── Черновики ─────────────────────────────────────────────────────────────────
+studio.get("/drafts", (c) => c.json(drafts.list()));
+
+studio.get("/drafts/:id", (c) => {
+  const d = drafts.get(c.req.param("id"));
+  return d ? c.json(d) : c.json({ error: "Черновик не найден" }, 404);
+});
+
+studio.post("/drafts", async (c) => {
+  const b: any = await c.req.json().catch(() => ({}));
+  if (typeof b.templateId !== "string" || !b.templateId) return c.json({ error: "Не указан шаблон" }, 400);
+  return c.json(drafts.create({ name: b.name, templateId: b.templateId, data: b.data ?? {}, author: b.author }), 201);
+});
+
+studio.put("/drafts/:id", async (c) => {
+  const b: any = await c.req.json().catch(() => ({}));
+  const d = drafts.update(c.req.param("id"), { name: b.name, templateId: b.templateId, data: b.data });
+  return d ? c.json(d) : c.json({ error: "Черновик не найден" }, 404);
+});
+
+studio.delete("/drafts/:id", (c) =>
+  drafts.remove(c.req.param("id")) ? c.json({ ok: true }) : c.json({ error: "Черновик не найден" }, 404),
+);
+
+// ── Экспорты (история) ────────────────────────────────────────────────────────
+/** Имя файла без путей и странных символов. */
+function cleanName(name: string): string {
+  const base = path.basename(name).replace(/[^\p{L}\p{N}._ -]+/gu, "_").replace(/^\.+/, "");
+  return base.slice(0, 120) || "file";
+}
+
+studio.get("/exports", (c) => c.json(exportsTable.list(Number(c.req.query("limit")) || 100)));
+
+studio.post("/exports", async (c) => {
+  const form = await c.req.parseBody({ all: true });
+  let meta: any;
+  try {
+    meta = JSON.parse(String(form["meta"] ?? "{}"));
+  } catch {
+    return c.json({ error: "Некорректные метаданные экспорта" }, 400);
+  }
+  if (typeof meta.templateId !== "string" || !meta.templateId) return c.json({ error: "Не указан шаблон" }, 400);
+  const raw = form["files"];
+  const files = (Array.isArray(raw) ? raw : raw ? [raw] : []).filter((f): f is File => f instanceof File);
+  if (files.length === 0) return c.json({ error: "Нет файлов для сохранения" }, 400);
+
+  const id = newId("e");
+  const dir = path.join(DIRS.exports, id);
+  const info: ExportFile[] = [];
+  const used = new Set<string>();
+  const fileMeta: Record<string, { format?: string; lang?: string }> = meta.fileMeta ?? {};
+  for (const f of files) {
+    let name = cleanName(f.name);
+    while (used.has(name)) name = `_${name}`;
+    used.add(name);
+    const buf = Buffer.from(await f.arrayBuffer());
+    await writeFileAtomic(path.join(dir, name), buf);
+    info.push({ name, size: buf.length, format: fileMeta[f.name]?.format ?? "", lang: fileMeta[f.name]?.lang ?? "" });
+  }
+  const row = exportsTable.create(id, {
+    draftId: typeof meta.draftId === "string" ? meta.draftId : null,
+    name: String(meta.name ?? ""),
+    templateId: meta.templateId,
+    data: meta.data ?? {},
+    files: info,
+    author: String(meta.author ?? ""),
+  });
+  await logChange("exports", `Экспорт «${row.name || row.templateId}»: ${info.length} файл(ов)`);
+  return c.json(row, 201);
+});
+
+studio.delete("/exports/:id", async (c) => {
+  const id = c.req.param("id");
+  const dir = safeJoin(DIRS.exports, id);
+  if (!dir || !exportsTable.remove(id)) return c.json({ error: "Экспорт не найден" }, 404);
+  await fs.promises.rm(dir, { recursive: true, force: true });
+  await logChange("exports", `Экспорт ${id} удалён из истории`);
+  return c.json({ ok: true });
+});
+
+studio.get("/exports/:id/zip", async (c) => {
+  const row = exportsTable.get(c.req.param("id"));
+  if (!row) return c.json({ error: "Экспорт не найден" }, 404);
+  const entries: Record<string, Uint8Array> = {};
+  for (const f of row.files) {
+    const full = safeJoin(path.join(DIRS.exports, row.id), f.name);
+    if (!full) continue;
+    try {
+      entries[f.name] = new Uint8Array(await fs.promises.readFile(full));
+    } catch {
+      /* файл удалён вручную, пропускаем */
+    }
+  }
+  // Картинки уже сжаты, поэтому level 0
+  const zip = zipSync(entries, { level: 0 });
+  const fname = encodeURIComponent(`${cleanName(row.name || row.templateId)}.zip`);
+  return c.body(zip as unknown as ArrayBuffer, 200, {
+    "Content-Type": "application/zip",
+    "Content-Disposition": `attachment; filename*=UTF-8''${fname}`,
+  });
+});
+
+/** Файлы экспорта: /files/exports/<id>/<имя>. */
+export async function sendExportFile(rel: string): Promise<Response> {
+  const full = safeJoin(DIRS.exports, decodeURIComponent(rel));
+  if (!full) return new Response("Недопустимый путь", { status: 400 });
+  try {
+    const stat = await fs.promises.stat(full);
+    if (!stat.isFile()) return new Response("Not found", { status: 404 });
+    const body = await fs.promises.readFile(full);
+    return new Response(body, {
+      headers: {
+        "Content-Type": MIME[path.extname(full).toLowerCase()] ?? "application/octet-stream",
+        "Cache-Control": "no-cache",
+      },
+    });
+  } catch {
+    return new Response("Not found", { status: 404 });
+  }
+}
+
+// ── Перевод ───────────────────────────────────────────────────────────────────
+studio.post("/translate", async (c) => {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) {
+    return c.json(
+      { error: "Перевод не настроен: добавьте OPENAI_API_KEY в файл .env рядом с package.json и перезапустите сервер." },
+      503,
+    );
+  }
+  const b: any = await c.req.json().catch(() => ({}));
+  const items: unknown = b.items;
+  const from = b.from === "en" ? "en" : "ru";
+  const to = from === "ru" ? "en" : "ru";
+  if (!Array.isArray(items) || items.length === 0 || !items.every((x) => typeof x === "string")) {
+    return c.json({ error: "Нечего переводить" }, 400);
+  }
+  if (items.length > 40 || items.join("").length > 6000) return c.json({ error: "Слишком много текста для перевода" }, 400);
+
+  const prompt: any = await readJson(path.join(DIRS.prompts, "translate.json")).catch(() => ({}));
+  const glossary: any = await readJson(path.join(DIRS.brand, "glossary.json")).catch(() => ({ terms: [] }));
+  const voice = await fs.promises.readFile(path.join(DIRS.brand, "voice.md"), "utf8").catch(() => "");
+  const names = { ru: "русского", en: "английского" } as const;
+  const target = { ru: "русский", en: "английский" } as const;
+  const terms = (glossary.terms ?? [])
+    .map((t: any) => `${t.ru} = ${t.en}${t.note ? ` (${t.note})` : ""}`)
+    .join("\n");
+  const system = String(prompt.system ?? "Переведи тексты. Ответ: JSON {\"items\": [...]}")
+    .replace("{from}", `${names[from]}`)
+    .replace("{to}", `${target[to]}`)
+    .replace("{voice}", voice.replace(/\s+/g, " ").slice(0, 700) || "дружелюбный, без канцелярита")
+    .replace("{glossary}", terms);
+
+  let res: Response;
+  try {
+    res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: process.env.OPENAI_TEXT_MODEL || prompt.model || "gpt-4o-mini",
+        response_format: { type: "json_object" },
+        temperature: 0.2,
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: JSON.stringify({ items }) },
+        ],
+      }),
+      signal: AbortSignal.timeout(30000),
+    });
+  } catch (e) {
+    return c.json({ error: `Не удалось связаться с сервисом перевода: ${(e as Error).message}` }, 502);
+  }
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    return c.json({ error: `Сервис перевода ответил ошибкой ${res.status}. ${text.slice(0, 200)}` }, 502);
+  }
+  try {
+    const json: any = await res.json();
+    const out = JSON.parse(json.choices?.[0]?.message?.content ?? "{}");
+    if (!Array.isArray(out.items) || out.items.length !== items.length) throw new Error("неверное число элементов");
+    return c.json({ items: out.items.map((x: unknown) => String(x ?? "")) });
+  } catch (e) {
+    return c.json({ error: `Не удалось разобрать ответ перевода: ${(e as Error).message}` }, 502);
+  }
+});

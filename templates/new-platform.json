@@ -1,0 +1,212 @@
+{
+  "id": "new-platform",
+  "title": "Новые площадки",
+  "description": "Логотип площадки стоит по центру обложки в исходных цветах, вокруг него свободное место. Название площадки в заголовке, знак GamePush в верхнем углу.",
+  "brand": "gp",
+  "order": 11,
+  "enabled": true,
+  "solidBg": true,
+  "fields": [
+    {
+      "id": "title",
+      "label": "Заголовок",
+      "type": "text",
+      "maxChars": 60,
+      "required": true,
+      "example": {
+        "ru": "MSN Games теперь в GamePush",
+        "en": "MSN Games is now on GamePush"
+      }
+    },
+    {
+      "id": "platform",
+      "label": "Логотип площадки",
+      "type": "asset",
+      "category": "logos",
+      "required": false,
+      "hint": "Фирменный знак в исходных цветах"
+    }
+  ],
+  "formats": [
+    "square",
+    "portrait",
+    "story"
+  ],
+  "alignOptions": [
+    "left"
+  ],
+  "defaultAlign": "left",
+  "accent": false,
+  "visual": {
+    "background": {
+      "category": "backgrounds",
+      "tags": [
+        "calm"
+      ]
+    }
+  },
+  "layouts": {
+    "square": {
+      "elements": [
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.1033,
+            "w": 0.9783,
+            "h": 0.3587
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.074,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.7609,
+            "y": 0.0,
+            "w": 0.2391,
+            "h": 0.0696
+          },
+          "align": "right"
+        },
+        {
+          "type": "object",
+          "field": "platform",
+          "box": {
+            "x": 0.27,
+            "y": 0.4737,
+            "w": 0.46,
+            "h": 0.46
+          },
+          "abs": true,
+          "anchor": "center"
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.1128,
+            "w": 0.9783,
+            "h": 0.2481
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.088,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.7609,
+            "y": 0.0,
+            "w": 0.2391,
+            "h": 0.0481
+          },
+          "align": "right"
+        },
+        {
+          "type": "object",
+          "field": "platform",
+          "box": {
+            "x": 0.27,
+            "y": 0.4748,
+            "w": 0.46,
+            "h": 0.2587
+          },
+          "abs": true,
+          "anchor": "center"
+        }
+      ]
+    },
+    "portrait": {
+      "elements": [
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.0966,
+            "w": 0.9783,
+            "h": 0.2773
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.074,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.7609,
+            "y": 0.0,
+            "w": 0.2391,
+            "h": 0.0538
+          },
+          "align": "right"
+        },
+        {
+          "type": "object",
+          "field": "platform",
+          "box": {
+            "x": 0.27,
+            "y": 0.5123,
+            "w": 0.46,
+            "h": 0.368
+          },
+          "abs": true,
+          "anchor": "center"
+        }
+      ]
+    }
+  },
+  "motion": [
+    "textReveal",
+    "pulseAccent",
+    "pixelIn",
+    "objectFloat"
+  ]
+}

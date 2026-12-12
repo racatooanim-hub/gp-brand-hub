@@ -1,0 +1,25 @@
+{
+  "id": "emoji-it-redbutton-56670a",
+  "name": "Emoji_it_redbutton",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:36.871Z",
+  "updatedAt": "2026-12-04T10:52:40.576Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_it_redbutton.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#E64238",
+  "bytes": 35590
+}

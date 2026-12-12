@@ -1,0 +1,27 @@
+{
+  "id": "speaker-image2-95-103-88f05d",
+  "name": "speaker-image2_95_103",
+  "category": "backgrounds",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "спикер"
+  ],
+  "formats": [
+    "story"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.746Z",
+  "updatedAt": "2026-12-04T08:27:32.142Z",
+  "source": {
+    "type": "legacy",
+    "origin": "speaker-image2_95_103.png"
+  },
+  "original": "original.png",
+  "width": 335,
+  "height": 597,
+  "hasAlpha": false,
+  "dominant": "#FCF5F3",
+  "bytes": 305091
+}

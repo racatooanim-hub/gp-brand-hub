@@ -1,0 +1,254 @@
+{
+  "id": "service-notice",
+  "title": "Сервисные сообщения и правила",
+  "description": "Ключевое изменение и дата должны читаться в первую очередь. Достаточно заголовка и одной даты крупным кеглем; акцент выделяет то, что влияет на действия клиента.",
+  "brand": "gp",
+  "order": 10,
+  "enabled": true,
+  "solidBg": true,
+  "fields": [
+    {
+      "id": "title",
+      "label": "Заголовок",
+      "type": "text",
+      "maxChars": 60,
+      "required": true,
+      "example": {
+        "ru": "Обновляем вход на gamepush.ru",
+        "en": "We are updating sign-in on gamepush.com"
+      }
+    },
+    {
+      "id": "date",
+      "label": "Дата или сервис",
+      "type": "text",
+      "maxChars": 20,
+      "required": true,
+      "example": {
+        "ru": "29 июня",
+        "en": "June 29"
+      }
+    }
+  ],
+  "formats": [
+    "square",
+    "portrait",
+    "story"
+  ],
+  "alignOptions": [
+    "left"
+  ],
+  "defaultAlign": "left",
+  "accent": false,
+  "visual": {
+    "background": {
+      "category": "backgrounds",
+      "tags": [
+        "calm"
+      ]
+    }
+  },
+  "layouts": {
+    "square": {
+      "elements": [
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.1033,
+            "w": 0.9783,
+            "h": 0.3587
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.074,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.7609,
+            "y": 0.0,
+            "w": 0.2391,
+            "h": 0.0696
+          },
+          "align": "right"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.4348,
+            "w": 1.0,
+            "h": 0.5652
+          },
+          "valign": "middle",
+          "gap": 0.012,
+          "items": [
+            {
+              "field": "date",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.17,
+                "min": 0.07
+              },
+              "color": "accent",
+              "maxLines": 2,
+              "lineHeight": 1.05
+            }
+          ]
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.1128,
+            "w": 0.9783,
+            "h": 0.2481
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.088,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.7609,
+            "y": 0.0,
+            "w": 0.2391,
+            "h": 0.0481
+          },
+          "align": "right"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.3985,
+            "w": 1.0,
+            "h": 0.5414
+          },
+          "valign": "middle",
+          "gap": 0.012,
+          "items": [
+            {
+              "field": "date",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.17,
+                "min": 0.07
+              },
+              "color": "accent",
+              "maxLines": 2,
+              "lineHeight": 1.05
+            }
+          ]
+        }
+      ]
+    },
+    "portrait": {
+      "elements": [
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.0966,
+            "w": 0.9783,
+            "h": 0.2773
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.074,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.7609,
+            "y": 0.0,
+            "w": 0.2391,
+            "h": 0.0538
+          },
+          "align": "right"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.4118,
+            "w": 1.0,
+            "h": 0.5882
+          },
+          "valign": "middle",
+          "gap": 0.012,
+          "items": [
+            {
+              "field": "date",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.17,
+                "min": 0.07
+              },
+              "color": "accent",
+              "maxLines": 2,
+              "lineHeight": 1.05
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "motion": [
+    "textReveal",
+    "pulseAccent",
+    "pixelIn",
+    "objectFloat"
+  ]
+}

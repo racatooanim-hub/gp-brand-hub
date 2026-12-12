@@ -1,0 +1,16 @@
+{
+  "id": "core",
+  "version": 1,
+  "title": "Стилевое ядро бренда",
+  "note": "Черновик по стилю сайта gamepush.com. Подставляется во все промпты. Поменяли здесь — поменялись все генерации.",
+  "text": "Premium brand visual for GamePush, a platform for game developers. Style: translucent molded glass and acrylic with rounded beveled edges, high-gloss polish, soft internal glow, subtle caustics and refraction, thin bright rim light. Palette: dark graphite environment {brand.colors.bg}, main accent green {brand.colors.primary}; product accents purple {brand.colors.product.backend}, blue {brand.colors.product.distribution}, amber {brand.colors.product.whiteLabel}. Soft neon bloom, cinematic lighting, shallow depth of field. Modern, confident, clean, not childish.",
+  "negative": "No text, no letters, no numbers, no logos, no watermarks, no UI elements, no people, no stock-photo look, no flat stickers, no clip-art.",
+  "adapt": "Adapt the first attached image to a new aspect ratio. Keep exactly the same subject, material, palette and mood. Only recompose the scene for the new frame.",
+  "refs": "The user attached {refs_count} reference image(s), numbered from 1. Image 1 (or «картинка 1») is the first reference. Use references only as instructed (shape, colors, composition). Never copy logos or text from them.",
+  "formatHints": {
+    "square": "Square 1:1 composition.",
+    "tall": "Tall vertical composition (9:16). Keep important forms away from the top and bottom 15%.",
+    "wide": "Wide 16:9 composition. Put large forms toward the far left and far right, keep a calm wide center band.",
+    "banner": "Ultra-wide 3:1 banner composition. Forms only at the far left and far right ends, the long middle stays calm and dark."
+  }
+}

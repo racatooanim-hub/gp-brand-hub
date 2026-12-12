@@ -1,0 +1,29 @@
+{
+  "id": "social-ru-6d019d",
+  "name": "social-ru",
+  "category": "sources",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "референс",
+    "скриншот"
+  ],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.460Z",
+  "updatedAt": "2026-12-04T08:28:09.982Z",
+  "source": {
+    "type": "legacy",
+    "origin": "refs/social-ru.png"
+  },
+  "original": "original.png",
+  "width": 1024,
+  "height": 1024,
+  "hasAlpha": false,
+  "dominant": "#0A2603",
+  "bytes": 675287
+}

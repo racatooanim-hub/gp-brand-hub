@@ -1,0 +1,25 @@
+{
+  "id": "emoji-it-securitydone-bd597d",
+  "name": "Emoji_it_securitydone",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:37.099Z",
+  "updatedAt": "2026-12-04T10:52:35.247Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_it_securitydone.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#62E21C",
+  "bytes": 28410
+}

@@ -1,0 +1,25 @@
+{
+  "id": "emoji-base-yes-ea7609",
+  "name": "Emoji_base_yes",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:32.014Z",
+  "updatedAt": "2026-12-04T10:49:32.014Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_base_yes.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#83F200",
+  "bytes": 28570
+}

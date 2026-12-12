@@ -1,0 +1,220 @@
+{
+  "version": "0.2.0-draft",
+  "identity": {
+    "draft": true,
+    "mission": "Дать любому разработчику простой путь от идеи до работающей веб-игры с аудиторией и доходом.",
+    "positioning": "GamePush — экосистема для разработки, публикации и развития веб-игр: единый SDK, игровой бэкенд, дистрибуция и White Label.",
+    "character": [
+      "Современный",
+      "Игровой",
+      "Уверенный",
+      "Понятный",
+      "Взрослый"
+    ],
+    "audience": [
+      "Разработчики и студии веб-игр",
+      "Издатели и владельцы игровых площадок",
+      "Партнёры и коллеги по холдингу"
+    ]
+  },
+  "colors": {
+    "primary": "#04BC04",
+    "primaryDark": "#039303",
+    "bg": "#272727",
+    "surface": "#1E1E1E",
+    "surface2": "#383838",
+    "text": "#FFFFFF",
+    "textMuted": "#9E9E9E",
+    "light": {
+      "bg": "#FAFAFA",
+      "surface": "#FFFFFF",
+      "text": "#212121"
+    },
+    "product": {
+      "sdk": "#04BC04",
+      "backend": "#8646C2",
+      "distribution": "#039BF8",
+      "whiteLabel": "#E4B533"
+    },
+    "status": {
+      "danger": "#F44336",
+      "warning": "#E4B533"
+    }
+  },
+  "fonts": {
+    "display": {
+      "family": "Roboto",
+      "weights": [
+        700,
+        900
+      ],
+      "files": [
+        {
+          "weight": 300,
+          "file": "fonts/Roboto_300Light.ttf"
+        },
+        {
+          "weight": 400,
+          "file": "fonts/Roboto_400Regular.ttf"
+        },
+        {
+          "weight": 500,
+          "file": "fonts/Roboto_500Medium.ttf"
+        },
+        {
+          "weight": 700,
+          "file": "fonts/Roboto_700Bold.ttf"
+        },
+        {
+          "weight": 900,
+          "file": "fonts/Roboto_900Black.ttf"
+        }
+      ]
+    },
+    "text": {
+      "family": "Roboto",
+      "weights": [
+        400,
+        500,
+        700
+      ],
+      "files": [
+        {
+          "weight": 300,
+          "file": "fonts/Roboto_300Light.ttf"
+        },
+        {
+          "weight": 400,
+          "file": "fonts/Roboto_400Regular.ttf"
+        },
+        {
+          "weight": 500,
+          "file": "fonts/Roboto_500Medium.ttf"
+        },
+        {
+          "weight": 700,
+          "file": "fonts/Roboto_700Bold.ttf"
+        },
+        {
+          "weight": 900,
+          "file": "fonts/Roboto_900Black.ttf"
+        }
+      ]
+    },
+    "mono": {
+      "family": "Roboto Mono",
+      "weights": [
+        400
+      ]
+    }
+  },
+  "type": {
+    "case": "sentence",
+    "tracking": 0,
+    "lineHeight": 1.05,
+    "scale": [
+      14,
+      16,
+      20,
+      24,
+      32,
+      48,
+      72,
+      96,
+      128
+    ]
+  },
+  "radius": {
+    "s": 8,
+    "m": 12,
+    "l": 32,
+    "xl": 48,
+    "smoothing": 0.6
+  },
+  "grid": {
+    "spacing": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64,
+      96
+    ],
+    "strokes": [
+      1,
+      2,
+      4
+    ]
+  },
+  "glass": {
+    "frosted": {
+      "fill": "rgba(255,255,255,0.06)",
+      "blur": 36,
+      "stroke": {
+        "from": "rgba(255,255,255,0.3)",
+        "to": "rgba(255,255,255,0.1)",
+        "angle": 135
+      },
+      "strokeWidth": 1,
+      "noise": 0.04,
+      "veil": 0.25
+    },
+    "fluted": {
+      "ribWidth": 24,
+      "ribAngle": 0,
+      "distortion": 0.85,
+      "blur": 4,
+      "highlight": 0.42
+    },
+    "tones": {
+      "clear": {
+        "tint": "rgba(30,36,33,0.10)",
+        "desat": 0.3,
+        "sheen": 0.17,
+        "rim": 1
+      },
+      "dark": {
+        "tint": "rgba(4,6,5,0.66)",
+        "desat": 0.25,
+        "sheen": 0.07,
+        "rim": 0.7
+      },
+      "light": {
+        "tint": "rgba(255,255,255,0.40)",
+        "desat": 0.15,
+        "sheen": 0.3,
+        "rim": 1
+      }
+    },
+    "rim": {
+      "width": 3,
+      "strength": 1,
+      "refraction": 30
+    }
+  },
+  "effects": {
+    "grain": 0.04,
+    "glowAllowed": true,
+    "glow": {
+      "intensity": 0.85,
+      "streaks": 3
+    },
+    "background": "glow"
+  },
+  "ui": {
+    "bg": "#050805",
+    "glass": "rgba(255,255,255,0.05)",
+    "glassStrong": "rgba(255,255,255,0.09)",
+    "line": "rgba(255,255,255,0.12)",
+    "lime": "#04BC04",
+    "blobs": [
+      "#04BC04",
+      "#3DDC3D",
+      "#0A7A3A",
+      "#00D68F"
+    ]
+  }
+}

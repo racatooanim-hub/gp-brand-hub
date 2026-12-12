@@ -1,0 +1,27 @@
+{
+  "id": "lockup-fcedd1",
+  "name": "lockup",
+  "category": "logos",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "лого"
+  ],
+  "formats": [
+    "email"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.715Z",
+  "updatedAt": "2026-12-04T08:27:29.902Z",
+  "source": {
+    "type": "legacy",
+    "origin": "lockup.png"
+  },
+  "original": "original.png",
+  "width": 4096,
+  "height": 1364,
+  "hasAlpha": true,
+  "dominant": "#20DB03",
+  "bytes": 946908
+}

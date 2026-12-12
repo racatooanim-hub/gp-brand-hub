@@ -1,0 +1,241 @@
+{
+  "id": "speaker",
+  "title": "Спикер GP CONF",
+  "description": "Фото в круге, имя, должность и тема доклада.",
+  "brand": "conf",
+  "order": 15,
+  "enabled": false,
+  "fields": [
+    {
+      "id": "name",
+      "label": "Имя и фамилия",
+      "type": "text",
+      "maxChars": 28,
+      "required": true,
+      "example": {
+        "ru": "Анна Соколова",
+        "en": "Anna Sokolova"
+      }
+    },
+    {
+      "id": "role",
+      "label": "Должность",
+      "type": "text",
+      "maxChars": 40,
+      "example": {
+        "ru": "Руководитель студии, Nullfall",
+        "en": "Studio lead, Nullfall"
+      }
+    },
+    {
+      "id": "topic",
+      "label": "Тема доклада",
+      "type": "textarea",
+      "maxChars": 70,
+      "example": {
+        "ru": "Как вывести веб-игру в топ за месяц",
+        "en": "How to get a web game to the top in a month"
+      }
+    },
+    {
+      "id": "photo",
+      "label": "Фото",
+      "type": "photo",
+      "category": "photos",
+      "required": true
+    }
+  ],
+  "formats": [
+    "speaker",
+    "square",
+    "story"
+  ],
+  "alignOptions": [
+    "center",
+    "left",
+    "right"
+  ],
+  "defaultAlign": "center",
+  "accent": false,
+  "visual": {
+    "background": {
+      "category": "backgrounds",
+      "tags": [
+        "conf"
+      ]
+    }
+  },
+  "layouts": {
+    "square": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "conf",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.22,
+            "h": 0.08
+          }
+        },
+        {
+          "type": "photo",
+          "field": "photo",
+          "box": {
+            "x": 0.2,
+            "y": 0.04,
+            "w": 0.6,
+            "h": 0.54
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.62,
+            "w": 1,
+            "h": 0.38
+          },
+          "glass": "frosted",
+          "radius": "xl"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "middle",
+          "gap": 0.012,
+          "items": [
+            {
+              "field": "name",
+              "role": "display",
+              "size": {
+                "max": 0.062,
+                "min": 0.045
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "role",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.0362,
+                "min": 0.0335
+              },
+              "color": "accent",
+              "maxLines": 2,
+              "gapAfter": 0.006
+            },
+            {
+              "field": "topic",
+              "role": "text",
+              "size": {
+                "max": 0.0362,
+                "min": 0.0335
+              },
+              "color": "textMuted",
+              "maxLines": 3
+            }
+          ]
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "conf",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.24,
+            "h": 0.06
+          }
+        },
+        {
+          "type": "photo",
+          "field": "photo",
+          "box": {
+            "x": 0.05,
+            "y": 0.06,
+            "w": 0.9,
+            "h": 0.5
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.6,
+            "w": 1,
+            "h": 0.4
+          },
+          "glass": "frosted",
+          "radius": "xl"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "middle",
+          "gap": 0.014,
+          "items": [
+            {
+              "field": "name",
+              "role": "display",
+              "size": {
+                "max": 0.075,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "role",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.0402,
+                "min": 0.0372
+              },
+              "color": "accent",
+              "maxLines": 2,
+              "gapAfter": 0.008
+            },
+            {
+              "field": "topic",
+              "role": "text",
+              "size": {
+                "max": 0.0402,
+                "min": 0.0372
+              },
+              "color": "textMuted",
+              "maxLines": 4
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "motion": [
+    "bgDrift",
+    "glassSweep",
+    "flutedShift",
+    "textReveal",
+    "pulseAccent",
+    "pixelIn"
+  ],
+  "archived": true
+}

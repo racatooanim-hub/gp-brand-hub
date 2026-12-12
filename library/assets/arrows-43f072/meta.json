@@ -1,0 +1,29 @@
+{
+  "id": "arrows-43f072",
+  "name": "arrows",
+  "category": "backgrounds",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "референс",
+    "жидкое стекло"
+  ],
+  "formats": [
+    "wide",
+    "slide"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:42.004Z",
+  "updatedAt": "2026-12-07T07:59:47.730Z",
+  "source": {
+    "type": "legacy",
+    "origin": "liquid-glass-refs/arrows.png"
+  },
+  "original": "original.png",
+  "width": 1024,
+  "height": 576,
+  "hasAlpha": false,
+  "dominant": "#072602",
+  "bytes": 144495
+}

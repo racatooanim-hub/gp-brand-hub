@@ -1,0 +1,25 @@
+{
+  "id": "emoji-base-cry-5a5c36",
+  "name": "Emoji_base_cry",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:30.673Z",
+  "updatedAt": "2026-12-04T10:49:30.673Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_base_cry.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#08160A",
+  "bytes": 46294
+}

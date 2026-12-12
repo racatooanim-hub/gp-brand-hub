@@ -1,0 +1,6 @@
+{
+  "users": [
+    { "login": "admin", "password": "придумайте-пароль-от-8-символов" },
+    { "login": "designer", "password": "другой-пароль" }
+  ]
+}

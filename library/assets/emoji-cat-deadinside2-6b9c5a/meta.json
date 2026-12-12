@@ -1,0 +1,25 @@
+{
+  "id": "emoji-cat-deadinside2-6b9c5a",
+  "name": "Emoji_cat_deadinside2",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:32.847Z",
+  "updatedAt": "2026-12-04T10:49:32.847Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_cat_deadinside2.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#0B0418",
+  "bytes": 51350
+}

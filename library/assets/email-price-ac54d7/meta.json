@@ -1,0 +1,28 @@
+{
+  "id": "email-price-ac54d7",
+  "name": "email-price",
+  "category": "sources",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "референс",
+    "скриншот"
+  ],
+  "formats": [
+    "email"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.413Z",
+  "updatedAt": "2026-12-04T08:28:08.989Z",
+  "source": {
+    "type": "legacy",
+    "origin": "refs/email-price.png"
+  },
+  "original": "original.png",
+  "width": 600,
+  "height": 200,
+  "hasAlpha": false,
+  "dominant": "#0B1906",
+  "bytes": 123660
+}

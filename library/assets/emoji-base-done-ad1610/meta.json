@@ -1,0 +1,25 @@
+{
+  "id": "emoji-base-done-ad1610",
+  "name": "Emoji_base_done",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:30.849Z",
+  "updatedAt": "2026-12-04T10:49:30.849Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_base_done.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#FEFEFE",
+  "bytes": 36877
+}

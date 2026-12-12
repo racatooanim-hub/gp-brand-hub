@@ -1,0 +1,25 @@
+{
+  "id": "bg-spheres-cdb4b1",
+  "name": "bg-spheres",
+  "category": "backgrounds",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "фон"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.810Z",
+  "updatedAt": "2026-12-04T08:27:26.208Z",
+  "source": {
+    "type": "legacy",
+    "origin": "bg-spheres.png"
+  },
+  "original": "original.png",
+  "width": 1536,
+  "height": 1024,
+  "hasAlpha": false,
+  "dominant": "#030500",
+  "bytes": 990942
+}

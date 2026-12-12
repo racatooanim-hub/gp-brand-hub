@@ -1,0 +1,444 @@
+{
+  "id": "platform",
+  "title": "Новая площадка",
+  "description": "Логотип новой площадки дистрибуции крупно, подпись «Новая площадка» и её название.",
+  "brand": "gp",
+  "order": 4,
+  "enabled": false,
+  "fields": [
+    {
+      "id": "platform",
+      "label": "Логотип площадки",
+      "type": "asset",
+      "category": "logos",
+      "required": true,
+      "hint": "Лучше PNG или SVG с прозрачным фоном."
+    },
+    {
+      "id": "label",
+      "label": "Подпись",
+      "type": "text",
+      "maxChars": 28,
+      "example": {
+        "ru": "Новая площадка",
+        "en": "New platform"
+      }
+    },
+    {
+      "id": "name",
+      "label": "Название площадки",
+      "type": "text",
+      "maxChars": 30,
+      "required": true,
+      "example": {
+        "ru": "Яндекс Игры",
+        "en": "Yandex Games"
+      }
+    },
+    {
+      "id": "subtitle",
+      "label": "Описание",
+      "type": "text",
+      "maxChars": 70,
+      "example": {
+        "ru": "Публикуйте игры в один клик из панели GamePush",
+        "en": "Publish games in one click from the GamePush dashboard"
+      }
+    }
+  ],
+  "formats": [
+    "square",
+    "portrait",
+    "story",
+    "wide",
+    "email"
+  ],
+  "alignOptions": [
+    "center",
+    "left",
+    "right"
+  ],
+  "defaultAlign": "center",
+  "mirrorable": true,
+  "accent": true,
+  "visual": {
+    "background": {
+      "category": "backgrounds",
+      "tags": [
+        "calm"
+      ]
+    }
+  },
+  "layouts": {
+    "square": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.07
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0.22,
+            "y": 0.1,
+            "w": 0.56,
+            "h": 0.42
+          },
+          "glass": "frosted",
+          "radius": "xl"
+        },
+        {
+          "type": "object",
+          "field": "platform",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "parent": "card"
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.58,
+            "w": 1,
+            "h": 0.42
+          },
+          "glass": "frosted",
+          "radius": "xl"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "middle",
+          "gap": 0.012,
+          "items": [
+            {
+              "field": "label",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.036,
+                "min": 0.0335
+              },
+              "color": "accent",
+              "maxLines": 1
+            },
+            {
+              "field": "name",
+              "role": "display",
+              "size": {
+                "max": 0.085,
+                "min": 0.055
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "subtitle",
+              "role": "text",
+              "size": {
+                "max": 0.0362,
+                "min": 0.0335
+              },
+              "color": "textMuted",
+              "maxLines": 2
+            }
+          ]
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.05
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0.15,
+            "y": 0.1,
+            "w": 0.7,
+            "h": 0.38
+          },
+          "glass": "frosted",
+          "radius": "xl"
+        },
+        {
+          "type": "object",
+          "field": "platform",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "parent": "card"
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.56,
+            "w": 1,
+            "h": 0.44
+          },
+          "glass": "frosted",
+          "radius": "xl"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "middle",
+          "gap": 0.016,
+          "items": [
+            {
+              "field": "label",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.0402,
+                "min": 0.0372
+              },
+              "color": "accent",
+              "maxLines": 1
+            },
+            {
+              "field": "name",
+              "role": "display",
+              "size": {
+                "max": 0.1,
+                "min": 0.06
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "subtitle",
+              "role": "text",
+              "size": {
+                "max": 0.0402,
+                "min": 0.0372
+              },
+              "color": "textMuted",
+              "maxLines": 3
+            }
+          ]
+        }
+      ]
+    },
+    "wide": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.16,
+            "h": 0.1
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.18,
+            "w": 0.34,
+            "h": 0.64
+          },
+          "glass": "frosted",
+          "radius": "xl"
+        },
+        {
+          "type": "object",
+          "field": "platform",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "parent": "card"
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0.38,
+            "y": 0,
+            "w": 0.62,
+            "h": 1
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "middle"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "middle",
+          "gap": 0.012,
+          "items": [
+            {
+              "field": "label",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.028,
+                "min": 0.0252
+              },
+              "color": "accent",
+              "maxLines": 1
+            },
+            {
+              "field": "name",
+              "role": "display",
+              "size": {
+                "max": 0.07,
+                "min": 0.045
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "subtitle",
+              "role": "text",
+              "size": {
+                "max": 0.0272,
+                "min": 0.0252
+              },
+              "color": "textMuted",
+              "maxLines": 3
+            }
+          ]
+        }
+      ]
+    },
+    "banner": {
+      "pad": 0.03,
+      "elements": [
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 1
+          },
+          "glass": "frosted",
+          "radius": "m"
+        },
+        {
+          "type": "object",
+          "field": "platform",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "parent": "card"
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0.22,
+            "y": 0,
+            "w": 0.78,
+            "h": 1
+          },
+          "glass": "frosted",
+          "radius": "m"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "middle",
+          "gap": 0.008,
+          "items": [
+            {
+              "field": "label",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.03,
+                "min": 0.025
+              },
+              "color": "accent",
+              "maxLines": 1
+            },
+            {
+              "field": "name",
+              "role": "display",
+              "size": {
+                "max": 0.065,
+                "min": 0.045
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "subtitle",
+              "role": "text",
+              "size": {
+                "max": 0.028,
+                "min": 0.025
+              },
+              "color": "text",
+              "maxLines": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "motion": [
+    "bgDrift",
+    "glassSweep",
+    "flutedShift",
+    "textReveal",
+    "pulseAccent",
+    "pixelIn"
+  ],
+  "archived": true
+}

@@ -1,0 +1,28 @@
+{
+  "id": "bg-gp-2bb2d9",
+  "name": "bg-gp",
+  "category": "backgrounds",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "фон"
+  ],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.508Z",
+  "updatedAt": "2026-12-04T08:27:24.727Z",
+  "source": {
+    "type": "legacy",
+    "origin": "bg-gp.png"
+  },
+  "original": "original.png",
+  "width": 1024,
+  "height": 1024,
+  "hasAlpha": false,
+  "dominant": "#050801",
+  "bytes": 45405
+}

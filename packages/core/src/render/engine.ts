@@ -1,0 +1,906 @@
+import { isHex, luminance } from "../color";
+import type { BrandTokens } from "../tokens";
+import { colorWithAlpha, cardPath, drawContain, drawCover, drawCoverFocus, drawDefaultBackground, drawGlass, drawNoise, drawSheenSweep, type Rect } from "./paint";
+import { DEFAULT_MOTION, countText, motionAt, splitCount, type MotionState } from "./motion";
+import { isHangingWord, typograph } from "./typograph";
+import { themeOf, themedBrand } from "./theme";
+import {
+  layoutClassOf,
+  type Align,
+  type AssetRef,
+  type Box,
+  type Element,
+  type FieldDef,
+  type Issue,
+  type Lang,
+  type ListValue,
+  type PostData,
+  type RenderEnv,
+  type RenderInput,
+  type RenderResult,
+  type TextItem,
+  type TextValue,
+} from "./types";
+
+type Ctx = any;
+
+// ── Доступ к данным поста ─────────────────────────────────────────────────────
+
+export function isTranslatable(def: FieldDef): boolean {
+  if (def.translatable !== undefined) return def.translatable;
+  return def.type === "text" || def.type === "textarea" || def.type === "list";
+}
+
+export function textOf(data: PostData, def: FieldDef, lang: Lang): string {
+  const v = data.fields[def.id] as TextValue | undefined;
+  if (!v || typeof v !== "object") return "";
+  const own = isTranslatable(def) ? (v[lang] ?? "") : v.ru ?? "";
+  return own.trim() ? own : isTranslatable(def) ? "" : v.ru ?? "";
+}
+
+export function listOf(data: PostData, def: FieldDef, lang: Lang): string[] {
+  const v = data.fields[def.id] as ListValue | undefined;
+  if (!v || typeof v !== "object") return [];
+  const own = isTranslatable(def) ? v[lang] : v.ru;
+  return (own ?? []).map((s) => s.trim()).filter(Boolean);
+}
+
+export function assetRefOf(data: PostData, id: string): AssetRef | null {
+  const v = data.fields[id] as AssetRef | undefined;
+  return v && typeof v === "object" && "assetId" in v ? v : null;
+}
+
+export function accentColor(brand: BrandTokens, key: string): string {
+  if (key === "primary") return brand.colors.primary;
+  if (key === "white") return "#FFFFFF";
+  if (key === "black") return "#000000";
+  return brand.colors.product[key] ?? brand.colors.primary;
+}
+
+export function resolveColor(brand: BrandTokens, key: string, accent: string): string {
+  if (isHex(key)) return key;
+  const c = brand.colors;
+  switch (key) {
+    case "accent":
+      return accentColor(brand, accent);
+    case "text":
+      return c.text;
+    case "textMuted":
+      return c.textMuted;
+    case "white":
+      return "#FFFFFF";
+    case "black":
+      return "#000000";
+    case "primary":
+      return c.primary;
+    case "primaryDark":
+      return c.primaryDark;
+    case "bg":
+      return c.bg;
+    case "surface":
+      return c.surface;
+    case "surface2":
+      return c.surface2;
+    case "inverse":
+      return c.inverse ?? c.text;
+    case "onInverse":
+      return c.onInverse ?? c.bg;
+    default:
+      return c.text;
+  }
+}
+
+/** Цвет абзаца: выбор пользователя из data.colors, иначе цвет шаблона (на светлом стекле тёмный). */
+function textColor(brand: BrandTokens, data: PostData, fieldId: string, templateKey: string, onLight: boolean): string {
+  const own = data.colors?.[fieldId];
+  if (own && own !== "auto") return resolveColor(brand, own, data.accent);
+  if (onLight) {
+    if (templateKey === "text") return brand.colors.light.text;
+    if (templateKey === "textMuted") return colorWithAlpha(brand.colors.light.text, 0.85);
+  }
+  return resolveColor(brand, templateKey, data.accent);
+}
+
+function prepare(brand: BrandTokens, text: string, lang: Lang): string {
+  const t = typograph(text, lang);
+  return brand.type.case === "upper" ? t.toUpperCase() : t;
+}
+
+// ── Проверки данных (не зависят от холста) ───────────────────────────────────
+
+export function checkPost(
+  template: { fields: FieldDef[] },
+  data: PostData,
+  langs: Lang[],
+  assets: Record<string, { name: string; status: string } | undefined>,
+): Issue[] {
+  const out: Issue[] = [];
+  for (const def of template.fields) {
+    if (def.type === "text" || def.type === "textarea") {
+      const v = data.fields[def.id] as TextValue | undefined;
+      for (const lang of langs) {
+        const val = (isTranslatable(def) ? v?.[lang] : v?.ru) ?? "";
+        if (def.required && !val.trim()) {
+          out.push(
+            lang === "en" && isTranslatable(def) && (v?.ru ?? "").trim()
+              ? { code: "noEnglish", severity: "warn", field: def.id, message: `Нет английской версии: «${def.label}»` }
+              : { code: "required", severity: "error", field: def.id, message: `Заполните поле «${def.label}»` },
+          );
+        } else if (!val.trim() && lang === "en" && isTranslatable(def) && (v?.ru ?? "").trim()) {
+          out.push({ code: "noEnglish", severity: "warn", field: def.id, message: `Нет английской версии: «${def.label}»` });
+        }
+        if (def.maxChars && val.length > def.maxChars) {
+          out.push({
+            code: "maxChars",
+            severity: "warn",
+            field: def.id,
+            message: `«${def.label}» длиннее рекомендованных ${def.maxChars} символов (${val.length}, ${lang.toUpperCase()})`,
+          });
+        }
+      }
+    }
+    if (def.type === "list") {
+      const v = data.fields[def.id] as ListValue | undefined;
+      for (const lang of langs) {
+        const items = ((isTranslatable(def) ? v?.[lang] : v?.ru) ?? []).filter((s) => s.trim());
+        if (def.required && items.length === 0) {
+          out.push({ code: lang === "en" ? "noEnglish" : "required", severity: lang === "en" ? "warn" : "error", field: def.id, message: lang === "en" ? `Нет английской версии: «${def.label}»` : `Заполните «${def.label}»` });
+        }
+        if (def.maxItems && items.length > def.maxItems) {
+          out.push({ code: "maxChars", severity: "warn", field: def.id, message: `В «${def.label}» больше ${def.maxItems} пунктов` });
+        }
+        if (def.maxChars) {
+          const long = items.find((s) => s.length > def.maxChars!);
+          if (long) out.push({ code: "maxChars", severity: "warn", field: def.id, message: `Пункт в «${def.label}» длиннее ${def.maxChars} символов` });
+        }
+      }
+    }
+    if (def.type === "select" && def.required && !data.fields[def.id]) {
+      out.push({ code: "required", severity: "error", field: def.id, message: `Выберите «${def.label}»` });
+    }
+    if (def.type === "asset" || def.type === "photo") {
+      const ref = assetRefOf(data, def.id);
+      if (def.required && !ref?.assetId) {
+        out.push({ code: "required", severity: "warn", field: def.id, message: `Не выбрано: «${def.label}»` });
+      }
+      if (ref?.assetId) assetApproval(ref.assetId, def.label, assets, out, def.id);
+    }
+  }
+  if (data.backgroundAssetId) assetApproval(data.backgroundAssetId, "Фон", assets, out, "background");
+  if (data.partnerLogo) assetApproval(data.partnerLogo, "Логотип партнёра", assets, out, "partnerLogo");
+  return out;
+}
+
+function assetApproval(id: string, label: string, assets: Record<string, { name: string; status: string } | undefined>, out: Issue[], field: string) {
+  const a = assets[id];
+  if (!a) out.push({ code: "assetMissing", severity: "error", field, message: `${label}: ассет не найден в библиотеке` });
+  else if (a.status === "archived") out.push({ code: "assetMissing", severity: "warn", field, message: `${label}: «${a.name}» лежит в архиве` });
+}
+
+// ── Отрисовка ─────────────────────────────────────────────────────────────────
+
+interface Entry {
+  field: string;
+  text: string;
+  bullet: boolean;
+  family: string;
+  weight: number;
+  maxPx: number;
+  minPx: number;
+  color: string;
+  maxLines?: number;
+  lh: number;
+  gapAfter: number;
+  gapIsInner: boolean;
+}
+
+interface Placed {
+  entry: Entry;
+  size: number;
+  lines: string[];
+}
+
+function fontFor(entry: Entry, size: number): string {
+  return `${entry.weight} ${size}px "${entry.family}", system-ui, sans-serif`;
+}
+
+function setFont(ctx: Ctx, entry: Entry, size: number, tracking: number) {
+  ctx.font = fontFor(entry, size);
+  if ("letterSpacing" in ctx) ctx.letterSpacing = `${(tracking * size).toFixed(2)}px`;
+}
+
+function wrap(ctx: Ctx, text: string, maxW: number): string[] {
+  const out: string[] = [];
+  for (const para of text.split("\n")) {
+    const words = para.split(" ");
+    let line = "";
+    for (const w of words) {
+      const trial = line ? `${line} ${w}` : w;
+      if (!line || ctx.measureText(trial).width <= maxW) line = trial;
+      else {
+        out.push(line);
+        line = w;
+      }
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+function inset(r: Rect, p: number): Rect {
+  return { x: r.x + p, y: r.y + p, w: Math.max(0, r.w - p * 2), h: Math.max(0, r.h - p * 2) };
+}
+
+const radiusOf = (brand: BrandTokens, r: "none" | "s" | "m" | "l" | "xl" | undefined, def: "s" | "m" | "l" | "xl", S: number) => (r === "none" ? 0 : brand.radius[r ?? def] * S);
+
+function place(box: Box, base: Rect): Rect {
+  return { x: base.x + box.x * base.w, y: base.y + box.y * base.h, w: box.w * base.w, h: box.h * base.h };
+}
+
+export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): RenderResult {
+  const { template, format, lang, data } = input;
+  // Плоский фон: палитра берётся из выбранного цвета (по умолчанию чёрный)
+  const theme = template.solidBg ? themeOf(data) : null;
+  const brand = theme ? themedBrand(input.brand, theme) : input.brand;
+  const issues: Issue[] = [];
+  const W = format.width ?? 1080;
+  const H = format.height ?? 1080;
+  const px = input.scale ?? 1;
+  const S = Math.max(0.45, Math.min(1.8, W / 1080));
+  const canvasW = Math.round(W * px);
+  const canvasH = Math.round(H * px);
+
+  ctx.setTransform(px, 0, 0, px, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
+  // Анимация: состояние на момент time (без time пост рисуется статично)
+  const ms: MotionState | null = input.time !== undefined && data.motion?.presets.length ? motionAt(input.motionConfig ?? DEFAULT_MOTION, data.motion, input.time) : null;
+
+  // 1. Фон
+  ctx.fillStyle = brand.colors.bg;
+  ctx.fillRect(0, 0, W, H);
+  const bgImg = data.backgroundAssetId ? input.images[data.backgroundAssetId] : undefined;
+  // Белый и чёрный акцент для фона не подходят: пятна и лучи остаются фирменного цвета
+  const bgAccent = data.accent === "white" || data.accent === "black" ? "primary" : data.accent;
+  const bgStyle = data.bgStyle ?? brand.effects.background ?? "glow";
+  // Дрейф: фон мягко дышит (приближение с лёгким растяжением), сверху плавают размытые пятна света
+  const drift = ms?.drift && (bgImg || bgStyle !== "none") ? ms.drift : null;
+  if (drift) {
+    ctx.save();
+    ctx.translate(W / 2 + drift.dx * W, H / 2 + drift.dy * H);
+    ctx.scale(drift.kx, drift.ky);
+    ctx.translate(-W / 2, -H / 2);
+  }
+  if (bgImg) drawCoverFocus(ctx, bgImg, { x: 0, y: 0, w: W, h: H }, data.bgScale, data.bgDx, data.bgDy);
+  else if (!theme || bgStyle !== "none") drawDefaultBackground(ctx, brand, W, H, S, accentColor(brand, bgAccent), bgStyle, drift ? drift.phase : input.phase ?? 0);
+  if (drift) {
+    ctx.restore();
+    drawFloatingBlobs(ctx, W, H, drift.phase, drift.strength, accentColor(brand, bgAccent));
+  }
+  const grainOn = data.grainOn !== false;
+  if (grainOn) drawNoise(ctx, env, { x: 0, y: 0, w: W, h: H }, brand.effects.grain, px);
+
+  const layout = template.layouts[format.id] ?? template.layouts[layoutClassOf(format)];
+  if (!layout) {
+    issues.push({ code: "overflow", severity: "error", message: `У шаблона нет раскладки для формата «${format.title}»` });
+    return { issues };
+  }
+  const safeIn = format.safe ?? { top: H * 0.05, right: W * 0.05, bottom: H * 0.05, left: W * 0.05 };
+  const full: Rect = { x: 0, y: 0, w: W, h: H };
+  const safe: Rect = { x: safeIn.left, y: safeIn.top, w: W - safeIn.left - safeIn.right, h: H - safeIn.top - safeIn.bottom };
+  const pad = (layout.pad ?? 0.045) * W;
+  const tracking = brand.type.tracking;
+  const fieldDef = (id: string) => template.fields.find((f) => f.id === id);
+
+  let card: Rect | null = null;
+  // У карточки «по тексту» вложенные элементы раскладываются от её исходной высоты (как при замере),
+  // иначе отступ под бейдж ужимается вместе с карточкой и текст наезжает на бейдж
+  let cardBase: Rect | null = null;
+  const baseFor = (parent?: "card"): Rect => (parent === "card" && card ? inset(cardBase ?? card, pad) : safe);
+
+  // Зеркало: объект справа, текст слева. Зеркалим только свободные элементы широких раскладок, вложенное в карточку остаётся как есть
+  // По умолчанию (mirror не задан) объект справа, текст слева
+  const mirror = data.mirror !== false && !!template.mirrorable && (layoutClassOf(format) === "wide" || layoutClassOf(format) === "banner");
+  const elements = mirror ? layout.elements.map(mirrorElement) : layout.elements;
+
+  for (const el of elements) {
+    switch (el.type) {
+      case "card": {
+        let r = place(el.box, safe);
+        let base: Rect | null = null;
+        if (el.fit === "content") {
+          // Карточка ровно по высоте текста: измеряем стек внутри неё и укорачиваем карточку
+          const sEl = layout.elements.find((e) => e.type === "stack" && e.parent === "card");
+          if (sEl && sEl.type === "stack") {
+            const inner = inset(r, pad);
+            const sb = place(sEl.box, inner);
+            const align0 = (template.alignOptions?.includes(data.align as Align) ? data.align : null) ?? sEl.align ?? template.defaultAlign ?? "left";
+            const probe = { total: 0 };
+            drawStack(ctx, env, brand, template.fields, data, lang, input, sb, sEl.items, sEl.gap * W, "top", align0, W, tracking, format.minFont ?? null, [], S, false, probe);
+            if (probe.total > 0) {
+              const want = Math.min(r.h, sb.y - r.y + probe.total + pad + 1);
+              const anchor = el.anchor ?? "top";
+              const dy = anchor === "top" ? 0 : anchor === "bottom" ? r.h - want : (r.h - want) / 2;
+              base = { x: r.x, y: r.y + dy, w: r.w, h: r.h };
+              r = { x: r.x, y: r.y + dy, w: r.w, h: want };
+            }
+          }
+        }
+        const radius = brand.radius[el.radius] * S;
+        if (data.glassOn !== false) {
+          drawGlass(ctx, env, brand, canvasW, canvasH, r, radius, S, px, data.glass ?? el.glass, data.glassTone ?? "clear", grainOn, data.glassStyle ?? "classic", ms?.shift ?? 0);
+          if (ms?.sheen != null) drawSheenSweep(ctx, r, radius, brand.radius.smoothing, ms.sheen, data.glassTone === "light" ? 1.2 : 1);
+        }
+        card = r;
+        cardBase = base;
+        break;
+      }
+
+      case "object": {
+        const r0 = place(el.box, el.abs ? full : baseFor(el.parent));
+        // Парение: покачивание вверх-вниз
+        const r = ms?.float != null ? { ...r0, y: r0.y + ms.float * r0.h * 0.035 } : r0;
+        const def = fieldDef(el.field);
+        const ref = assetRefOf(data, el.field);
+        const img = ref?.assetId ? input.images[ref.assetId] : undefined;
+        if (img) {
+          const draw = (c: Ctx) => drawContain(c, img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0, el.anchor ?? "center");
+          if (ms?.pixel != null) drawPixelated(ctx, env, inflate(r, r.h * 0.05), ms.pixel, px, draw);
+          else draw(ctx);
+        }
+        else if (input.placeholders) placeholder(ctx, r, def?.label ?? "Объект", S, brand);
+        break;
+      }
+
+      case "photo": {
+        const box = place(el.box, baseFor(el.parent));
+        const d = Math.min(box.w, box.h);
+        const r: Rect = { x: box.x + (box.w - d) / 2, y: box.y + (box.h - d) / 2, w: d, h: d };
+        const ref = assetRefOf(data, el.field);
+        const img = ref?.assetId ? input.images[ref.assetId] : undefined;
+        if (img) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(r.x + d / 2, r.y + d / 2, d / 2, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.fillStyle = brand.colors.surface2;
+          ctx.fillRect(r.x, r.y, d, d);
+          drawCover(ctx, img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0);
+          ctx.restore();
+        } else if (input.placeholders) {
+          ctx.save();
+          ctx.fillStyle = colorWithAlpha(brand.colors.surface2, 0.8);
+          ctx.beginPath();
+          ctx.arc(r.x + d / 2, r.y + d / 2, d / 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          placeholder(ctx, r, fieldDef(el.field)?.label ?? "Фото", S, brand, true);
+        }
+        if (el.ring !== false && img) {
+          ctx.save();
+          const pl = ms?.pulse ?? 0;
+          ctx.lineWidth = 3 * S * (1 + 0.9 * pl);
+          ctx.strokeStyle = resolveColor(brand, "accent", data.accent);
+          if (pl > 0) {
+            ctx.shadowColor = resolveColor(brand, "accent", data.accent);
+            ctx.shadowBlur = 26 * S * pl * px;
+          }
+          ctx.beginPath();
+          ctx.arc(r.x + d / 2, r.y + d / 2, d / 2 + ctx.lineWidth, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        break;
+      }
+
+      case "logo": {
+        const r = place(el.box, baseFor(el.parent));
+        // Логотип GamePush и, если выбран, логотип партнёра через тонкий разделитель
+        const own = data.logoOn === false ? undefined : (theme && input.logos[theme.logo]) || input.logos[el.item];
+        const partner = !el.parent && data.partnerLogo ? input.images[data.partnerLogo] : undefined;
+        const fit = (img: any, maxW: number, maxH: number) => {
+          const iw = img.width ?? img.naturalWidth;
+          const ih = img.height ?? img.naturalHeight;
+          if (!iw || !ih) return null;
+          const k = Math.min(maxW / iw, maxH / ih);
+          return { img, w: iw * k, h: ih * k };
+        };
+        const pieces = [own && fit(own, r.w, r.h), partner && fit(partner, r.h * 2.8, r.h * 0.9)].filter(Boolean) as { img: any; w: number; h: number }[];
+        if (!pieces.length) break;
+        const gap = r.h * 0.45;
+        const total = pieces.reduce((a, p) => a + p.w, 0) + (pieces.length - 1) * gap * 2;
+        let x = el.align === "right" ? r.x + r.w - total : el.align === "center" ? r.x + (r.w - total) / 2 : r.x;
+        pieces.forEach((p, i) => {
+          if (i > 0) {
+            ctx.save();
+            ctx.fillStyle = colorWithAlpha(brand.colors.text, 0.45);
+            ctx.fillRect(x + gap - Math.max(1, 1.5 * S) / 2, r.y + r.h * 0.15, Math.max(1, 1.5 * S), r.h * 0.7);
+            ctx.restore();
+            x += gap * 2;
+          }
+          const lx = x;
+          const ly = r.y + (r.h - p.h) / 2;
+          if (ms?.pixel != null) drawPixelated(ctx, env, { x: lx, y: ly, w: p.w, h: p.h }, ms.pixel, px, (c) => c.drawImage(p.img, lx, ly, p.w, p.h));
+          else ctx.drawImage(p.img, lx, ly, p.w, p.h);
+          x += p.w;
+        });
+        break;
+      }
+
+      case "rect": {
+        const r = place(el.box, el.abs ? full : baseFor(el.parent));
+        ctx.save();
+        ctx.fillStyle = colorWithAlpha(resolveColor(brand, el.color, data.accent), el.alpha ?? 1);
+        cardPath(ctx, r, Math.min(radiusOf(brand, el.radius, "s", S), r.h / 2, r.w / 2));
+        ctx.fill();
+        ctx.restore();
+        break;
+      }
+
+      case "image": {
+        const r = place(el.box, el.abs ? full : baseFor(el.parent));
+        const ref = assetRefOf(data, el.field);
+        const img = ref?.assetId ? input.images[ref.assetId] : undefined;
+        const radius = radiusOf(brand, el.radius, "l", S);
+        if (img) {
+          const draw = (c: Ctx) => {
+            c.save();
+            cardPath(c, r, radius);
+            c.clip();
+            c.fillStyle = brand.colors.surface2;
+            c.fillRect(r.x, r.y, r.w, r.h);
+            drawCover(c, img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0);
+            if (el.fadeTop) {
+              const g = c.createLinearGradient(0, r.y, 0, r.y + r.h * el.fadeTop);
+              g.addColorStop(0, brand.colors.bg);
+              g.addColorStop(1, colorWithAlpha(brand.colors.bg, 0));
+              c.fillStyle = g;
+              c.fillRect(r.x, r.y, r.w, r.h * el.fadeTop + 1);
+            }
+            c.restore();
+            if (el.radius === "none") return;
+            // Тонкая светлая обводка, чтобы картинка не сливалась с фоном
+            c.save();
+            cardPath(c, r, radius);
+            c.lineWidth = Math.max(1, 1.5 * S);
+            c.strokeStyle = colorWithAlpha("#FFFFFF", 0.18);
+            c.stroke();
+            c.restore();
+          };
+          if (ms?.pixel != null) drawPixelated(ctx, env, inflate(r, r.h * 0.02), ms.pixel, px, draw);
+          else draw(ctx);
+        } else if (input.placeholders) placeholder(ctx, r, fieldDef(el.field)?.label ?? "Картинка", S, brand);
+        break;
+      }
+
+      case "badge": {
+        const def = fieldDef(el.field);
+        const value = data.fields[el.field];
+        const opt = def?.options?.find((o) => o.id === value);
+        if (!opt) break;
+        const base = baseFor(el.parent);
+        const r = place(el.box, base);
+        const size = el.size * W;
+        const color = brand.colors.product[opt.id] ?? accentColor(brand, data.accent);
+        const label = prepare(brand, opt.label[lang], lang);
+        const family = brand.fonts.text.family;
+        ctx.save();
+        ctx.font = `600 ${size}px "${family}", system-ui, sans-serif`;
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+        const tw = ctx.measureText(label).width;
+        const padX = size * 0.75;
+        const bh = size * 1.9;
+        const bw = tw + padX * 2;
+        const x = el.align === "center" ? r.x + (r.w - bw) / 2 : r.x;
+        const pl = ms?.pulse ?? 0;
+        if (pl > 0) {
+          // Пульс: бейдж чуть вырастает и светится
+          const bx = x + bw / 2;
+          const by = r.y + bh / 2;
+          ctx.translate(bx, by);
+          ctx.scale(1 + 0.07 * pl, 1 + 0.07 * pl);
+          ctx.translate(-bx, -by);
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 22 * S * pl * px;
+        }
+        cardPath(ctx, { x, y: r.y, w: bw, h: bh }, bh / 2);
+        ctx.fillStyle = colorWithAlpha(color, 0.16 + 0.14 * pl);
+        ctx.fill();
+        ctx.lineWidth = Math.max(1, 1.5 * S);
+        ctx.strokeStyle = colorWithAlpha(color, 0.9);
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.textBaseline = "alphabetic";
+        ctx.textAlign = "left";
+        ctx.fillText(label, x + padX, r.y + bh / 2 + size * 0.34);
+        ctx.restore();
+        break;
+      }
+
+      case "stack": {
+        const box = place(el.box, baseFor(el.parent));
+        const align = (template.alignOptions?.includes(data.align as Align) ? data.align : null) ?? el.align ?? template.defaultAlign ?? "left";
+        // Светлое стекло: цвета по умолчанию («текст» и «приглушённый») меняем на тёмные
+        const onLight = el.parent === "card" && !!card && data.glassOn !== false && data.glassTone === "light";
+        const valign = el.parent === "card" && cardBase ? "top" : el.valign;
+        drawStack(ctx, env, brand, template.fields, data, lang, input, box, el.items, el.gap * W, valign, align, W, tracking, format.minFont ?? null, issues, S, onLight, undefined, ms);
+        break;
+      }
+    }
+  }
+
+  return { issues };
+}
+
+function mirrorElement(el: Element): Element {
+  if ("parent" in el && el.parent) return el;
+  const box = { ...el.box, x: 1 - el.box.x - el.box.w };
+  if (el.type === "logo") return { ...el, box, align: el.align === "right" ? "left" : el.align === "center" ? "center" : "right" };
+  return { ...el, box };
+}
+
+/**
+ * Дрейф фона: пять мягких пятен света плавают по кадру, меняют размер и чуть вытягиваются.
+ * Траектории замкнуты по фазе 0..1, поэтому ролик зацикливается без скачка.
+ */
+function drawFloatingBlobs(ctx: Ctx, W: number, H: number, ph: number, strength: number, accent: string) {
+  const TAU = Math.PI * 2;
+  const big = Math.max(W, H);
+  // Светлый оттенок акцента в HEX: colorWithAlpha понимает только HEX, rgb() отдал бы непрозрачный цвет
+  const light = isHex(accent)
+    ? "#" + [16, 8, 0].map((sh) => { const v = (parseInt(accent.slice(1), 16) >> sh) & 255; return Math.round(v + (255 - v) * 0.55).toString(16).padStart(2, "0"); }).join("")
+    : "#ffffff";
+  // x, y: сколько раз за ролик пятно обходит свою траекторию; r: сколько раз «дышит» размером
+  const blobs = [
+    { c: accent, a: 0.34, r: 0.36, mx: 1, my: 2, mr: 1, p: [0, 1.3, 0.4], op: "screen", sy: 0.8 },
+    { c: light, a: 0.2, r: 0.26, mx: 2, my: 1, mr: 2, p: [2.2, 0.5, 2.0], op: "screen", sy: 1.2 },
+    { c: accent, a: 0.26, r: 0.3, mx: 1, my: 1, mr: 1, p: [4.1, 2.9, 3.3], op: "screen", sy: 0.7 },
+    { c: "#ffffff", a: 0.1, r: 0.2, mx: 2, my: 2, mr: 3, p: [5.3, 3.6, 1.1], op: "screen", sy: 1 },
+    { c: "#000000", a: 0.34, r: 0.4, mx: 1, my: 2, mr: 2, p: [1.1, 4.4, 5.0], op: "source-over", sy: 0.85 },
+  ];
+  ctx.save();
+  for (const b of blobs) {
+    const cx = W * (0.5 + 0.34 * Math.sin(TAU * b.mx * ph + b.p[0]));
+    const cy = H * (0.5 + 0.34 * Math.sin(TAU * b.my * ph + b.p[1]));
+    // Размер колеблется от 60% до 140%, форма слегка растягивается в такт
+    const breath = Math.sin(TAU * b.mr * ph + b.p[2]);
+    const r = big * b.r * (1 + 0.4 * breath);
+    const stretch = b.sy * (1 + 0.18 * Math.sin(TAU * b.mr * ph + b.p[2] + 1.5));
+    const a = Math.min(1, b.a * strength);
+    ctx.save();
+    ctx.globalCompositeOperation = b.op;
+    ctx.translate(cx, cy);
+    ctx.scale(1, stretch);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, colorWithAlpha(b.c, a));
+    g.addColorStop(0.45, colorWithAlpha(b.c, a * 0.45));
+    g.addColorStop(1, colorWithAlpha(b.c, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function placeholder(ctx: Ctx, r: Rect, label: string, S: number, brand: BrandTokens, round = false) {
+  ctx.save();
+  ctx.setLineDash([10 * S, 8 * S]);
+  ctx.lineWidth = 2 * S;
+  ctx.strokeStyle = colorWithAlpha(brand.colors.textMuted, 0.7);
+  if (round) {
+    ctx.beginPath();
+    ctx.arc(r.x + r.w / 2, r.y + r.h / 2, r.w / 2 - ctx.lineWidth, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    cardPath(ctx, inset(r, ctx.lineWidth), 16 * S);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.fillStyle = colorWithAlpha(brand.colors.textMuted, 0.9);
+  ctx.font = `500 ${Math.max(14, 22 * S)}px "${brand.fonts.text.family}", system-ui, sans-serif`;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, r.x + r.w / 2, r.y + r.h / 2);
+  ctx.restore();
+}
+
+function drawStack(
+  ctx: Ctx,
+  env: RenderEnv,
+  brand: BrandTokens,
+  fields: FieldDef[],
+  data: PostData,
+  lang: Lang,
+  input: RenderInput,
+  box: Rect,
+  items: TextItem[],
+  gap: number,
+  valign: "top" | "middle" | "bottom",
+  align: Align,
+  W: number,
+  tracking: number,
+  minFont: number | null,
+  issues: Issue[],
+  S: number,
+  onLight = false,
+  measureOnly?: { total: number },
+  ms?: MotionState | null,
+) {
+  // Список абзацев с их стилями
+  const entries: Entry[] = [];
+  for (const item of items) {
+    const def = fields.find((f) => f.id === item.field);
+    if (!def) continue;
+    const roleFont = brand.fonts[item.role];
+    const weight = item.weight ?? (item.role === "display" ? roleFont.weights[roleFont.weights.length - 1] : roleFont.weights[0]);
+    const base = {
+      field: def.id,
+      family: roleFont.family,
+      weight,
+      maxPx: item.size.max * W,
+      minPx: item.size.min * W,
+      color: textColor(brand, data, def.id, item.color, onLight),
+      maxLines: item.maxLines,
+      lh: item.lineHeight ?? (item.role === "display" ? brand.type.lineHeight : 1.28),
+    };
+    if (def.type === "list") {
+      const list = listOf(data, def, lang);
+      list.forEach((t, i) =>
+        entries.push({ ...base, text: prepare(brand, t, lang), bullet: true, gapAfter: i === list.length - 1 ? (item.gapAfter ?? 0) * W : 0.3, gapIsInner: i !== list.length - 1 }),
+      );
+    } else {
+      const t = textOf(data, def, lang);
+      if (t) entries.push({ ...base, text: prepare(brand, t, lang), bullet: false, gapAfter: (item.gapAfter ?? 0) * W, gapIsInner: false });
+    }
+  }
+  if (!entries.length) return;
+
+  // Автоподгон: общий коэффициент уменьшает все абзацы вместе, пока всё не поместится
+  const measure = (f: number) => {
+    const placed: Placed[] = [];
+    let total = 0;
+    let ok = true;
+    entries.forEach((e, i) => {
+      // Каждый абзац сжимается не ниже своего минимума, сильнее всех сжимается самый крупный
+      const size = Math.max(6, e.minPx, e.maxPx * f);
+      setFont(ctx, e, size, tracking);
+      const indent = e.bullet ? size * 0.95 : 0;
+      const lines = wrap(ctx, e.text, box.w - indent);
+      if (e.maxLines && lines.length > e.maxLines) ok = false;
+      for (const l of lines) if (ctx.measureText(l).width > box.w - indent + 0.5) ok = false;
+      placed.push({ entry: e, size, lines });
+      total += lines.length * size * e.lh;
+      if (i < entries.length - 1) total += e.gapIsInner ? e.gapAfter * size : gap * f + e.gapAfter * f;
+    });
+    if (total > box.h) ok = false;
+    return { placed, total, ok };
+  };
+
+  let f = 1;
+  let result = measure(f);
+  while (!result.ok && f > 0.05) {
+    f *= 0.96;
+    result = measure(f);
+  }
+  const { placed, total } = result;
+  if (measureOnly) {
+    measureOnly.total = total;
+    return;
+  }
+  if (!result.ok) {
+    issues.push({ code: "overflow", severity: "error", message: "Текст не помещается в отведённое место даже в минимальном размере. Сократите текст." });
+  }
+  const squeezed = placed.find((p) => p.size < p.entry.maxPx * 0.7 - 0.5);
+  if (squeezed && result.ok) {
+    issues.push({ code: "tooLong", severity: "warn", field: squeezed.entry.field, message: "Текст длинный для этого формата: пришлось сильно уменьшить шрифт. Лучше сократить." });
+  }
+  if (minFont !== null) {
+    const tiny = placed.find((p) => p.size < minFont - 0.5);
+    if (tiny) issues.push({ code: "smallFont", severity: "warn", field: tiny.entry.field, message: `Кегль ${Math.round(tiny.size)} px меньше минимума формата (${minFont} px)` });
+  }
+
+  // Висячие предлоги: строка не должна заканчиваться коротким предлогом или союзом
+  for (const p of placed) {
+    for (let i = 0; i < p.lines.length - 1; i++) {
+      const last = p.lines[i].split(/[ ]/).pop() ?? "";
+      if (isHangingWord(last, lang)) {
+        issues.push({ code: "hangingPreposition", severity: "warn", field: p.entry.field, message: `Висячий предлог «${last}» в конце строки` });
+        break;
+      }
+    }
+  }
+
+  // Позиция блока
+  const startY = valign === "top" ? box.y : valign === "middle" ? box.y + (box.h - total) / 2 : box.y + box.h - total;
+
+  // Проверка контраста по реальным пикселям под текстом
+  if (!ms) contrastCheck(ctx, env, input, box, startY, total, placed, issues);
+
+  // Анимация текста: построчное появление, пульс акцента, счётчик у первого числа
+  const nLines = placed.reduce((a, p) => a + p.lines.length, 0);
+  const counterEntry = ms?.counter != null ? placed.find((p) => !p.entry.bullet && /\d/.test(p.entry.text))?.entry : undefined;
+  const accentHex = resolveColor(brand, "accent", data.accent);
+  const pulse = ms?.pulse ?? 0;
+  let gi = 0;
+
+  ctx.save();
+  ctx.textBaseline = "alphabetic";
+  let y = startY;
+  placed.forEach((p, i) => {
+    const { entry: e, size, lines } = p;
+    setFont(ctx, e, size, tracking);
+    // Текст в акцентном цвете на пульсе светлеет
+    ctx.fillStyle = pulse > 0 && e.color === accentHex ? mixToWhite(e.color, 0.38 * pulse) : e.color;
+    const lineH = size * e.lh;
+    const indent = e.bullet ? size * 0.95 : 0;
+    const textAlign = e.bullet ? "left" : align;
+    ctx.textAlign = textAlign;
+    const x = textAlign === "center" ? box.x + box.w / 2 : textAlign === "right" ? box.x + box.w : box.x + indent;
+    lines.forEach((line, li) => {
+      // Появление: каждая строка стартует чуть позже предыдущей
+      let alpha = 1;
+      let dy = 0;
+      if (ms?.reveal != null) {
+        const start = (gi / Math.max(1, nLines)) * 0.55;
+        const k = Math.max(0, Math.min(1, (ms.reveal - start) / 0.45));
+        const eased = 1 - Math.pow(1 - k, 3);
+        alpha = eased;
+        dy = (1 - eased) * size * 0.7;
+      }
+      gi++;
+      if (alpha <= 0.002) {
+        y += lineH;
+        return;
+      }
+      const baseline = y + (lineH - size) / 2 + size * 0.8 + dy;
+      ctx.globalAlpha = alpha;
+      if (e.bullet && li === 0) {
+        const m = size * 0.3 * (1 + 0.55 * pulse);
+        ctx.save();
+        ctx.fillStyle = accentHex;
+        ctx.fillRect(box.x + (size * 0.3 - m) / 2, baseline - size * 0.5 - m / 2 + size * 0.1 + dy * 0, m, m);
+        ctx.restore();
+      }
+      if (counterEntry === e && ms?.counter != null && li === lines.findIndex((l) => /\d/.test(l))) {
+        // Положение считаем по итоговому тексту: строка и ячейки цифр стоят на месте, ничего не сдвигается
+        const finalW = ctx.measureText(line).width;
+        const startX = textAlign === "center" ? x - finalW / 2 : textAlign === "right" ? x - finalW : x;
+        const flash = ms.counterFlash ?? 0;
+        ctx.textAlign = "left";
+        if (ms.counter < 1) {
+          drawCountingLine(ctx, line, ms.counter, startX, baseline);
+        } else if (flash > 0.001) {
+          // Посадка: число вспыхивает белым, увеличивается и светится акцентом, затем возвращается
+          const cx = startX + finalW / 2;
+          const cy = baseline - size * 0.35;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1 + 0.09 * flash, 1 + 0.09 * flash);
+          ctx.translate(-cx, -cy);
+          ctx.shadowColor = accentHex;
+          ctx.shadowBlur = 44 * S * flash * (input.scale ?? 1);
+          ctx.fillStyle = mixToWhite(e.color, 0.85 * flash);
+          ctx.fillText(line, startX, baseline);
+          ctx.restore();
+        } else {
+          ctx.textAlign = textAlign;
+          ctx.fillText(line, x, baseline);
+        }
+        ctx.textAlign = textAlign;
+      } else {
+        ctx.fillText(line, x, baseline);
+      }
+      ctx.globalAlpha = 1;
+      y += lineH;
+    });
+    if (i < placed.length - 1) y += e.gapIsInner ? e.gapAfter * size : gap * f + e.gapAfter * f;
+  });
+  ctx.restore();
+  void S;
+}
+
+/**
+ * Строка, пока число набегает: каждая цифра стоит в ячейке итогового числа (слева направо),
+ * разряды, которых число ещё не достигло, не показываются. Шрифт и фон уже настроены снаружи.
+ */
+function drawCountingLine(ctx: Ctx, line: string, p: number, startX: number, baseline: number) {
+  const parts = splitCount(line);
+  if (!parts) {
+    ctx.fillText(line, startX, baseline);
+    return;
+  }
+  const cur = splitCount(countText(line, p))!.num;
+  const hidden = parts.num.length - cur.length;
+  const xAt = (i: number) => startX + ctx.measureText(parts.pre + parts.num.slice(0, i)).width;
+  if (parts.pre) ctx.fillText(parts.pre, startX, baseline);
+  for (let i = Math.max(0, hidden); i < parts.num.length; i++) {
+    const ch = cur[i - hidden];
+    if (/\s/.test(ch)) continue;
+    const slotW = ctx.measureText(parts.num[i]).width;
+    ctx.fillText(ch, xAt(i) + (slotW - ctx.measureText(ch).width) / 2, baseline);
+  }
+  if (parts.suf) ctx.fillText(parts.suf, xAt(parts.num.length), baseline);
+}
+
+/** Берёт реальные пиксели под блоком текста и сравнивает с цветом шрифта. */
+function contrastCheck(ctx: Ctx, env: RenderEnv, input: RenderInput, box: Rect, y: number, h: number, placed: Placed[], issues: Issue[]) {
+  try {
+    const px = input.scale ?? 1;
+    const sw = Math.max(1, Math.round(box.w * px));
+    const sh = Math.max(1, Math.round(h * px));
+    const sx = Math.round(box.x * px);
+    const sy = Math.round(y * px);
+    const N = 24;
+    const off = env.createCanvas(N, N);
+    const ox = off.getContext("2d");
+    ox.drawImage(ctx.canvas, sx, sy, sw, sh, 0, 0, N, N);
+    const data = ox.getImageData(0, 0, N, N).data;
+    const lums: number[] = [];
+    for (let i = 0; i < N * N; i++) {
+      const hex = "#" + [data[i * 4], data[i * 4 + 1], data[i * 4 + 2]].map((v) => v.toString(16).padStart(2, "0")).join("");
+      lums.push(luminance(hex));
+    }
+    lums.sort((a, b) => a - b);
+    const pct = (q: number) => lums[Math.min(lums.length - 1, Math.floor(q * lums.length))];
+    const seen = new Set<string>();
+    for (const p of placed) {
+      if (seen.has(p.entry.color)) continue;
+      seen.add(p.entry.color);
+      const tl = luminance(p.entry.color);
+      // Берём самый неудобный фон: для светлого текста самые светлые пиксели, и наоборот
+      const bgL = tl > 0.4 ? pct(0.9) : pct(0.1);
+      const ratio = (Math.max(tl, bgL) + 0.05) / (Math.min(tl, bgL) + 0.05);
+      const need = p.size >= 24 ? 3 : 4.5;
+      if (ratio < need) {
+        issues.push({ code: "lowContrast", severity: "warn", field: p.entry.field, message: `Низкий контраст текста с фоном: ${ratio.toFixed(1)}:1, нужно от ${need}:1` });
+      }
+    }
+  } catch {
+    /* пиксели недоступны, пропускаем проверку */
+  }
+}
+
+function inflate(r: Rect, d: number): Rect {
+  return { x: r.x - d, y: r.y - d, w: r.w + d * 2, h: r.h + d * 2 };
+}
+
+function mixToWhite(color: string, t: number): string {
+  if (!isHex(color)) return color;
+  const n = parseInt(color.slice(1), 16);
+  const m = (v: number) => Math.round(v + (255 - v) * t);
+  return `rgb(${m((n >> 16) & 255)},${m((n >> 8) & 255)},${m(n & 255)})`;
+}
+
+/**
+ * Пиксельное появление: рисуем объект во временный холст, сжимаем до сетки из крупных клеток и
+ * растягиваем обратно без сглаживания. По мере роста prog клетки мельчают до исходной картинки.
+ */
+function drawPixelated(ctx: Ctx, env: RenderEnv, rect: Rect, prog: number, px: number, draw: (c: Ctx) => void): void {
+  if (prog >= 0.999) {
+    draw(ctx);
+    return;
+  }
+  if (prog <= 0.001) return;
+  const w = Math.max(1, Math.ceil(rect.w * px));
+  const h = Math.max(1, Math.ceil(rect.h * px));
+  const off = env.createCanvas(w, h);
+  const o = off.getContext("2d");
+  o.setTransform(px, 0, 0, px, -rect.x * px, -rect.y * px);
+  draw(o);
+  const longSide = Math.max(w, h);
+  const cells = Math.max(4, Math.round(4 + (longSide - 4) * Math.pow(prog, 3)));
+  const nw = Math.max(1, Math.round((w * cells) / longSide));
+  const nh = Math.max(1, Math.round((h * cells) / longSide));
+  const small = env.createCanvas(nw, nh);
+  const sc = small.getContext("2d");
+  sc.imageSmoothingEnabled = true;
+  sc.imageSmoothingQuality = "high";
+  sc.drawImage(off, 0, 0, nw, nh);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.globalAlpha = Math.min(1, prog * 3);
+  ctx.drawImage(small, rect.x, rect.y, rect.w, rect.h);
+  ctx.restore();
+}

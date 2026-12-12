@@ -1,0 +1,25 @@
+{
+  "id": "char-436366",
+  "name": "char",
+  "category": "3d",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T14:06:55.839Z",
+  "updatedAt": "2026-12-04T14:06:55.839Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "char.png"
+  },
+  "original": "original.png",
+  "width": 1024,
+  "height": 1024,
+  "hasAlpha": true,
+  "dominant": "#187719",
+  "bytes": 481279
+}

@@ -1,0 +1,223 @@
+import type { FormatItem } from "../library";
+import type { BrandTokens } from "../tokens";
+import type { MotionConfig, PostMotion } from "./motion";
+
+export type Lang = "ru" | "en";
+export const LANGS: Lang[] = ["ru", "en"];
+
+export type LayoutClass = "square" | "tall" | "wide" | "banner";
+
+/** Прямоугольник в долях родителя (0..1). */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface FieldOption {
+  id: string;
+  label: { ru: string; en: string };
+}
+
+export type FieldType = "text" | "textarea" | "select" | "asset" | "photo" | "list";
+
+export interface FieldDef {
+  id: string;
+  label: string;
+  type: FieldType;
+  maxChars?: number;
+  /** Для list: максимум пунктов и символов в пункте */
+  maxItems?: number;
+  required?: boolean;
+  /** По умолчанию true для text/textarea/list. false: одно значение для обоих языков */
+  translatable?: boolean;
+  options?: FieldOption[];
+  /** Для asset/photo: категория библиотеки */
+  category?: string;
+  hint?: string;
+  example?: { ru: string | string[]; en: string | string[] } | string;
+}
+
+export interface TextItem {
+  /** Поле с текстом или списком */
+  field: string;
+  role: "display" | "text" | "mono";
+  weight?: number;
+  /** Размеры в долях ширины формата */
+  size: { max: number; min: number };
+  /** Ключ палитры (text, textMuted, primary, accent, bg) или HEX */
+  color: string;
+  maxLines?: number;
+  lineHeight?: number;
+  /** Отступ после блока в долях ширины формата */
+  gapAfter?: number;
+}
+
+export type Element =
+  | { type: "card"; box: Box; glass: "frosted" | "fluted"; radius: "s" | "m" | "l" | "xl"; /** Высота карточки по тексту внутри неё, без пустого места; box задаёт максимум */ fit?: "content"; /** К какому краю box прижать укороченную карточку */ anchor?: "top" | "middle" | "bottom" }
+  | { type: "object"; field: string; box: Box; parent?: "card"; anchor?: "center" | "bottom"; /** box считается от всего холста, а не от безопасной зоны: объект может выходить за край */ abs?: boolean }
+  | { type: "photo"; field: string; box: Box; parent?: "card"; ring?: boolean }
+  /** Картинка во всю рамку (cover) со скруглёнными углами: скриншот, мем */
+  | { type: "image"; field: string; box: Box; parent?: "card"; radius?: "none" | "s" | "m" | "l" | "xl"; abs?: boolean; /** Верх картинки плавно уходит в фон: доля высоты (0..1) */ fadeTop?: number }
+  /** Плоская плашка или линия: панель под иллюстрацией, подчёркивание, разделитель */
+  | { type: "rect"; box: Box; parent?: "card"; abs?: boolean; /** Ключ палитры или HEX */ color: string; alpha?: number; radius?: "none" | "s" | "m" | "l" | "xl" }
+  | { type: "stack"; box: Box; parent?: "card"; valign: "top" | "middle" | "bottom"; gap: number; align?: Align; items: TextItem[] }
+  | { type: "badge"; field: string; box: Box; parent?: "card"; size: number; align?: "left" | "center" }
+  | { type: "logo"; item: string; box: Box; parent?: "card"; align?: "left" | "right" | "center" };
+
+export interface Layout {
+  /** Внутренний отступ карточки для элементов с parent: card, в долях ширины формата */
+  pad?: number;
+  elements: Element[];
+}
+
+export interface Template {
+  id: string;
+  title: string;
+  description: string;
+  brand: "gp" | "conf";
+  order?: number;
+  /** false: шаблон скрыт из студии (маркетолог его не видит) */
+  enabled?: boolean;
+  /** В архиве: скрыт из студии и из основного списка шаблонов */
+  archived?: boolean;
+  fields: FieldDef[];
+  formats: string[];
+  /** Выравнивание текста, которое можно выбирать */
+  alignOptions?: Align[];
+  defaultAlign?: Align;
+  /** Шаблон можно зеркалить: объект справа, текст слева (для широких форматов и шапки письма) */
+  mirrorable?: boolean;
+  /** Показывать выбор акцентного цвета */
+  accent?: boolean;
+  /** Плоский фон одного из трёх цветов (data.bgColor, по умолчанию чёрный) вместо эффектов и стекла */
+  solidBg?: boolean;
+  visual: { background: { category: string; tags?: string[] }; prompt?: string };
+  /** Раскладка по классу формата, а для точной подгонки по id формата */
+  layouts: Partial<Record<LayoutClass | string, Layout>>;
+  motion?: string[];
+}
+
+/** Ссылка на ассет с ручной подгонкой. dx и dy в долях размера рамки (-0.5..0.5). */
+export interface AssetRef {
+  assetId: string | null;
+  scale: number;
+  dx: number;
+  dy: number;
+}
+
+export type TextValue = { ru: string; en: string };
+export type ListValue = { ru: string[]; en: string[] };
+
+/** Выравнивание текста в блоке */
+export type Align = "left" | "center" | "right";
+
+export interface PostData {
+  fields: Record<string, TextValue | ListValue | AssetRef | string | undefined>;
+  backgroundAssetId: string | null;
+  /** Масштаб картинки-фона: 1 (по умолчанию) до 3. Меньше 1 нельзя, иначе откроются края */
+  bgScale?: number;
+  /** Сдвиг увеличенного фона от -1 (левый/верхний край) до 1 (правый/нижний), 0 по центру */
+  bgDx?: number;
+  bgDy?: number;
+  /** Ключ акцентного цвета: primary или ключ продукта */
+  accent: string;
+  align: Align | null;
+  /** Цвет плоского фона для шаблонов с solidBg: по умолчанию dark (чёрный) */
+  bgColor?: BgColor;
+  /** Фон без картинки: null или не задан — из brand.effects.background */
+  bgStyle?: "glow" | "blobs" | "none" | null;
+  /** Материал карточки: null или не задан — как в шаблоне */
+  glass?: "frosted" | "fluted" | null;
+  /** Стеклянный фрейм включён (по умолчанию да) */
+  /** Анимация: выбранные пресеты, длительность, петля */
+  motion?: PostMotion | null;
+  glassOn?: boolean;
+  /** Вид стеклянной рамки: плита (по умолчанию) или классическое тонкое стекло */
+  glassStyle?: "slab" | "classic" | null;
+  /** Тон стекла: прозрачное, тёмное, светлое (по умолчанию прозрачное) */
+  glassTone?: "clear" | "dark" | "light" | null;
+  /** Логотип показан (по умолчанию да) */
+  logoOn?: boolean;
+  /** Логотип партнёра или площадки (ассет): рисуется рядом с логотипом GamePush через разделитель */
+  partnerLogo?: string | null;
+  /** Зеркальная раскладка: объект справа, текст слева (по умолчанию). false: объект слева. Только для шаблонов с mirrorable и широких форматов */
+  mirror?: boolean;
+  /** Зерно включено (по умолчанию да) */
+  grainOn?: boolean;
+  /** Цвет текста по полям: ключ палитры (text, textMuted, accent, primary, white, black) или HEX */
+  colors?: Record<string, string>;
+}
+
+export type BgColor = "dark" | "light" | "green";
+
+export type Severity = "warn" | "error";
+
+export interface Issue {
+  code:
+    | "overflow"
+    | "smallFont"
+    | "lowContrast"
+    | "hangingPreposition"
+    | "tooLong"
+    | "noEnglish"
+    | "required"
+    | "maxChars"
+    | "assetMissing";
+  severity: Severity;
+  message: string;
+  field?: string;
+}
+
+/** Минимальный набор возможностей холста, общий для браузера и Node. */
+export interface RenderEnv {
+  createCanvas(width: number, height: number): any;
+}
+
+export type ImageLike = any;
+
+export interface AssetInfo {
+  id: string;
+  name: string;
+  status: string;
+}
+
+export interface RenderInput {
+  brand: BrandTokens;
+  template: Template;
+  format: FormatItem;
+  lang: Lang;
+  data: PostData;
+  /** Загруженные картинки по id ассета */
+  images: Record<string, ImageLike | undefined>;
+  /** Загруженные логотипы по id версии из logos.json */
+  logos: Record<string, ImageLike | undefined>;
+  assets: Record<string, AssetInfo | undefined>;
+  /** Масштаб пикселей относительно размера формата */
+  scale?: number;
+  /** Положение анимированного фона-пятен, 0..1 (для кадров анимации) */
+  phase?: number;
+  /** Момент анимации в секундах. Без него пост рисуется статично (итоговый вид) */
+  time?: number;
+  /** Параметры пресетов движения (по умолчанию DEFAULT_MOTION) */
+  motionConfig?: MotionConfig;
+  /** Рисовать пунктирные рамки на пустых местах под картинки (только для превью) */
+  placeholders?: boolean;
+}
+
+export interface RenderResult {
+  issues: Issue[];
+}
+
+export function layoutClassOf(format: FormatItem & { layoutClass?: string }): LayoutClass {
+  const c = format.layoutClass as LayoutClass | undefined;
+  if (c) return c;
+  const w = format.width ?? 1;
+  const h = format.height ?? 1;
+  const r = w / h;
+  if (r > 2.2) return "banner";
+  if (r > 1.3) return "wide";
+  if (r < 0.7) return "tall";
+  return "square";
+}

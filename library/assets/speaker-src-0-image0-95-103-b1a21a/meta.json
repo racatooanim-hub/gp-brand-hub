@@ -1,0 +1,28 @@
+{
+  "id": "speaker-src-0-image0-95-103-b1a21a",
+  "name": "speaker-src-0-image0_95_103",
+  "category": "backgrounds",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "спикер"
+  ],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.527Z",
+  "updatedAt": "2026-12-04T08:27:32.982Z",
+  "source": {
+    "type": "legacy",
+    "origin": "speaker-src-0-image0_95_103.png"
+  },
+  "original": "original.png",
+  "width": 1254,
+  "height": 1254,
+  "hasAlpha": false,
+  "dominant": "#252A1C",
+  "bytes": 1086350
+}

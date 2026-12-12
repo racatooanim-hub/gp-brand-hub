@@ -1,0 +1,27 @@
+{
+  "id": "logo-gp-3ae109",
+  "name": "logo_gp",
+  "category": "logos",
+  "status": "approved",
+  "tags": [
+    "лого"
+  ],
+  "formats": [
+    "wide",
+    "slide"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T09:26:30.264Z",
+  "updatedAt": "2026-12-04T11:07:48.252Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "logo_gp.png"
+  },
+  "original": "original.png",
+  "width": 908,
+  "height": 504,
+  "hasAlpha": true,
+  "dominant": "#20DC01",
+  "bytes": 15299
+}

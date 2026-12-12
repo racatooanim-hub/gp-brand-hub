@@ -1,0 +1,15 @@
+{
+  "id": "icon",
+  "title": "Иконка",
+  "purpose": "icons",
+  "models": [
+    "openai",
+    "gemini"
+  ],
+  "transparent": true,
+  "version": 1,
+  "text": "One simple glossy glass icon: {subject} Centered, isolated, strong readable silhouette at small sizes. {format_hint}",
+  "defaultSubject": "A cloud with an upward arrow.",
+  "notes": "",
+  "rating": null
+}

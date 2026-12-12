@@ -1,0 +1,15 @@
+{
+  "id": "cover",
+  "title": "Обложка",
+  "purpose": "backgrounds",
+  "models": [
+    "openai",
+    "gemini"
+  ],
+  "transparent": false,
+  "version": 1,
+  "text": "Cover plate for an article or a conference talk. {subject} Leave a large calm area for a title card. {format_hint}",
+  "defaultSubject": "Layered translucent glass tiles in green, purple, blue and amber, softly glowing.",
+  "notes": "",
+  "rating": null
+}

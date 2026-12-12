@@ -1,0 +1,27 @@
+{
+  "id": "gp-conf-icon-fa0e55",
+  "name": "gp-conf-icon",
+  "category": "logos",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "лого"
+  ],
+  "formats": [
+    "email"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.636Z",
+  "updatedAt": "2026-12-04T08:27:26.277Z",
+  "source": {
+    "type": "legacy",
+    "origin": "gp-conf-icon.png"
+  },
+  "original": "original.png",
+  "width": 614,
+  "height": 205,
+  "hasAlpha": true,
+  "dominant": "#20DC01",
+  "bytes": 5173
+}

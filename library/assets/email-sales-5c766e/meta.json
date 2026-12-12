@@ -1,0 +1,28 @@
+{
+  "id": "email-sales-5c766e",
+  "name": "email-sales",
+  "category": "sources",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "референс",
+    "скриншот"
+  ],
+  "formats": [
+    "email"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.477Z",
+  "updatedAt": "2026-12-04T08:28:09.052Z",
+  "source": {
+    "type": "legacy",
+    "origin": "refs/email-sales.png"
+  },
+  "original": "original.png",
+  "width": 600,
+  "height": 200,
+  "hasAlpha": false,
+  "dominant": "#022703",
+  "bytes": 66162
+}

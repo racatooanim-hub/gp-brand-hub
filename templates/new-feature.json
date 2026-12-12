@@ -1,0 +1,212 @@
+{
+  "id": "new-feature",
+  "title": "Новые функции и интеграции",
+  "description": "Показываем действие игрока или результат настройки. Один крупный 3D-объект, например уведомление с сундуком для пушей. Линия подключения появляется, если помогает понять связь с GamePush.",
+  "brand": "gp",
+  "order": 4,
+  "enabled": true,
+  "solidBg": true,
+  "fields": [
+    {
+      "id": "title",
+      "label": "Заголовок",
+      "type": "text",
+      "maxChars": 70,
+      "required": true,
+      "example": {
+        "ru": "Напомните игрокам забрать награду",
+        "en": "Remind players to claim their reward"
+      }
+    },
+    {
+      "id": "object",
+      "label": "Игровой объект (3D)",
+      "type": "asset",
+      "category": "3d",
+      "required": false,
+      "hint": "Один крупный 3D-объект"
+    }
+  ],
+  "formats": [
+    "square",
+    "portrait",
+    "story"
+  ],
+  "alignOptions": [
+    "left"
+  ],
+  "defaultAlign": "left",
+  "accent": false,
+  "visual": {
+    "background": {
+      "category": "backgrounds",
+      "tags": [
+        "calm"
+      ]
+    }
+  },
+  "layouts": {
+    "square": {
+      "elements": [
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.1033,
+            "w": 0.9783,
+            "h": 0.3587
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.074,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.7609,
+            "y": 0.0,
+            "w": 0.2391,
+            "h": 0.0696
+          },
+          "align": "right"
+        },
+        {
+          "type": "object",
+          "field": "object",
+          "box": {
+            "x": 0.1,
+            "y": 0.4352,
+            "w": 0.95,
+            "h": 0.5926
+          },
+          "abs": true,
+          "anchor": "bottom"
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.1128,
+            "w": 0.9783,
+            "h": 0.2481
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.088,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.7609,
+            "y": 0.0,
+            "w": 0.2391,
+            "h": 0.0481
+          },
+          "align": "right"
+        },
+        {
+          "type": "object",
+          "field": "object",
+          "box": {
+            "x": 0.1,
+            "y": 0.401,
+            "w": 0.95,
+            "h": 0.4375
+          },
+          "abs": true,
+          "anchor": "bottom"
+        }
+      ]
+    },
+    "portrait": {
+      "elements": [
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.0966,
+            "w": 0.9783,
+            "h": 0.2773
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.074,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.7609,
+            "y": 0.0,
+            "w": 0.2391,
+            "h": 0.0538
+          },
+          "align": "right"
+        },
+        {
+          "type": "object",
+          "field": "object",
+          "box": {
+            "x": 0.1,
+            "y": 0.4148,
+            "w": 0.95,
+            "h": 0.6074
+          },
+          "abs": true,
+          "anchor": "bottom"
+        }
+      ]
+    }
+  },
+  "motion": [
+    "textReveal",
+    "pulseAccent",
+    "pixelIn",
+    "objectFloat"
+  ]
+}

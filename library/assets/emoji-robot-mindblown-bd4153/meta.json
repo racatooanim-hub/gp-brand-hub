@@ -1,0 +1,25 @@
+{
+  "id": "emoji-robot-mindblown-bd4153",
+  "name": "Emoji_robot_mindblown",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:39.025Z",
+  "updatedAt": "2026-12-04T10:51:45.391Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_robot_mindblown.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#C4840B",
+  "bytes": 50788
+}

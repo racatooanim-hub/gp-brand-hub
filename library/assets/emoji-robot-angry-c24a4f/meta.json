@@ -1,0 +1,25 @@
+{
+  "id": "emoji-robot-angry-c24a4f",
+  "name": "Emoji_robot_angry",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:37.673Z",
+  "updatedAt": "2026-12-04T10:52:25.759Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_robot_angry.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#010203",
+  "bytes": 38956
+}

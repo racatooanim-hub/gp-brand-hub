@@ -1,0 +1,178 @@
+import type { AssetMeta, BrandTokens, FormatItem, MotionConfig } from "@gp/core";
+import { STATIC, staticAssetFile } from "./static/mock";
+
+export async function api<T = unknown>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, init);
+  } catch {
+    throw new Error("Нет связи с сервером. Проверьте, что он запущен (npm run dev).");
+  }
+  if (!res.ok) {
+    let msg = `Ошибка ${res.status}`;
+    try {
+      msg = (await res.json()).error || msg;
+    } catch {
+      /* тело не JSON */
+    }
+    throw new Error(msg);
+  }
+  return res.json() as Promise<T>;
+}
+
+export interface LogoItem {
+  id: string;
+  title: string;
+  file: string | null;
+  bg: "dark" | "light" | "green";
+  note?: string;
+}
+
+export interface BrandBundle {
+  tokens: BrandTokens;
+  glossary: { draft?: boolean; terms: { ru: string; en: string; note?: string }[] };
+  voice: string;
+  formats: { draft?: boolean; note?: string; items: FormatItem[] };
+  motion: MotionConfig | null;
+  logos: {
+    draft?: boolean;
+    note?: string;
+    items: LogoItem[];
+    rules: { clearSpace: string; minSize: { digitalPx: number; printMm: number }; donts: string[] };
+  };
+}
+
+export interface ChangeEntry {
+  ts: string;
+  who: string;
+  what: string;
+  summary: string;
+}
+
+export const fetchBrand = () => api<BrandBundle>("/api/brand");
+export const fetchAssets = () => api<AssetMeta[]>("/api/assets");
+export const fetchChanges = () => api<ChangeEntry[]>("/api/changelog?limit=30");
+
+export const putFile = (name: string, content: unknown) =>
+  api(`/api/brand/file/${name}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ content }),
+  });
+
+export const patchAsset = (id: string, patch: Partial<AssetMeta>) =>
+  api<AssetMeta>(`/api/assets/${id}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(patch),
+  });
+
+/** Где лежат файлы бренда и библиотеки. В веб-версии (без сервера) они рядом с index.html. */
+export const FILES = STATIC ? "./files" : "/files";
+/** Файл ассета. В веб-версии загруженные в этом браузере картинки отдаются из памяти. */
+export const localAssetUrl = (id: string, file: string) => (STATIC ? staticAssetFile(id, file) : null);
+export const assetUrl = (id: string, file = "preview.webp") => localAssetUrl(id, file) ?? `${FILES}/library/${id}/${file}`;
+export const brandFileUrl = (rel: string) => `${FILES}/brand/${rel}`;
+/** PNG логотипа: сервер растрирует SVG на лету, в веб-версии PNG собраны заранее. */
+export const logoPngUrl = (id: string) => (STATIC ? `${FILES}/logo-png/${id}.png` : `/api/brand/logo/${id}/png`);
+/** Веб-версия хаба без сервера (сборка npm run build:static) */
+export { STATIC };
+
+// ── Студия постов ─────────────────────────────────────────────────────────────
+import type { PostData, Template } from "@gp/core";
+
+export interface DraftDto {
+  id: string;
+  name: string;
+  templateId: string;
+  data: PostData;
+  author: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ExportDto {
+  id: string;
+  draftId: string | null;
+  name: string;
+  templateId: string;
+  data: PostData;
+  files: { name: string; size: number; format: string; lang: string }[];
+  author: string;
+  createdAt: string;
+}
+
+const json = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export const fetchTemplates = () => api<Template[]>("/api/templates");
+/** Все шаблоны, включая скрытые и архив (для раздела «Шаблоны») */
+export const fetchAllTemplates = () => api<Template[]>("/api/templates?all=1");
+export const fetchTemplate = (id: string) => api<Template>(`/api/templates/${id}`);
+export const saveTemplate = (t: Template) => api<Template>(`/api/templates/${t.id}`, json("PUT", t));
+export const duplicateTemplate = (id: string, body: { id?: string; title?: string } = {}) => api<Template>(`/api/templates/${id}/duplicate`, json("POST", body));
+export const reorderTemplates = (ids: string[]) => api<{ ok: boolean }>("/api/templates/order", json("POST", { ids }));
+export const fetchDrafts = () => api<DraftDto[]>("/api/drafts");
+export const fetchDraft = (id: string) => api<DraftDto>(`/api/drafts/${id}`);
+export const fetchExports = () => api<ExportDto[]>("/api/exports");
+export const createDraft = (templateId: string, data: PostData, name = "") =>
+  api<DraftDto>("/api/drafts", json("POST", { templateId, data, name }));
+export const saveDraft = (id: string, patch: { name?: string; templateId?: string; data?: PostData }) =>
+  api<DraftDto>(`/api/drafts/${id}`, json("PUT", patch));
+export const deleteExport = (id: string) => api(`/api/exports/${id}`, { method: "DELETE" });
+export const deleteDraft = (id: string) => api(`/api/drafts/${id}`, { method: "DELETE" });
+export const translateTexts = (items: string[], from: "ru" | "en") =>
+  api<{ items: string[] }>("/api/translate", json("POST", { items, from }));
+
+export async function uploadExport(
+  meta: { draftId: string | null; name: string; templateId: string; data: PostData; fileMeta: Record<string, { format: string; lang: string }> },
+  files: { name: string; blob: Blob }[],
+) {
+  const fd = new FormData();
+  fd.append("meta", JSON.stringify(meta));
+  for (const f of files) fd.append("files", f.blob, f.name);
+  return api<ExportDto>("/api/exports", { method: "POST", body: fd });
+}
+
+// ── Промпты и генерация ───────────────────────────────────────────────────────
+import type { GenSettings, GenUsage, GenerationDto, PromptCore, PromptDef, ProviderInfo } from "@gp/core";
+
+export interface PromptVersion {
+  version: number;
+  updatedAt?: string;
+  text: string;
+  title?: string;
+  negative?: string;
+  /** Лучшая итоговая картинка версии (id ассета) */
+  image?: string | null;
+}
+export interface ProvidersBundle {
+  providers: ProviderInfo[];
+  settings: GenSettings;
+  usage: GenUsage;
+}
+
+export const fetchPrompts = () => api<{ core: PromptCore; items: PromptDef[] }>("/api/prompts");
+export const savePromptApi = (id: string, p: Partial<PromptDef>) => api<PromptDef>(`/api/prompts/${id}`, json("PUT", p));
+export const saveCoreApi = (c: Partial<PromptCore>) => api<PromptCore>("/api/prompts/core", json("PUT", c));
+export const deletePromptApi = (id: string) => api(`/api/prompts/${id}`, { method: "DELETE" });
+export const fetchPromptVersions = (id: string) => api<PromptVersion[]>(`/api/prompts/${id}/versions`);
+export const setPromptVersionImage = (id: string, version: number, image: string | null) =>
+  api<{ ok: true }>(`/api/prompts/${id}/versions/${version}/image`, json("PUT", { image }));
+export const fetchProviders = () => api<ProvidersBundle>("/api/generate/providers");
+export const saveGenSettings = (s: Partial<GenSettings>) => api<GenSettings>("/api/settings/generation", json("PUT", s));
+export const fetchGenerations = () => api<GenerationDto[]>("/api/generations?limit=100");
+export const fetchGeneration = (id: string) => api<GenerationDto>(`/api/generations/${id}`);
+export const startGenerate = (body: {
+  provider: string;
+  promptId: string;
+  subject: string;
+  formatIds: string[];
+  mode: "draft" | "final";
+  n: number;
+  refAssetIds: string[];
+}) => api<GenerationDto>("/api/generate", json("POST", body));
+export const removeBg = (id: string) => api<{ id: string }>(`/api/assets/${id}/remove-bg`, { method: "POST" });

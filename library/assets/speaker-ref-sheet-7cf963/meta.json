@@ -1,0 +1,29 @@
+{
+  "id": "speaker-ref-sheet-7cf963",
+  "name": "speaker-ref-sheet",
+  "category": "sources",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "референс",
+    "спикер"
+  ],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.620Z",
+  "updatedAt": "2026-12-04T08:27:32.581Z",
+  "source": {
+    "type": "legacy",
+    "origin": "speaker-ref-sheet.png"
+  },
+  "original": "original.png",
+  "width": 1080,
+  "height": 1080,
+  "hasAlpha": false,
+  "dominant": "#041904",
+  "bytes": 723485
+}

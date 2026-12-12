@@ -1,0 +1,13 @@
+{
+  "id": "background",
+  "title": "Фон для поста",
+  "purpose": "backgrounds",
+  "models": ["openai", "gemini"],
+  "transparent": false,
+  "text": "Background plate for a social media post. {subject} Large forms toward the outer frame; keep the center darker and calmer. {format_hint}",
+  "defaultSubject": "Abstract premium glass ribbons and rounded slabs with a soft green glow.",
+  "notes": "убери стеклянный фрейм, оставь только фон",
+  "rating": null,
+  "version": 2,
+  "updatedAt": "2026-12-04T10:30:14.781Z"
+}

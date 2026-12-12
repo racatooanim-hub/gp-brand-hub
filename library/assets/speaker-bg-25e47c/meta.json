@@ -1,0 +1,28 @@
+{
+  "id": "speaker-bg-25e47c",
+  "name": "speaker-bg",
+  "category": "backgrounds",
+  "status": "archived",
+  "tags": [
+    "старый стиль",
+    "спикер"
+  ],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "прототип",
+  "createdAt": "2026-12-04T07:53:41.563Z",
+  "updatedAt": "2026-12-04T08:27:31.224Z",
+  "source": {
+    "type": "legacy",
+    "origin": "speaker-bg.png"
+  },
+  "original": "original.png",
+  "width": 1254,
+  "height": 1254,
+  "hasAlpha": false,
+  "dominant": "#252A1C",
+  "bytes": 1232272
+}

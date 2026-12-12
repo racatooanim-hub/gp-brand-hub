@@ -1,0 +1,25 @@
+{
+  "id": "emoji-it-bage-068016",
+  "name": "Emoji_it_bage",
+  "category": "emoji",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-04T10:49:35.814Z",
+  "updatedAt": "2026-12-04T10:53:01.367Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Emoji_it_bage.png"
+  },
+  "original": "original.png",
+  "width": 256,
+  "height": 256,
+  "hasAlpha": true,
+  "dominant": "#62E416",
+  "bytes": 38691
+}

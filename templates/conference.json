@@ -1,0 +1,444 @@
+{
+  "id": "conference",
+  "title": "Анонс GP CONF",
+  "description": "Дата и город крупно, пара строк о конференции и призыв зарегистрироваться.",
+  "brand": "conf",
+  "order": 13,
+  "enabled": false,
+  "fields": [
+    {
+      "id": "kicker",
+      "label": "Надзаголовок",
+      "type": "text",
+      "maxChars": 28,
+      "example": {
+        "ru": "Конференция о веб-играх",
+        "en": "Web games conference"
+      }
+    },
+    {
+      "id": "date",
+      "label": "Дата",
+      "type": "text",
+      "maxChars": 24,
+      "required": true,
+      "example": {
+        "ru": "24 апреля 2027",
+        "en": "April 24, 2027"
+      }
+    },
+    {
+      "id": "city",
+      "label": "Город и площадка",
+      "type": "text",
+      "maxChars": 40,
+      "required": true,
+      "example": {
+        "ru": "Москва, Main Stage",
+        "en": "Moscow, Main Stage"
+      }
+    },
+    {
+      "id": "text",
+      "label": "Описание",
+      "type": "textarea",
+      "maxChars": 100,
+      "example": {
+        "ru": "Два потока докладов, нетворкинг и вечеринка для разработчиков веб-игр",
+        "en": "Two tracks of talks, networking and a party for web game developers"
+      }
+    },
+    {
+      "id": "cta",
+      "label": "Призыв",
+      "type": "text",
+      "maxChars": 32,
+      "example": {
+        "ru": "Регистрация на gpconf.ru",
+        "en": "Register at gpconf.ru"
+      }
+    }
+  ],
+  "formats": [
+    "square",
+    "portrait",
+    "story",
+    "wide",
+    "email"
+  ],
+  "alignOptions": [
+    "left",
+    "center",
+    "right"
+  ],
+  "defaultAlign": "left",
+  "accent": true,
+  "visual": {
+    "background": {
+      "category": "backgrounds",
+      "tags": [
+        "conf"
+      ]
+    }
+  },
+  "layouts": {
+    "square": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "conf",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.24,
+            "h": 0.08
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.14,
+            "w": 1,
+            "h": 0.86
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "middle"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.014,
+          "items": [
+            {
+              "field": "kicker",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.04,
+                "min": 0.0335
+              },
+              "color": "accent",
+              "maxLines": 1
+            },
+            {
+              "field": "date",
+              "role": "display",
+              "size": {
+                "max": 0.1,
+                "min": 0.06
+              },
+              "color": "text",
+              "maxLines": 2
+            },
+            {
+              "field": "city",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.046,
+                "min": 0.0335
+              },
+              "color": "text",
+              "maxLines": 2,
+              "gapAfter": 0.012
+            },
+            {
+              "field": "text",
+              "role": "text",
+              "size": {
+                "max": 0.038,
+                "min": 0.0335
+              },
+              "color": "textMuted",
+              "maxLines": 3,
+              "gapAfter": 0.01
+            },
+            {
+              "field": "cta",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.038,
+                "min": 0.0335
+              },
+              "color": "accent",
+              "maxLines": 1
+            }
+          ]
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "conf",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.3,
+            "h": 0.06
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.12,
+            "w": 1,
+            "h": 0.88
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "middle"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.018,
+          "items": [
+            {
+              "field": "kicker",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.045,
+                "min": 0.0372
+              },
+              "color": "accent",
+              "maxLines": 1
+            },
+            {
+              "field": "date",
+              "role": "display",
+              "size": {
+                "max": 0.12,
+                "min": 0.07
+              },
+              "color": "text",
+              "maxLines": 3
+            },
+            {
+              "field": "city",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.052,
+                "min": 0.0372
+              },
+              "color": "text",
+              "maxLines": 2,
+              "gapAfter": 0.014
+            },
+            {
+              "field": "text",
+              "role": "text",
+              "size": {
+                "max": 0.043,
+                "min": 0.0372
+              },
+              "color": "textMuted",
+              "maxLines": 4,
+              "gapAfter": 0.012
+            },
+            {
+              "field": "cta",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.043,
+                "min": 0.0372
+              },
+              "color": "accent",
+              "maxLines": 2
+            }
+          ]
+        }
+      ]
+    },
+    "wide": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "conf",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.11
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0,
+            "y": 0.16,
+            "w": 1,
+            "h": 0.84
+          },
+          "glass": "frosted",
+          "radius": "xl",
+          "fit": "content",
+          "anchor": "middle"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "kicker",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.03,
+                "min": 0.0252
+              },
+              "color": "accent",
+              "maxLines": 1
+            },
+            {
+              "field": "date",
+              "role": "display",
+              "size": {
+                "max": 0.075,
+                "min": 0.045
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "city",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.034,
+                "min": 0.0252
+              },
+              "color": "text",
+              "maxLines": 1,
+              "gapAfter": 0.006
+            },
+            {
+              "field": "text",
+              "role": "text",
+              "size": {
+                "max": 0.028,
+                "min": 0.0252
+              },
+              "color": "textMuted",
+              "maxLines": 2,
+              "gapAfter": 0.006
+            },
+            {
+              "field": "cta",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.028,
+                "min": 0.0252
+              },
+              "color": "accent",
+              "maxLines": 1
+            }
+          ]
+        }
+      ]
+    },
+    "banner": {
+      "pad": 0.03,
+      "elements": [
+        {
+          "type": "logo",
+          "item": "conf",
+          "box": {
+            "x": 0,
+            "y": 0.2,
+            "w": 0.22,
+            "h": 0.6
+          }
+        },
+        {
+          "type": "card",
+          "box": {
+            "x": 0.26,
+            "y": 0,
+            "w": 0.74,
+            "h": 1
+          },
+          "glass": "frosted",
+          "radius": "m"
+        },
+        {
+          "type": "stack",
+          "parent": "card",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          "valign": "middle",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "date",
+              "role": "display",
+              "size": {
+                "max": 0.06,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "city",
+              "role": "text",
+              "weight": 700,
+              "size": {
+                "max": 0.032,
+                "min": 0.025
+              },
+              "color": "accent",
+              "maxLines": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "motion": [
+    "bgDrift",
+    "glassSweep",
+    "flutedShift",
+    "textReveal",
+    "pulseAccent",
+    "pixelIn"
+  ],
+  "archived": true
+}

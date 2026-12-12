@@ -1,0 +1,333 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ASSET_CATEGORIES, colorFamily, type AssetMeta, type AssetStatus } from "@gp/core";
+import { STATIC, assetUrl, fetchAssets, patchAsset, removeBg } from "../api";
+import { GenerateModal } from "../components/GenerateModal";
+import { useBrand, useDesigner } from "../context";
+import { useLive } from "../live";
+import { useToast } from "../toast";
+import { useConfirm } from "../confirm";
+
+const FAMILIES: [string, string, string][] = [
+  ["neutral", "Нейтральный", "#8A8F8B"],
+  ["red", "Красный", "#E5484D"],
+  ["orange", "Оранжевый", "#F2994A"],
+  ["yellow", "Жёлтый", "#F5C84B"],
+  ["green", "Зелёный", "#3BE15A"],
+  ["cyan", "Бирюзовый", "#2CC4C4"],
+  ["blue", "Синий", "#3B82F6"],
+  ["purple", "Фиолетовый", "#8B5CF6"],
+  ["pink", "Розовый", "#EC5FA5"],
+];
+
+type Tab = "active" | "archived";
+const catLabel = (id: string) => ASSET_CATEGORIES.find((c) => c.id === id)?.label ?? id;
+
+export function AssetsPage() {
+  const { formats } = useBrand();
+  const designer = useDesigner();
+  const toast = useToast();
+  const { data: assets, error } = useLive("assets", fetchAssets);
+
+  const [tab, setTab] = useState<Tab>("active");
+  const [category, setCategory] = useState("");
+  const [q, setQ] = useState("");
+  const [format, setFormat] = useState("");
+  const [family, setFamily] = useState("");
+  const [uploadCat, setUploadCat] = useState("backgrounds");
+  const [busy, setBusy] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+
+  // ── Загрузка: кнопка, перетаскивание, вставка из буфера ──
+  const upload = useCallback(
+    async (files: File[]) => {
+      const images = files.filter((f) => f.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
+      if (!images.length) return toast("Нужны картинки: PNG, JPG, WebP, GIF или SVG", "error");
+      setBusy(`Загружаю ${images.length} ${images.length === 1 ? "файл" : "файла"}…`);
+      const fd = new FormData();
+      for (const f of images) fd.append("files", f);
+      fd.append("category", category || uploadCat);
+      try {
+        const res = await fetch("/api/assets", { method: "POST", body: fd });
+        const body = await res.json();
+        if (body.created?.length) toast(`Загружено: ${body.created.length}`);
+        for (const f of body.failed ?? []) toast(`${f.name}: ${f.error}`, "error");
+        if (!res.ok && !body.failed) toast(body.error ?? "Не удалось загрузить", "error");
+        if (body.created?.length) setTab("active");
+      } catch {
+        toast("Нет связи с сервером", "error");
+      } finally {
+        setBusy("");
+      }
+    },
+    [uploadCat, category, toast],
+  );
+
+  useEffect(() => {
+    let depth = 0;
+    const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes("Files");
+    const enter = (e: DragEvent) => { if (hasFiles(e)) { depth++; setDragging(true); } };
+    const leave = (e: DragEvent) => { if (hasFiles(e) && --depth <= 0) { depth = 0; setDragging(false); } };
+    const over = (e: DragEvent) => { if (hasFiles(e)) e.preventDefault(); };
+    const drop = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDragging(false);
+      void upload([...e.dataTransfer!.files]);
+    };
+    const paste = (e: ClipboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      const files = [...(e.clipboardData?.files ?? [])];
+      if (!files.length) return;
+      e.preventDefault();
+      const stamp = new Date().toLocaleString("ru-RU").replace(/[,:]/g, "").replace(/\s+/g, "-");
+      void upload(files.map((f, i) => new File([f], `Вставка-${stamp}-${i + 1}.${f.type.split("/")[1] || "png"}`, { type: f.type })));
+    };
+    window.addEventListener("dragenter", enter);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("dragover", over);
+    window.addEventListener("drop", drop);
+    window.addEventListener("paste", paste);
+    return () => {
+      window.removeEventListener("dragenter", enter);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("drop", drop);
+      window.removeEventListener("paste", paste);
+    };
+  }, [upload]);
+
+  // ── Фильтры ──
+  const counts = useMemo(() => {
+    const c = { active: 0, archived: 0 };
+    for (const a of assets ?? []) c[a.status === "archived" ? "archived" : "active"]++;
+    return c;
+  }, [assets]);
+
+  // Сколько ассетов в каждой категории при текущей вкладке
+  const catCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const a of assets ?? []) {
+      if ((tab === "archived") !== (a.status === "archived")) continue;
+      m.set(a.category, (m.get(a.category) ?? 0) + 1);
+    }
+    return m;
+  }, [assets, tab]);
+
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return (assets ?? []).filter((a) => {
+      if ((tab === "archived") !== (a.status === "archived")) return false;
+      if (category && a.category !== category) return false;
+      if (format && !a.formats.includes(format)) return false;
+      if (family && colorFamily(a.dominant) !== family) return false;
+      if (needle && !a.name.toLowerCase().includes(needle)) return false;
+      return true;
+    });
+  }, [assets, tab, category, q, format, family]);
+
+  const open = assets?.find((a) => a.id === openId) ?? null;
+
+  if (error && !assets) return <div className="page"><p className="form-error">{error}</p></div>;
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>Ассеты</h1>
+          <p className="muted">
+            {STATIC
+              ? "Библиотека бренда. Свои файлы можно перетащить в окно или вставить из буфера (Ctrl+V): они появятся в студии, но хранятся только в этом браузере."
+              : "Общая библиотека. Всё загруженное сразу доступно в студии постов. Файлы можно перетащить в окно или вставить из буфера (Ctrl+V)."}
+          </p>
+        </div>
+        <div className="upload-box">
+          {!category && (
+            <select value={uploadCat} onChange={(e) => setUploadCat(e.target.value)} aria-label="Категория для загрузки">
+              {ASSET_CATEGORIES.map((c) => <option key={c.id} value={c.id}>В «{c.label}»</option>)}
+            </select>
+          )}
+          {!STATIC && <button className="btn" onClick={() => setGenerating(true)}>Сгенерировать</button>}
+          <label className="btn primary">
+            {busy || "Загрузить файлы"}
+            <input type="file" hidden multiple accept="image/*,.svg" onChange={(e) => { if (e.target.files) void upload([...e.target.files]); e.target.value = ""; }} />
+          </label>
+        </div>
+      </div>
+
+      <div className="tabs">
+        {([["active", "Актуальные"], ["archived", "Архив"]] as [Tab, string][]).map(([id, label]) => (
+          <button key={id} className={`tab ${tab === id ? "active" : ""}`} onClick={() => setTab(id)}>
+            {label} <span className="count">{counts[id]}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="cat-filter" role="group" aria-label="Категория">
+        <button className={`chip ${category === "" ? "on" : ""}`} onClick={() => setCategory("")}>
+          Все <small>{counts[tab]}</small>
+        </button>
+        {ASSET_CATEGORIES.map((c) => {
+          const n = catCounts.get(c.id) ?? 0;
+          return (
+            <button key={c.id} className={`chip ${category === c.id ? "on" : ""} ${n === 0 && category !== c.id ? "empty" : ""}`} onClick={() => setCategory(category === c.id ? "" : c.id)}>
+              {c.label} <small>{n}</small>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="filters">
+        <input className="search" placeholder="Поиск по названию" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select value={format} onChange={(e) => setFormat(e.target.value)}>
+          <option value="">Любой формат</option>
+          {formats.items.filter((f) => f.width).map((f) => <option key={f.id} value={f.id}>{f.title} {f.width}×{f.height}</option>)}
+        </select>
+        <div className="family-chips" role="group" aria-label="Цвет">
+          {FAMILIES.map(([id, label, color]) => (
+            <button key={id} title={label} className={`dot ${family === id ? "on" : ""}`} style={{ background: color }} onClick={() => setFamily(family === id ? "" : id)} />
+          ))}
+        </div>
+      </div>
+
+      {!assets ? (
+        <p className="placeholder">Загрузка…</p>
+      ) : shown.length === 0 ? (
+        <p className="placeholder">
+          {assets.length === 0
+            ? "Библиотека пуста. Перетащите сюда первые файлы."
+            : tab === "active" && !q && !category && !format && !family && counts.archived > 0
+              ? `Пока нет актуальных ассетов. Загрузите новые файлы. Старые (${counts.archived}) лежат во вкладке «Архив».`
+              : "Ничего не найдено. Сбросьте фильтры."}
+        </p>
+      ) : (
+        <div className="asset-grid">
+          {shown.map((a) => (
+            <button key={a.id} className={`asset-card ${a.status}`} onClick={() => setOpenId(a.id)}>
+              <div className={`thumb ${a.hasAlpha ? "alpha" : ""}`}>
+                <img src={assetUrl(a.id)} alt={a.name} loading="lazy" />
+              </div>
+              <div className="asset-info">
+                <strong title={a.name}>{a.name}</strong>
+                <span className="muted">{catLabel(a.category)} · {a.width}×{a.height}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {open && <AssetDrawer key={open.id} asset={open} designer={designer} onClose={() => setOpenId(null)} />}
+      {generating && <GenerateModal onClose={() => setGenerating(false)} />}
+      {dragging && <div className="drop-overlay"><div>Отпустите файлы, чтобы загрузить</div></div>}
+    </div>
+  );
+}
+
+function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer: boolean; onClose: () => void }) {
+  const { formats } = useBrand();
+  const toast = useToast();
+  const ask = useConfirm();
+  const [name, setName] = useState(asset.name);
+  const [author, setAuthor] = useState(asset.author);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const save = async (patch: Partial<AssetMeta>, message = "Сохранено") => {
+    try {
+      await patchAsset(asset.id, patch);
+      toast(message);
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
+  };
+  const setStatus = (status: AssetStatus, msg: string) => save({ status }, msg);
+
+  async function remove() {
+    if (!(await ask(`Удалить «${asset.name}»? Файлы уйдут в library/.trash, при необходимости их можно вернуть вручную.`))) return;
+    const res = await fetch(`/api/assets/${asset.id}`, { method: "DELETE" });
+    if (res.ok) { toast("Удалено"); onClose(); } else toast("Не удалось удалить", "error");
+  }
+
+  const [bgBusy, setBgBusy] = useState(false);
+  async function cutBackground() {
+    setBgBusy(true);
+    try {
+      await removeBg(asset.id);
+      toast("Готово: версия без фона добавлена в библиотеку");
+    } catch (e) {
+      toast((e as Error).message, "error");
+    } finally {
+      setBgBusy(false);
+    }
+  }
+
+  const toggleFormat = (id: string) =>
+    save({ formats: asset.formats.includes(id) ? asset.formats.filter((f) => f !== id) : [...asset.formats, id] });
+
+  return (
+    <div className="drawer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <aside className="drawer" role="dialog" aria-label={asset.name}>
+        <header>
+          <h3>{asset.name}</h3>
+          <button className="btn ghost" onClick={onClose}>Закрыть</button>
+        </header>
+        <div className={`drawer-preview ${asset.hasAlpha ? "alpha" : ""}`}>
+          <img src={assetUrl(asset.id, "image.webp")} alt={asset.name} />
+        </div>
+
+        <div className="row wrap">
+          {asset.status !== "archived" ? (
+            <button className="btn" onClick={() => setStatus("archived", "Перенесено в архив")}>В архив</button>
+          ) : (
+            <button className="btn primary" onClick={() => setStatus("approved", "Возвращено из архива")}>Вернуть из архива</button>
+          )}
+        </div>
+
+        <label className="field"><span>Название</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== asset.name && save({ name })} />
+        </label>
+        <label className="field"><span>Категория</span>
+          <select value={asset.category} onChange={(e) => save({ category: e.target.value as AssetMeta["category"] })}>
+            {ASSET_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </select>
+        </label>
+        <label className="field"><span>Автор</span>
+          <input value={author} onChange={(e) => setAuthor(e.target.value)} onBlur={() => author !== asset.author && save({ author })} />
+        </label>
+
+        <div className="field"><span>Подходит для форматов</span>
+          <div className="chips">
+            {formats.items.filter((f) => f.width).map((f) => (
+              <button key={f.id} className={`chip ${asset.formats.includes(f.id) ? "on" : ""}`} onClick={() => toggleFormat(f.id)}>{f.title}</button>
+            ))}
+          </div>
+          <small className="muted">Определено автоматически по пропорциям, можно поправить.</small>
+        </div>
+
+        <dl className="info">
+          <dt>Размер</dt><dd>{asset.width} × {asset.height}, {(asset.bytes / 1024).toFixed(0)} КБ{asset.hasAlpha ? ", с прозрачностью" : ""}</dd>
+          <dt>Цвет</dt><dd><i className="dot-inline" style={{ background: asset.dominant }} />{asset.dominant}</dd>
+          <dt>Источник</dt><dd>{asset.source.type === "uploaded" ? "Загружен" : asset.source.type === "generated" ? "Сгенерирован" : "Из старого прототипа"}{asset.source.origin ? `: ${asset.source.origin}` : ""}</dd>
+          {asset.source.model && <><dt>Модель</dt><dd>{asset.source.model}</dd></>}
+          {asset.source.promptId && <><dt>Шаблон промпта</dt><dd>{asset.source.promptId}{asset.source.promptVersion ? ` v${asset.source.promptVersion}` : ""}</dd></>}
+          {asset.source.prompt && <><dt>Промпт</dt><dd className="prompt-text">{asset.source.prompt}</dd></>}
+          <dt>Добавлен</dt><dd>{new Date(asset.createdAt).toLocaleString("ru-RU")}</dd>
+        </dl>
+
+        <div className="row wrap">
+          <a className="btn" href={assetUrl(asset.id, asset.original)} download>Скачать исходник</a>
+          <a className="btn" href={assetUrl(asset.id, "image.webp")} download>Скачать WebP</a>
+          {!STATIC && !asset.hasAlpha && <button className="btn" disabled={bgBusy} onClick={cutBackground} title="Создаст копию с прозрачным фоном">{bgBusy ? "Убираю фон…" : "Убрать фон"}</button>}
+          <button className="btn danger" onClick={remove}>Удалить</button>
+        </div>
+      </aside>
+    </div>
+  );
+}
