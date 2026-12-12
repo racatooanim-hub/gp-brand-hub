@@ -39,6 +39,7 @@ export function carryOverData(old: PostData, from: Template, to: Template): Post
     const prev = from.fields.find((f) => f.id === def.id);
     if (prev && prev.type === def.type && old.fields[def.id] !== undefined) next.fields[def.id] = old.fields[def.id];
   }
+  if (old.composition && to.compositions?.some((c) => c.id === old.composition)) next.composition = old.composition;
   next.backgroundAssetId = old.backgroundAssetId;
   next.bgScale = old.bgScale;
   next.bgDx = old.bgDx;
@@ -76,5 +77,5 @@ export function exportFileName(postName: string, formatId: string, lang: string,
 export function postTitle(template: Template, data: PostData): string {
   const first = template.fields.find((f) => f.type === "text");
   const v = first ? (data.fields[first.id] as TextValue | undefined) : undefined;
-  return (v?.ru || v?.en || template.title).replace(/\s+/g, " ").trim().slice(0, 60);
+  return (v?.ru || v?.en || template.title).replace(/\*/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
 }

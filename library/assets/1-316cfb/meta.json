@@ -1,0 +1,25 @@
+{
+  "id": "1-316cfb",
+  "name": "1",
+  "category": "3d",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-12T17:19:02.750Z",
+  "updatedAt": "2026-12-12T17:19:02.750Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "1.png"
+  },
+  "original": "original.png",
+  "width": 1024,
+  "height": 1024,
+  "hasAlpha": true,
+  "dominant": "#B6B6B7",
+  "bytes": 238075
+}

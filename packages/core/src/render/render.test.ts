@@ -371,6 +371,56 @@ describe("рендер шаблонов", () => {
     expect(issues.map((i) => i.code)).toEqual(expect.arrayContaining(["noEnglish", "assetMissing", "required"]));
   });
 
+  describe("композиции шаблонов", () => {
+    for (const t of templates.filter((x) => x.compositions?.length)) {
+      for (const c of t.compositions!) {
+        for (const fid of t.formats) {
+          it(`${t.id} · ${c.id} · ${fid}: короткий текст без ошибок и вылезаний`, () => {
+            const format = formats.find((f) => f.id === fid)!;
+            const data = { ...withAssets(t, defaultPostData(t), false), composition: c.id };
+            const canvas = createCanvas(format.width!, format.height!);
+            const { issues } = renderPost(canvas.getContext("2d"), env, { brand, template: t, format, lang: "ru", data, images, logos, assets: {} });
+            const bad = issues.filter((i) => i.severity === "error" || ["overflow", "smallFont", "tooLong"].includes(i.code));
+            expect(bad, JSON.stringify(bad)).toEqual([]);
+          });
+        }
+      }
+    }
+
+    it("подсветка слов в звёздочках красит их акцентом и не ломает перенос", () => {
+      const t = templates.find((x) => x.id === "new-feature")!;
+      const format = formats.find((f) => f.id === "square")!;
+      const shot = (title: string) => {
+        const canvas = createCanvas(360, 360);
+        const d = { ...defaultPostData(t) };
+        d.fields = { ...d.fields, title: { ru: title, en: title } };
+        renderPost(canvas.getContext("2d"), env, { brand, template: t, format: { ...format, width: 360, height: 360 }, lang: "ru", data: d, images, logos, assets: {} });
+        return canvas.toBuffer("image/png").toString("base64");
+      };
+      expect(shot("Напомните игрокам *забрать награду*")).not.toBe(shot("Напомните игрокам забрать награду"));
+    });
+
+    it("прозрачные поля у объекта обрезаются: объект рисуется крупнее", () => {
+      const t = templates.find((x) => x.id === "new-feature")!;
+      const format = formats.find((f) => f.id === "square")!;
+      const frame = (img: unknown) => {
+        const canvas = createCanvas(360, 360);
+        const d = defaultPostData(t);
+        d.fields.object = { assetId: "pad", scale: 1, dx: 0, dy: 0 };
+        renderPost(canvas.getContext("2d"), env, { brand, template: t, format: { ...format, width: 360, height: 360 }, lang: "ru", data: d, images: { pad: img }, logos, assets: {} });
+        return canvas.getContext("2d").getImageData(180, 300, 1, 1).data[3];
+      };
+      const padded = createCanvas(400, 400);
+      const px = padded.getContext("2d");
+      px.fillStyle = "#ff0000";
+      px.fillRect(150, 150, 100, 100);
+      const tight = createCanvas(100, 100);
+      tight.getContext("2d").fillStyle = "#ff0000";
+      tight.getContext("2d").fillRect(0, 0, 100, 100);
+      expect(frame(padded)).toBe(frame(tight));
+    });
+  });
+
   describe("плоский фон: чёрный, белый, зелёный", () => {
     const t = templates.find((x) => x.id === "promo-offer")!;
     const format = formats.find((f) => f.id === "square")!;

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ASSET_CATEGORIES, type AssetMeta } from "@gp/core";
 import { STATIC, assetUrl, fetchAssets } from "../api";
 import { useLive } from "../live";
@@ -69,7 +70,8 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
     }
   }
 
-  return (
+  // Рисуем поверх всей страницы: у боковой панели студии есть эффекты, из-за которых fixed-окно сжималось до её ширины
+  return createPortal(
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal picker" role="dialog" aria-label={title}>
         <header>
@@ -118,6 +120,7 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
       {generating && category && (
         <GenerateModal category={category} formatIds={formatIds} onClose={() => setGenerating(false)} onPick={(id) => { setGenerating(false); onPick(id); }} />
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

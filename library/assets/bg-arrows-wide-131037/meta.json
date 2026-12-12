@@ -2,7 +2,7 @@
   "id": "bg-arrows-wide-131037",
   "name": "bg-arrows-wide",
   "category": "backgrounds",
-  "status": "approved",
+  "status": "archived",
   "tags": [
     "старый стиль",
     "фон"
@@ -11,7 +11,7 @@
   "safeZone": null,
   "author": "прототип",
   "createdAt": "2026-12-04T07:53:41.604Z",
-  "updatedAt": "2026-12-04T13:31:23.710Z",
+  "updatedAt": "2026-12-12T16:47:17.862Z",
   "source": {
     "type": "legacy",
     "origin": "bg-arrows-wide.png"

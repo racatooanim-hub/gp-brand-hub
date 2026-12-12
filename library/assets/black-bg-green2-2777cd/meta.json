@@ -1,0 +1,25 @@
+{
+  "id": "black-bg-green2-2777cd",
+  "name": "Black_bg_green2",
+  "category": "backgrounds",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-12T17:11:58.949Z",
+  "updatedAt": "2026-12-12T17:11:58.949Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "Black_bg_green2.png"
+  },
+  "original": "original.png",
+  "width": 1024,
+  "height": 1024,
+  "hasAlpha": false,
+  "dominant": "#021906",
+  "bytes": 167744
+}

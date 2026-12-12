@@ -32,7 +32,7 @@ export function typograph(input: string, lang: Lang = "ru"): string {
 
   // Неразрывный пробел после коротких слов
   const set = lang === "ru" ? RU_SHORT : EN_SHORT;
-  s = s.replace(/(?<=^|[\s(«“"])([A-Za-zА-Яа-яЁё]{1,3}) (?=\S)/g, (m, word: string) =>
+  s = s.replace(/(?<=^|[\s(«“"*])([A-Za-zА-Яа-яЁё]{1,3}) (?=\S)/g, (m, word: string) =>
     set.has(word.toLowerCase()) ? `${word}${NBSP}` : m,
   );
   // Число и единица: «5 лет», «12 сентября»
@@ -44,7 +44,7 @@ function quotes(s: string, open: string, close: string, openIn: string, closeIn:
   let depth = 0;
   return s.replace(/["«»“”„]/g, (q, offset: number) => {
     const prev = offset === 0 ? " " : s[offset - 1];
-    const opens = /[\s(\[{ —–-]/.test(prev) || offset === 0;
+    const opens = /[\s(\[{ —–*-]/.test(prev) || offset === 0;
     if (opens && q !== "»" && q !== "”") {
       depth++;
       return depth === 1 ? open : openIn;

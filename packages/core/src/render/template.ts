@@ -183,7 +183,10 @@ export function validateTemplate(input: unknown, formats: FormatItem[]): string[
     if (!layoutKeyFor(t, format)) out.push(`Для формата «${format.title}» нет раскладки (нужна «${layoutClassOf(format)}» или «${format.id}»)`);
   }
 
-  for (const [key, layout] of Object.entries(t.layouts)) {
+  const sets: [string, Template["layouts"]][] = [["", t.layouts], ...(t.compositions ?? []).map((c): [string, Template["layouts"]] => [`${c.title}: `, c.layouts ?? {}])];
+  for (const [prefix, layoutsOfSet] of sets)
+  for (const [key0, layout] of Object.entries(layoutsOfSet)) {
+    const key = prefix + key0;
     if (!layout || !Array.isArray(layout.elements)) {
       out.push(`Раскладка «${key}»: нет списка элементов`);
       continue;

@@ -261,6 +261,17 @@ export function FieldsForm({ template, data, update, formatIds, assetNames }: Pr
       </Section>
 
       <Section id="look" title="Оформление">
+        {template.compositions && template.compositions.length > 1 && (
+          <div className="ff">
+            {head("Композиция")}
+            <Seg
+              value={data.composition ?? template.compositions[0].id}
+              options={template.compositions.map((c): [string, string] => [c.id, c.title])}
+              onChange={(id) => update((d) => ({ ...d, composition: id }), { separate: true })}
+            />
+          </div>
+        )}
+
         {solid && (
           <div className="ff">
             {head("Цвет фона")}

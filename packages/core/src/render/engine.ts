@@ -1,6 +1,6 @@
 import { isHex, luminance } from "../color";
 import type { BrandTokens } from "../tokens";
-import { colorWithAlpha, cardPath, drawContain, drawCover, drawCoverFocus, drawDefaultBackground, drawGlass, drawNoise, drawSheenSweep, type Rect } from "./paint";
+import { colorWithAlpha, cardPath, drawContain, drawCover, opaqueBounds, drawCoverFocus, drawDefaultBackground, drawGlass, drawNoise, drawSheenSweep, type Rect } from "./paint";
 import { DEFAULT_MOTION, countText, motionAt, splitCount, type MotionState } from "./motion";
 import { isHangingWord, typograph } from "./typograph";
 import { themeOf, themedBrand } from "./theme";
@@ -182,6 +182,8 @@ function assetApproval(id: string, label: string, assets: Record<string, { name:
 interface Entry {
   field: string;
   text: string;
+  /** Подсветка слов акцентным цветом: true у символов, обёрнутых в *звёздочки* */
+  hl?: boolean[];
   bullet: boolean;
   family: string;
   weight: number;
@@ -198,6 +200,25 @@ interface Placed {
   entry: Entry;
   size: number;
   lines: string[];
+  /** Где каждая строка начинается в entry.text */
+  starts: number[];
+}
+
+/** Убирает *звёздочки* и запоминает, какие символы были внутри них. */
+function splitHighlight(text: string): { plain: string; hl?: boolean[] } {
+  if (!text.includes("*")) return { plain: text };
+  let plain = "";
+  const hl: boolean[] = [];
+  let on = false;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "*") {
+      on = !on;
+      continue;
+    }
+    plain += text[i];
+    hl.push(on);
+  }
+  return { plain, hl: hl.some(Boolean) ? hl : undefined };
 }
 
 function fontFor(entry: Entry, size: number): string {
@@ -281,7 +302,8 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const grainOn = data.grainOn !== false;
   if (grainOn) drawNoise(ctx, env, { x: 0, y: 0, w: W, h: H }, brand.effects.grain, px);
 
-  const layout = template.layouts[format.id] ?? template.layouts[layoutClassOf(format)];
+  const layouts = template.compositions?.find((c) => c.id === data.composition)?.layouts ?? template.layouts;
+  const layout = layouts[format.id] ?? layouts[layoutClassOf(format)] ?? template.layouts[format.id] ?? template.layouts[layoutClassOf(format)];
   if (!layout) {
     issues.push({ code: "overflow", severity: "error", message: `У шаблона нет раскладки для формата «${format.title}»` });
     return { issues };
@@ -345,7 +367,8 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         const ref = assetRefOf(data, el.field);
         const img = ref?.assetId ? input.images[ref.assetId] : undefined;
         if (img) {
-          const draw = (c: Ctx) => drawContain(c, img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0, el.anchor ?? "center");
+          const bounds = opaqueBounds(env, img);
+          const draw = (c: Ctx) => drawContain(c, img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0, el.anchor ?? "center", bounds);
           if (ms?.pixel != null) drawPixelated(ctx, env, inflate(r, r.h * 0.05), ms.pixel, px, draw);
           else draw(ctx);
         }
@@ -451,6 +474,13 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
             c.fillStyle = brand.colors.surface2;
             c.fillRect(r.x, r.y, r.w, r.h);
             drawCover(c, img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0);
+            if (el.fadeBottom) {
+              const g = c.createLinearGradient(0, r.y + r.h, 0, r.y + r.h * (1 - el.fadeBottom));
+              g.addColorStop(0, brand.colors.bg);
+              g.addColorStop(1, colorWithAlpha(brand.colors.bg, 0));
+              c.fillStyle = g;
+              c.fillRect(r.x, r.y + r.h * (1 - el.fadeBottom) - 1, r.w, r.h * el.fadeBottom + 1);
+            }
             if (el.fadeTop) {
               const g = c.createLinearGradient(0, r.y, 0, r.y + r.h * el.fadeTop);
               g.addColorStop(0, brand.colors.bg);
@@ -649,11 +679,12 @@ function drawStack(
     if (def.type === "list") {
       const list = listOf(data, def, lang);
       list.forEach((t, i) =>
-        entries.push({ ...base, text: prepare(brand, t, lang), bullet: true, gapAfter: i === list.length - 1 ? (item.gapAfter ?? 0) * W : 0.3, gapIsInner: i !== list.length - 1 }),
+        entries.push({ ...base, text: splitHighlight(prepare(brand, t, lang)).plain, bullet: true, gapAfter: i === list.length - 1 ? (item.gapAfter ?? 0) * W : 0.3, gapIsInner: i !== list.length - 1 }),
       );
     } else {
       const t = textOf(data, def, lang);
-      if (t) entries.push({ ...base, text: prepare(brand, t, lang), bullet: false, gapAfter: (item.gapAfter ?? 0) * W, gapIsInner: false });
+      const sp = t ? splitHighlight(prepare(brand, t, lang)) : null;
+      if (t && sp) entries.push({ ...base, text: sp.plain, hl: sp.hl, bullet: false, gapAfter: (item.gapAfter ?? 0) * W, gapIsInner: false });
     }
   }
   if (!entries.length) return;
@@ -671,7 +702,14 @@ function drawStack(
       const lines = wrap(ctx, e.text, box.w - indent);
       if (e.maxLines && lines.length > e.maxLines) ok = false;
       for (const l of lines) if (ctx.measureText(l).width > box.w - indent + 0.5) ok = false;
-      placed.push({ entry: e, size, lines });
+      let pos = 0;
+      const starts = lines.map((l) => {
+        const i = e.text.indexOf(l, pos);
+        const st = i < 0 ? pos : i;
+        pos = st + l.length;
+        return st;
+      });
+      placed.push({ entry: e, size, lines, starts });
       total += lines.length * size * e.lh;
       if (i < entries.length - 1) total += e.gapIsInner ? e.gapAfter * size : gap * f + e.gapAfter * f;
     });
@@ -730,7 +768,7 @@ function drawStack(
   ctx.textBaseline = "alphabetic";
   let y = startY;
   placed.forEach((p, i) => {
-    const { entry: e, size, lines } = p;
+    const { entry: e, size, lines, starts } = p;
     setFont(ctx, e, size, tracking);
     // Текст в акцентном цвете на пульсе светлеет
     ctx.fillStyle = pulse > 0 && e.color === accentHex ? mixToWhite(e.color, 0.38 * pulse) : e.color;
@@ -789,6 +827,26 @@ function drawStack(
           ctx.textAlign = textAlign;
           ctx.fillText(line, x, baseline);
         }
+        ctx.textAlign = textAlign;
+      } else if (e.hl && !e.bullet && e.hl.slice(starts[li], starts[li] + line.length).some(Boolean)) {
+        // Слова в *звёздочках* рисуются акцентным цветом, остальное цветом строки
+        const runs: { t: string; on: boolean }[] = [];
+        for (let k = 0; k < line.length; k++) {
+          const on = !!e.hl[starts[li] + k];
+          const last = runs[runs.length - 1];
+          if (last && last.on === on) last.t += line[k];
+          else runs.push({ t: line[k], on });
+        }
+        const total = ctx.measureText(line).width;
+        let sx = textAlign === "center" ? x - total / 2 : textAlign === "right" ? x - total : x;
+        const keep = ctx.fillStyle;
+        ctx.textAlign = "left";
+        for (const r of runs) {
+          ctx.fillStyle = r.on ? accentHex : keep;
+          ctx.fillText(r.t, sx, baseline);
+          sx += ctx.measureText(r.t).width;
+        }
+        ctx.fillStyle = keep;
         ctx.textAlign = textAlign;
       } else {
         ctx.fillText(line, x, baseline);

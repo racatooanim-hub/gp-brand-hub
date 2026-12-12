@@ -56,10 +56,10 @@ export interface TextItem {
 
 export type Element =
   | { type: "card"; box: Box; glass: "frosted" | "fluted"; radius: "s" | "m" | "l" | "xl"; /** Высота карточки по тексту внутри неё, без пустого места; box задаёт максимум */ fit?: "content"; /** К какому краю box прижать укороченную карточку */ anchor?: "top" | "middle" | "bottom" }
-  | { type: "object"; field: string; box: Box; parent?: "card"; anchor?: "center" | "bottom"; /** box считается от всего холста, а не от безопасной зоны: объект может выходить за край */ abs?: boolean }
+  | { type: "object"; field: string; box: Box; parent?: "card"; anchor?: "center" | "bottom" | "bottom-right"; /** box считается от всего холста, а не от безопасной зоны: объект может выходить за край */ abs?: boolean }
   | { type: "photo"; field: string; box: Box; parent?: "card"; ring?: boolean }
   /** Картинка во всю рамку (cover) со скруглёнными углами: скриншот, мем */
-  | { type: "image"; field: string; box: Box; parent?: "card"; radius?: "none" | "s" | "m" | "l" | "xl"; abs?: boolean; /** Верх картинки плавно уходит в фон: доля высоты (0..1) */ fadeTop?: number }
+  | { type: "image"; field: string; box: Box; parent?: "card"; radius?: "none" | "s" | "m" | "l" | "xl"; abs?: boolean; /** Верх картинки плавно уходит в фон: доля высоты (0..1) */ fadeTop?: number; /** Низ картинки плавно уходит в фон: доля высоты (0..1) */ fadeBottom?: number }
   /** Плоская плашка или линия: панель под иллюстрацией, подчёркивание, разделитель */
   | { type: "rect"; box: Box; parent?: "card"; abs?: boolean; /** Ключ палитры или HEX */ color: string; alpha?: number; radius?: "none" | "s" | "m" | "l" | "xl" }
   | { type: "stack"; box: Box; /** Рамка, когда логотип выключен: заголовок поднимается на его место */ noLogoBox?: Box; parent?: "card"; valign: "top" | "middle" | "bottom"; gap: number; align?: Align; items: TextItem[] }
@@ -93,6 +93,8 @@ export interface Template {
   accent?: boolean;
   /** Плоский фон одного из трёх цветов (data.bgColor, по умолчанию чёрный) вместо эффектов и стекла */
   solidBg?: boolean;
+  /** Варианты композиции: свои раскладки на тот же набор полей. Первый совпадает с layouts */
+  compositions?: { id: string; title: string; layouts: Partial<Record<LayoutClass | string, Layout>> }[];
   visual: { background: { category: string; tags?: string[] }; prompt?: string };
   /** Раскладка по классу формата, а для точной подгонки по id формата */
   layouts: Partial<Record<LayoutClass | string, Layout>>;
@@ -124,6 +126,8 @@ export interface PostData {
   /** Ключ акцентного цвета: primary или ключ продукта */
   accent: string;
   align: Align | null;
+  /** Выбранная композиция (id из template.compositions), по умолчанию первая */
+  composition?: string;
   /** Цвет плоского фона для шаблонов с solidBg: по умолчанию dark (чёрный) */
   bgColor?: BgColor;
   /** Фон без картинки: null или не задан — из brand.effects.background */

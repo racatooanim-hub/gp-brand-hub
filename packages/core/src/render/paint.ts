@@ -620,14 +620,63 @@ export function drawCoverFocus(ctx: Ctx, img: any, r: Rect, scale = 1, dx = 0, d
   ctx.drawImage(img, r.x - ((w - r.w) / 2) * (1 - cl(dx)), r.y - ((h - r.h) / 2) * (1 - cl(dy)), w, h);
 }
 
-/** Картинка «contain»: целиком в рамке. */
-export function drawContain(ctx: Ctx, img: any, r: Rect, scale = 1, dx = 0, dy = 0, anchor: "center" | "bottom" = "center"): void {
-  const iw = img.width ?? img.naturalWidth;
-  const ih = img.height ?? img.naturalHeight;
+/** Рамка непрозрачной части картинки в её пикселях: пустые поля у объекта обрезаем, чтобы он вставал крупно. */
+export interface Bounds {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+const boundsCache = new WeakMap<object, Bounds | null>();
+export function opaqueBounds(env: { createCanvas(w: number, h: number): any }, img: any): Bounds | null {
+  if (!img || typeof img !== "object") return null;
+  if (boundsCache.has(img)) return boundsCache.get(img) ?? null;
+  let out: Bounds | null = null;
+  try {
+    const iw = img.width ?? img.naturalWidth;
+    const ih = img.height ?? img.naturalHeight;
+    if (iw && ih) {
+      const k = Math.min(1, 256 / Math.max(iw, ih));
+      const sw = Math.max(1, Math.round(iw * k));
+      const sh = Math.max(1, Math.round(ih * k));
+      const cv = env.createCanvas(sw, sh);
+      const cx = cv.getContext("2d");
+      cx.drawImage(img, 0, 0, sw, sh);
+      const d = cx.getImageData(0, 0, sw, sh).data;
+      let x0 = sw, y0 = sh, x1 = -1, y1 = -1;
+      for (let y = 0; y < sh; y++)
+        for (let x = 0; x < sw; x++)
+          if (d[(y * sw + x) * 4 + 3] > 16) {
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+      // Совсем пустая картинка или почти без полей: рисуем как есть
+      if (x1 >= x0 && y1 >= y0 && (x1 - x0 + 1 < sw * 0.97 || y1 - y0 + 1 < sh * 0.97)) {
+        const pad = 0.012 * Math.max(sw, sh);
+        const bx = Math.max(0, x0 - pad), by = Math.max(0, y0 - pad);
+        const bx1 = Math.min(sw, x1 + 1 + pad), by1 = Math.min(sh, y1 + 1 + pad);
+        out = { x: (bx / sw) * iw, y: (by / sh) * ih, w: ((bx1 - bx) / sw) * iw, h: ((by1 - by) / sh) * ih };
+      }
+    }
+  } catch {
+    out = null;
+  }
+  boundsCache.set(img, out);
+  return out;
+}
+
+/** Картинка «contain»: целиком в рамке. crop: рисовать только эту часть картинки (без прозрачных полей). */
+export function drawContain(ctx: Ctx, img: any, r: Rect, scale = 1, dx = 0, dy = 0, anchor: "center" | "bottom" | "bottom-right" = "center", crop?: Bounds | null): void {
+  const iw = crop?.w ?? img.width ?? img.naturalWidth;
+  const ih = crop?.h ?? img.height ?? img.naturalHeight;
   if (!iw || !ih) return;
   const k = Math.min(r.w / iw, r.h / ih) * scale;
   const w = iw * k;
   const h = ih * k;
-  const y = anchor === "bottom" ? r.y + r.h - h : r.y + (r.h - h) / 2;
-  ctx.drawImage(img, r.x + (r.w - w) / 2 + dx * r.w, y + dy * r.h, w, h);
+  const y = anchor !== "center" ? r.y + r.h - h : r.y + (r.h - h) / 2;
+  const x = anchor === "bottom-right" ? r.x + r.w - w : r.x + (r.w - w) / 2;
+  if (crop) ctx.drawImage(img, crop.x, crop.y, crop.w, crop.h, x + dx * r.w, y + dy * r.h, w, h);
+  else ctx.drawImage(img, x + dx * r.w, y + dy * r.h, w, h);
 }

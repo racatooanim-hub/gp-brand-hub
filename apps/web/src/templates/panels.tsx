@@ -534,7 +534,7 @@ function ElementProps({ t, el, format, hasCardAbove, upd }: { t: Template; el: E
       {el.type === "object" && (
         <>
           {fieldSelect(["asset"])}
-          <Row label="Прижать объект"><Seg value={el.anchor ?? "center"} options={[["center", "По центру"], ["bottom", "К низу"]]} onChange={(v) => upd((x) => void ((x as typeof el).anchor = v === "center" ? undefined : v), true)} /></Row>
+          <Row label="Прижать объект"><Seg value={el.anchor ?? "center"} options={[["center", "По центру"], ["bottom", "К низу"], ["bottom-right", "К низу справа"]]} onChange={(v) => upd((x) => void ((x as typeof el).anchor = v === "center" ? undefined : v), true)} /></Row>
         </>
       )}
       {el.type === "image" && (

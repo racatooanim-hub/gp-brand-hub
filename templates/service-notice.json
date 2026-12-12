@@ -14,9 +14,10 @@
       "maxChars": 60,
       "required": true,
       "example": {
-        "ru": "Обновляем вход на gamepush.ru",
-        "en": "We are updating sign-in on gamepush.com"
-      }
+        "ru": "Обновляем вход на *gamepush.ru*",
+        "en": "We are updating sign-in on *gamepush.com*"
+      },
+      "hint": "Слова в *звёздочках* подсветятся акцентным цветом"
     },
     {
       "id": "date",
@@ -63,13 +64,13 @@
           "type": "object",
           "field": "model",
           "box": {
-            "x": 0.318519,
-            "y": 0.488889,
-            "w": 0.681481,
-            "h": 0.511111
+            "x": 0.503704,
+            "y": 0.6,
+            "w": 0.496296,
+            "h": 0.4
           },
           "abs": true,
-          "anchor": "bottom"
+          "anchor": "bottom-right"
         },
         {
           "type": "stack",
@@ -77,13 +78,13 @@
             "x": 0.0,
             "y": 0.104348,
             "w": 1.0,
-            "h": 0.347826
+            "h": 0.278261
           },
           "noLogoBox": {
             "x": 0.0,
             "y": 0.0,
             "w": 1.0,
-            "h": 0.347826
+            "h": 0.382609
           },
           "valign": "top",
           "gap": 0.01,
@@ -93,12 +94,12 @@
               "role": "display",
               "weight": 700,
               "size": {
-                "max": 0.088,
+                "max": 0.09000000000000001,
                 "min": 0.05
               },
               "color": "text",
               "maxLines": 3,
-              "lineHeight": 1.1
+              "lineHeight": 1.04
             }
           ]
         },
@@ -106,24 +107,25 @@
           "type": "stack",
           "box": {
             "x": 0.0,
-            "y": 0.486957,
+            "y": 0.4,
             "w": 1.0,
-            "h": 0.513043
+            "h": 0.6
           },
-          "valign": "middle",
-          "gap": 0.012,
+          "valign": "top",
+          "gap": 0.008,
           "items": [
             {
               "field": "date",
               "role": "display",
-              "weight": 700,
+              "weight": 900,
               "size": {
-                "max": 0.17,
+                "max": 0.2,
                 "min": 0.07
               },
               "color": "accent",
               "maxLines": 2,
-              "lineHeight": 1.05
+              "lineHeight": 0.95,
+              "gapAfter": 0.0
             }
           ]
         },
@@ -131,12 +133,12 @@
           "type": "logo",
           "item": "primary",
           "box": {
-            "x": 0.756522,
+            "x": 0.0,
             "y": 0.0,
             "w": 0.243478,
-            "h": 0.069565
+            "h": 0.06087
           },
-          "align": "right"
+          "align": "left"
         }
       ]
     },
@@ -146,13 +148,13 @@
           "type": "object",
           "field": "model",
           "box": {
-            "x": 0.318519,
-            "y": 0.391111,
-            "w": 0.681481,
-            "h": 0.608889
+            "x": 0.503704,
+            "y": 0.598519,
+            "w": 0.496296,
+            "h": 0.401481
           },
           "abs": true,
-          "anchor": "bottom"
+          "anchor": "bottom-right"
         },
         {
           "type": "stack",
@@ -160,13 +162,13 @@
             "x": 0.0,
             "y": 0.080672,
             "w": 1.0,
-            "h": 0.268908
+            "h": 0.215126
           },
           "noLogoBox": {
             "x": 0.0,
             "y": 0.0,
             "w": 1.0,
-            "h": 0.268908
+            "h": 0.295798
           },
           "valign": "top",
           "gap": 0.01,
@@ -176,12 +178,12 @@
               "role": "display",
               "weight": 700,
               "size": {
-                "max": 0.088,
+                "max": 0.09000000000000001,
                 "min": 0.05
               },
               "color": "text",
               "maxLines": 3,
-              "lineHeight": 1.1
+              "lineHeight": 1.04
             }
           ]
         },
@@ -189,24 +191,25 @@
           "type": "stack",
           "box": {
             "x": 0.0,
-            "y": 0.376471,
+            "y": 0.309244,
             "w": 1.0,
-            "h": 0.623529
+            "h": 0.690756
           },
-          "valign": "middle",
-          "gap": 0.012,
+          "valign": "top",
+          "gap": 0.008,
           "items": [
             {
               "field": "date",
               "role": "display",
-              "weight": 700,
+              "weight": 900,
               "size": {
-                "max": 0.17,
+                "max": 0.2,
                 "min": 0.07
               },
               "color": "accent",
               "maxLines": 2,
-              "lineHeight": 1.05
+              "lineHeight": 0.95,
+              "gapAfter": 0.0
             }
           ]
         },
@@ -214,12 +217,12 @@
           "type": "logo",
           "item": "primary",
           "box": {
-            "x": 0.756522,
+            "x": 0.0,
             "y": 0.0,
             "w": 0.243478,
-            "h": 0.053782
+            "h": 0.047059
           },
-          "align": "right"
+          "align": "left"
         }
       ]
     },
@@ -229,13 +232,13 @@
           "type": "object",
           "field": "model",
           "box": {
-            "x": 0.318519,
-            "y": 0.383333,
-            "w": 0.681481,
-            "h": 0.439583
+            "x": 0.503704,
+            "y": 0.6,
+            "w": 0.496296,
+            "h": 0.222917
           },
           "abs": true,
-          "anchor": "bottom"
+          "anchor": "bottom-right"
         },
         {
           "type": "stack",
@@ -243,13 +246,13 @@
             "x": 0.0,
             "y": 0.07218,
             "w": 1.0,
-            "h": 0.270677
+            "h": 0.288722
           },
           "noLogoBox": {
             "x": 0.0,
             "y": 0.0,
             "w": 1.0,
-            "h": 0.270677
+            "h": 0.360902
           },
           "valign": "top",
           "gap": 0.01,
@@ -259,12 +262,12 @@
               "role": "display",
               "weight": 700,
               "size": {
-                "max": 0.1,
+                "max": 0.1008,
                 "min": 0.05
               },
               "color": "text",
               "maxLines": 3,
-              "lineHeight": 1.1
+              "lineHeight": 1.04
             }
           ]
         },
@@ -272,24 +275,25 @@
           "type": "stack",
           "box": {
             "x": 0.0,
-            "y": 0.365414,
+            "y": 0.371429,
             "w": 1.0,
-            "h": 0.634586
+            "h": 0.628571
           },
-          "valign": "middle",
-          "gap": 0.012,
+          "valign": "top",
+          "gap": 0.008,
           "items": [
             {
               "field": "date",
               "role": "display",
-              "weight": 700,
+              "weight": 900,
               "size": {
-                "max": 0.17,
+                "max": 0.2,
                 "min": 0.07
               },
               "color": "accent",
               "maxLines": 2,
-              "lineHeight": 1.05
+              "lineHeight": 0.95,
+              "gapAfter": 0.0
             }
           ]
         },
@@ -297,16 +301,477 @@
           "type": "logo",
           "item": "primary",
           "box": {
-            "x": 0.756522,
+            "x": 0.0,
             "y": 0.0,
             "w": 0.243478,
-            "h": 0.04812
+            "h": 0.042105
           },
-          "align": "right"
+          "align": "left"
         }
       ]
     }
   },
+  "compositions": [
+    {
+      "id": "top",
+      "title": "Текст сверху",
+      "layouts": {
+        "square": {
+          "elements": [
+            {
+              "type": "object",
+              "field": "model",
+              "box": {
+                "x": 0.503704,
+                "y": 0.6,
+                "w": 0.496296,
+                "h": 0.4
+              },
+              "abs": true,
+              "anchor": "bottom-right"
+            },
+            {
+              "type": "stack",
+              "box": {
+                "x": 0.0,
+                "y": 0.104348,
+                "w": 1.0,
+                "h": 0.278261
+              },
+              "noLogoBox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 0.382609
+              },
+              "valign": "top",
+              "gap": 0.01,
+              "items": [
+                {
+                  "field": "title",
+                  "role": "display",
+                  "weight": 700,
+                  "size": {
+                    "max": 0.09000000000000001,
+                    "min": 0.05
+                  },
+                  "color": "text",
+                  "maxLines": 3,
+                  "lineHeight": 1.04
+                }
+              ]
+            },
+            {
+              "type": "stack",
+              "box": {
+                "x": 0.0,
+                "y": 0.4,
+                "w": 1.0,
+                "h": 0.6
+              },
+              "valign": "top",
+              "gap": 0.008,
+              "items": [
+                {
+                  "field": "date",
+                  "role": "display",
+                  "weight": 900,
+                  "size": {
+                    "max": 0.2,
+                    "min": 0.07
+                  },
+                  "color": "accent",
+                  "maxLines": 2,
+                  "lineHeight": 0.95,
+                  "gapAfter": 0.0
+                }
+              ]
+            },
+            {
+              "type": "logo",
+              "item": "primary",
+              "box": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 0.243478,
+                "h": 0.06087
+              },
+              "align": "left"
+            }
+          ]
+        },
+        "portrait": {
+          "elements": [
+            {
+              "type": "object",
+              "field": "model",
+              "box": {
+                "x": 0.503704,
+                "y": 0.598519,
+                "w": 0.496296,
+                "h": 0.401481
+              },
+              "abs": true,
+              "anchor": "bottom-right"
+            },
+            {
+              "type": "stack",
+              "box": {
+                "x": 0.0,
+                "y": 0.080672,
+                "w": 1.0,
+                "h": 0.215126
+              },
+              "noLogoBox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 0.295798
+              },
+              "valign": "top",
+              "gap": 0.01,
+              "items": [
+                {
+                  "field": "title",
+                  "role": "display",
+                  "weight": 700,
+                  "size": {
+                    "max": 0.09000000000000001,
+                    "min": 0.05
+                  },
+                  "color": "text",
+                  "maxLines": 3,
+                  "lineHeight": 1.04
+                }
+              ]
+            },
+            {
+              "type": "stack",
+              "box": {
+                "x": 0.0,
+                "y": 0.309244,
+                "w": 1.0,
+                "h": 0.690756
+              },
+              "valign": "top",
+              "gap": 0.008,
+              "items": [
+                {
+                  "field": "date",
+                  "role": "display",
+                  "weight": 900,
+                  "size": {
+                    "max": 0.2,
+                    "min": 0.07
+                  },
+                  "color": "accent",
+                  "maxLines": 2,
+                  "lineHeight": 0.95,
+                  "gapAfter": 0.0
+                }
+              ]
+            },
+            {
+              "type": "logo",
+              "item": "primary",
+              "box": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 0.243478,
+                "h": 0.047059
+              },
+              "align": "left"
+            }
+          ]
+        },
+        "tall": {
+          "elements": [
+            {
+              "type": "object",
+              "field": "model",
+              "box": {
+                "x": 0.503704,
+                "y": 0.6,
+                "w": 0.496296,
+                "h": 0.222917
+              },
+              "abs": true,
+              "anchor": "bottom-right"
+            },
+            {
+              "type": "stack",
+              "box": {
+                "x": 0.0,
+                "y": 0.07218,
+                "w": 1.0,
+                "h": 0.288722
+              },
+              "noLogoBox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 0.360902
+              },
+              "valign": "top",
+              "gap": 0.01,
+              "items": [
+                {
+                  "field": "title",
+                  "role": "display",
+                  "weight": 700,
+                  "size": {
+                    "max": 0.1008,
+                    "min": 0.05
+                  },
+                  "color": "text",
+                  "maxLines": 3,
+                  "lineHeight": 1.04
+                }
+              ]
+            },
+            {
+              "type": "stack",
+              "box": {
+                "x": 0.0,
+                "y": 0.371429,
+                "w": 1.0,
+                "h": 0.628571
+              },
+              "valign": "top",
+              "gap": 0.008,
+              "items": [
+                {
+                  "field": "date",
+                  "role": "display",
+                  "weight": 900,
+                  "size": {
+                    "max": 0.2,
+                    "min": 0.07
+                  },
+                  "color": "accent",
+                  "maxLines": 2,
+                  "lineHeight": 0.95,
+                  "gapAfter": 0.0
+                }
+              ]
+            },
+            {
+              "type": "logo",
+              "item": "primary",
+              "box": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 0.243478,
+                "h": 0.042105
+              },
+              "align": "left"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bottom",
+      "title": "Текст снизу",
+      "layouts": {
+        "square": {
+          "elements": [
+            {
+              "type": "object",
+              "field": "model",
+              "box": {
+                "x": 0.296296,
+                "y": 0.103704,
+                "w": 0.703704,
+                "h": 0.333333
+              },
+              "abs": true,
+              "anchor": "bottom-right"
+            },
+            {
+              "type": "stack",
+              "box": {
+                "x": 0.0,
+                "y": 0.313043,
+                "w": 1.0,
+                "h": 0.686957
+              },
+              "valign": "bottom",
+              "gap": 0.008,
+              "items": [
+                {
+                  "field": "title",
+                  "role": "display",
+                  "weight": 700,
+                  "size": {
+                    "max": 0.07,
+                    "min": 0.045
+                  },
+                  "color": "text",
+                  "maxLines": 2,
+                  "lineHeight": 1.05,
+                  "gapAfter": 0.012
+                },
+                {
+                  "field": "date",
+                  "role": "display",
+                  "weight": 900,
+                  "size": {
+                    "max": 0.22,
+                    "min": 0.07
+                  },
+                  "color": "accent",
+                  "maxLines": 2,
+                  "lineHeight": 0.92
+                }
+              ]
+            },
+            {
+              "type": "logo",
+              "item": "primary",
+              "box": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 0.243478,
+                "h": 0.06087
+              },
+              "align": "left"
+            }
+          ]
+        },
+        "portrait": {
+          "elements": [
+            {
+              "type": "object",
+              "field": "model",
+              "box": {
+                "x": 0.296296,
+                "y": 0.082963,
+                "w": 0.703704,
+                "h": 0.355556
+              },
+              "abs": true,
+              "anchor": "bottom-right"
+            },
+            {
+              "type": "stack",
+              "box": {
+                "x": 0.0,
+                "y": 0.315966,
+                "w": 1.0,
+                "h": 0.684034
+              },
+              "valign": "bottom",
+              "gap": 0.008,
+              "items": [
+                {
+                  "field": "title",
+                  "role": "display",
+                  "weight": 700,
+                  "size": {
+                    "max": 0.07,
+                    "min": 0.045
+                  },
+                  "color": "text",
+                  "maxLines": 2,
+                  "lineHeight": 1.05,
+                  "gapAfter": 0.012
+                },
+                {
+                  "field": "date",
+                  "role": "display",
+                  "weight": 900,
+                  "size": {
+                    "max": 0.22,
+                    "min": 0.07
+                  },
+                  "color": "accent",
+                  "maxLines": 2,
+                  "lineHeight": 0.92
+                }
+              ]
+            },
+            {
+              "type": "logo",
+              "item": "primary",
+              "box": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 0.243478,
+                "h": 0.047059
+              },
+              "align": "left"
+            }
+          ]
+        },
+        "tall": {
+          "elements": [
+            {
+              "type": "object",
+              "field": "model",
+              "box": {
+                "x": 0.296296,
+                "y": 0.146875,
+                "w": 0.703704,
+                "h": 0.294792
+              },
+              "abs": true,
+              "anchor": "bottom-right"
+            },
+            {
+              "type": "stack",
+              "box": {
+                "x": 0.0,
+                "y": 0.305263,
+                "w": 1.0,
+                "h": 0.694737
+              },
+              "valign": "bottom",
+              "gap": 0.008,
+              "items": [
+                {
+                  "field": "title",
+                  "role": "display",
+                  "weight": 700,
+                  "size": {
+                    "max": 0.07,
+                    "min": 0.045
+                  },
+                  "color": "text",
+                  "maxLines": 2,
+                  "lineHeight": 1.05,
+                  "gapAfter": 0.012
+                },
+                {
+                  "field": "date",
+                  "role": "display",
+                  "weight": 900,
+                  "size": {
+                    "max": 0.22,
+                    "min": 0.07
+                  },
+                  "color": "accent",
+                  "maxLines": 2,
+                  "lineHeight": 0.92
+                }
+              ]
+            },
+            {
+              "type": "logo",
+              "item": "primary",
+              "box": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 0.243478,
+                "h": 0.042105
+              },
+              "align": "left"
+            }
+          ]
+        }
+      }
+    }
+  ],
   "motion": [
     "textReveal",
     "pulseAccent",
