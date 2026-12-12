@@ -63,7 +63,7 @@ export function carryOverData(old: PostData, from: Template, to: Template): Post
   if (to.solidBg) {
     // Плоский фон: цвет сохраняем, остальное как по умолчанию у такого шаблона
     const base = defaultPostData(to);
-    Object.assign(next, { backgroundAssetId: null, bgScale: undefined, bgDx: undefined, bgDy: undefined, accent: "primary", bgStyle: base.bgStyle, glassOn: false, grainOn: false, bgColor: old.bgColor ?? "dark" });
+    Object.assign(next, { accent: "primary", bgStyle: base.bgStyle, glassOn: false, grainOn: false, bgColor: old.bgColor ?? "dark" });
   }
   return next;
 }

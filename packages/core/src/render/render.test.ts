@@ -10,6 +10,7 @@ import { createCanvas, GlobalFonts, loadImage } from "@napi-rs/canvas";
 import { beforeAll, describe, expect, it } from "vitest";
 import { checkPost, renderPost, resolveColor } from "./engine";
 import { carryOverData, defaultPostData } from "./post";
+import { BG_THEMES, themeAccent } from "./theme";
 import { longPostData } from "./template";
 import type { Issue, Lang, ListValue, PostData, RenderEnv, Template, TextValue } from "./types";
 import type { BrandTokens } from "../tokens";
@@ -75,7 +76,8 @@ beforeAll(async () => {
 function withAssets(t: Template, data: PostData, useBg: boolean): PostData {
   const d: PostData = JSON.parse(JSON.stringify(data));
   for (const f of t.fields) {
-    if (f.type === "asset") d.fields[f.id] = { assetId: "obj", scale: 1, dx: 0, dy: 0 };
+    // Необязательный крупный объект «на фоне» не подставляем: он по замыслу лежит под текстом
+    if (f.type === "asset" && f.id !== "model") d.fields[f.id] = { assetId: "obj", scale: 1, dx: 0, dy: 0 };
     if (f.type === "photo") d.fields[f.id] = { assetId: "photo", scale: 1, dx: 0, dy: 0 };
   }
   d.backgroundAssetId = useBg ? "bg" : null;
@@ -390,6 +392,22 @@ describe("рендер шаблонов", () => {
       expect(shot({ bgColor: "light" }).px).toEqual([0xf5, 0xf6, 0xf1]);
       expect(shot({ bgColor: "green" }).px).toEqual([0x04, 0xbc, 0x04]);
       expect(shot({ bgColor: "light" }).png).not.toBe(shot({}).png);
+    });
+
+    it("акцент: основной зелёный бренда на чёрном и белом, белый на зелёном", () => {
+      expect(themeAccent(brand, BG_THEMES.dark)).toBe(brand.colors.primary);
+      expect(themeAccent(brand, BG_THEMES.light)).toBe(brand.colors.primary);
+      expect(themeAccent(brand, BG_THEMES.green)).toBe("#FFFFFF");
+    });
+
+    it("без логотипа заголовок поднимается на его место", () => {
+      expect(shot({ logoOn: false }).png).not.toBe(shot({}).png);
+      const t2 = templates.find((x) => x.id === "events-team")!;
+      for (const l of Object.values(t2.layouts)) expect(l!.elements.some((e) => e.type === "stack" && e.noLogoBox)).toBe(true);
+    });
+
+    it("фоновая картинка поверх цвета фона остаётся доступной", () => {
+      expect(carryOverData({ ...defaultPostData(t), backgroundAssetId: "bg1", bgScale: 1.5 }, t, templates.find((x) => x.id === "service-notice")!).backgroundAssetId).toBe("bg1");
     });
 
     it("цвет фона переносится при смене шаблона", () => {

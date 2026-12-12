@@ -52,10 +52,10 @@
           "type": "image",
           "field": "visual",
           "box": {
-            "x": 0.26,
-            "y": 0.4074,
-            "w": 0.74,
-            "h": 0.5926
+            "x": 0.259259,
+            "y": 0.444444,
+            "w": 0.740741,
+            "h": 0.555556
           },
           "abs": true,
           "radius": "none",
@@ -65,62 +65,15 @@
           "type": "stack",
           "box": {
             "x": 0.0,
-            "y": 0.1033,
-            "w": 0.9783,
-            "h": 0.3587
+            "y": 0.104348,
+            "w": 1.0,
+            "h": 0.347826
           },
-          "valign": "top",
-          "gap": 0.01,
-          "items": [
-            {
-              "field": "title",
-              "role": "display",
-              "weight": 700,
-              "size": {
-                "max": 0.074,
-                "min": 0.05
-              },
-              "color": "text",
-              "maxLines": 3,
-              "lineHeight": 1.1
-            }
-          ]
-        },
-        {
-          "type": "logo",
-          "item": "primary",
-          "box": {
-            "x": 0.7609,
+          "noLogoBox": {
+            "x": 0.0,
             "y": 0.0,
-            "w": 0.2391,
-            "h": 0.0696
-          },
-          "align": "right"
-        }
-      ]
-    },
-    "tall": {
-      "elements": [
-        {
-          "type": "image",
-          "field": "visual",
-          "box": {
-            "x": 0.26,
-            "y": 0.4167,
-            "w": 0.74,
-            "h": 0.5833
-          },
-          "abs": true,
-          "radius": "none",
-          "fadeTop": 0.22
-        },
-        {
-          "type": "stack",
-          "box": {
-            "x": 0.0,
-            "y": 0.1128,
-            "w": 0.9783,
-            "h": 0.2481
+            "w": 1.0,
+            "h": 0.347826
           },
           "valign": "top",
           "gap": 0.01,
@@ -143,10 +96,10 @@
           "type": "logo",
           "item": "primary",
           "box": {
-            "x": 0.7609,
+            "x": 0.756522,
             "y": 0.0,
-            "w": 0.2391,
-            "h": 0.0481
+            "w": 0.243478,
+            "h": 0.069565
           },
           "align": "right"
         }
@@ -158,10 +111,10 @@
           "type": "image",
           "field": "visual",
           "box": {
-            "x": 0.26,
-            "y": 0.4,
-            "w": 0.74,
-            "h": 0.6
+            "x": 0.259259,
+            "y": 0.385185,
+            "w": 0.740741,
+            "h": 0.614815
           },
           "abs": true,
           "radius": "none",
@@ -171,9 +124,15 @@
           "type": "stack",
           "box": {
             "x": 0.0,
-            "y": 0.0966,
-            "w": 0.9783,
-            "h": 0.2773
+            "y": 0.080672,
+            "w": 1.0,
+            "h": 0.268908
+          },
+          "noLogoBox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 0.268908
           },
           "valign": "top",
           "gap": 0.01,
@@ -183,7 +142,7 @@
               "role": "display",
               "weight": 700,
               "size": {
-                "max": 0.074,
+                "max": 0.088,
                 "min": 0.05
               },
               "color": "text",
@@ -196,10 +155,69 @@
           "type": "logo",
           "item": "primary",
           "box": {
-            "x": 0.7609,
+            "x": 0.756522,
             "y": 0.0,
-            "w": 0.2391,
-            "h": 0.0538
+            "w": 0.243478,
+            "h": 0.053782
+          },
+          "align": "right"
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "image",
+          "field": "visual",
+          "box": {
+            "x": 0.259259,
+            "y": 0.375,
+            "w": 0.740741,
+            "h": 0.625
+          },
+          "abs": true,
+          "radius": "none",
+          "fadeTop": 0.22
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.07218,
+            "w": 1.0,
+            "h": 0.270677
+          },
+          "noLogoBox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 0.270677
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.1,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.756522,
+            "y": 0.0,
+            "w": 0.243478,
+            "h": 0.04812
           },
           "align": "right"
         }

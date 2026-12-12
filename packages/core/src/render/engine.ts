@@ -519,7 +519,8 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       }
 
       case "stack": {
-        const box = place(el.box, baseFor(el.parent));
+        const logoHidden = data.logoOn === false && !data.partnerLogo;
+        const box = place(el.noLogoBox && logoHidden ? el.noLogoBox : el.box, baseFor(el.parent));
         const align = (template.alignOptions?.includes(data.align as Align) ? data.align : null) ?? el.align ?? template.defaultAlign ?? "left";
         // Светлое стекло: цвета по умолчанию («текст» и «приглушённый») меняем на тёмные
         const onLight = el.parent === "card" && !!card && data.glassOn !== false && data.glassTone === "light";

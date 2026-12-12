@@ -49,64 +49,30 @@
     "square": {
       "elements": [
         {
-          "type": "stack",
-          "box": {
-            "x": 0.0,
-            "y": 0.1033,
-            "w": 0.9783,
-            "h": 0.3587
-          },
-          "valign": "top",
-          "gap": 0.01,
-          "items": [
-            {
-              "field": "title",
-              "role": "display",
-              "weight": 700,
-              "size": {
-                "max": 0.074,
-                "min": 0.05
-              },
-              "color": "text",
-              "maxLines": 3,
-              "lineHeight": 1.1
-            }
-          ]
-        },
-        {
-          "type": "logo",
-          "item": "primary",
-          "box": {
-            "x": 0.7609,
-            "y": 0.0,
-            "w": 0.2391,
-            "h": 0.0696
-          },
-          "align": "right"
-        },
-        {
           "type": "object",
           "field": "object",
           "box": {
-            "x": 0.1,
-            "y": 0.4352,
-            "w": 0.95,
-            "h": 0.5926
+            "x": 0.0,
+            "y": 0.488889,
+            "w": 1.0,
+            "h": 0.511111
           },
           "abs": true,
           "anchor": "bottom"
-        }
-      ]
-    },
-    "tall": {
-      "elements": [
+        },
         {
           "type": "stack",
           "box": {
             "x": 0.0,
-            "y": 0.1128,
-            "w": 0.9783,
-            "h": 0.2481
+            "y": 0.104348,
+            "w": 1.0,
+            "h": 0.347826
+          },
+          "noLogoBox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 0.347826
           },
           "valign": "top",
           "gap": 0.01,
@@ -129,36 +95,42 @@
           "type": "logo",
           "item": "primary",
           "box": {
-            "x": 0.7609,
+            "x": 0.756522,
             "y": 0.0,
-            "w": 0.2391,
-            "h": 0.0481
+            "w": 0.243478,
+            "h": 0.069565
           },
           "align": "right"
-        },
-        {
-          "type": "object",
-          "field": "object",
-          "box": {
-            "x": 0.1,
-            "y": 0.401,
-            "w": 0.95,
-            "h": 0.4375
-          },
-          "abs": true,
-          "anchor": "bottom"
         }
       ]
     },
     "portrait": {
       "elements": [
         {
+          "type": "object",
+          "field": "object",
+          "box": {
+            "x": 0.0,
+            "y": 0.391111,
+            "w": 1.0,
+            "h": 0.608889
+          },
+          "abs": true,
+          "anchor": "bottom"
+        },
+        {
           "type": "stack",
           "box": {
             "x": 0.0,
-            "y": 0.0966,
-            "w": 0.9783,
-            "h": 0.2773
+            "y": 0.080672,
+            "w": 1.0,
+            "h": 0.268908
+          },
+          "noLogoBox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 0.268908
           },
           "valign": "top",
           "gap": 0.01,
@@ -168,7 +140,7 @@
               "role": "display",
               "weight": 700,
               "size": {
-                "max": 0.074,
+                "max": 0.088,
                 "min": 0.05
               },
               "color": "text",
@@ -181,24 +153,70 @@
           "type": "logo",
           "item": "primary",
           "box": {
-            "x": 0.7609,
+            "x": 0.756522,
             "y": 0.0,
-            "w": 0.2391,
-            "h": 0.0538
+            "w": 0.243478,
+            "h": 0.053782
           },
           "align": "right"
-        },
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
         {
           "type": "object",
           "field": "object",
           "box": {
-            "x": 0.1,
-            "y": 0.4148,
-            "w": 0.95,
-            "h": 0.6074
+            "x": 0.0,
+            "y": 0.383333,
+            "w": 1.0,
+            "h": 0.439583
           },
           "abs": true,
           "anchor": "bottom"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.07218,
+            "w": 1.0,
+            "h": 0.270677
+          },
+          "noLogoBox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 0.270677
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.1,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.756522,
+            "y": 0.0,
+            "w": 0.243478,
+            "h": 0.04812
+          },
+          "align": "right"
         }
       ]
     }

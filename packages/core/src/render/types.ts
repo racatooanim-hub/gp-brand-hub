@@ -62,7 +62,7 @@ export type Element =
   | { type: "image"; field: string; box: Box; parent?: "card"; radius?: "none" | "s" | "m" | "l" | "xl"; abs?: boolean; /** Верх картинки плавно уходит в фон: доля высоты (0..1) */ fadeTop?: number }
   /** Плоская плашка или линия: панель под иллюстрацией, подчёркивание, разделитель */
   | { type: "rect"; box: Box; parent?: "card"; abs?: boolean; /** Ключ палитры или HEX */ color: string; alpha?: number; radius?: "none" | "s" | "m" | "l" | "xl" }
-  | { type: "stack"; box: Box; parent?: "card"; valign: "top" | "middle" | "bottom"; gap: number; align?: Align; items: TextItem[] }
+  | { type: "stack"; box: Box; /** Рамка, когда логотип выключен: заголовок поднимается на его место */ noLogoBox?: Box; parent?: "card"; valign: "top" | "middle" | "bottom"; gap: number; align?: Align; items: TextItem[] }
   | { type: "badge"; field: string; box: Box; parent?: "card"; size: number; align?: "left" | "center" }
   | { type: "logo"; item: string; box: Box; parent?: "card"; align?: "left" | "right" | "center" };
 

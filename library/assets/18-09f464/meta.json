@@ -1,0 +1,25 @@
+{
+  "id": "18-09f464",
+  "name": "18",
+  "category": "logos",
+  "status": "approved",
+  "tags": [],
+  "formats": [
+    "square",
+    "speaker"
+  ],
+  "safeZone": null,
+  "author": "",
+  "createdAt": "2026-12-12T15:59:13.590Z",
+  "updatedAt": "2026-12-12T15:59:13.590Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "18.jpg"
+  },
+  "original": "original.jpg",
+  "width": 1024,
+  "height": 1024,
+  "hasAlpha": false,
+  "dominant": "#141716",
+  "bytes": 462790
+}

@@ -13,7 +13,10 @@
       "type": "text",
       "maxChars": 60,
       "required": true,
-      "example": { "ru": "Игровой бэкенд с бонусными месяцами", "en": "Game backend with bonus months" }
+      "example": {
+        "ru": "Игровой бэкенд с бонусными месяцами",
+        "en": "Game backend with bonus months"
+      }
     },
     {
       "id": "value",
@@ -30,25 +33,67 @@
       "type": "text",
       "maxChars": 40,
       "required": false,
-      "example": { "ru": "месяца", "en": "months" }
+      "example": {
+        "ru": "месяца",
+        "en": "months"
+      }
+    },
+    {
+      "id": "model",
+      "label": "Объект или модель",
+      "type": "asset",
+      "category": "3d",
+      "required": false,
+      "hint": "Необязательно. Крупный объект на фоне: масштаб и сдвиг можно менять"
     }
   ],
-  "formats": ["square", "portrait", "story"],
-  "alignOptions": ["left"],
+  "formats": [
+    "square",
+    "portrait",
+    "story"
+  ],
+  "alignOptions": [
+    "left"
+  ],
   "defaultAlign": "left",
   "accent": false,
   "visual": {
     "background": {
       "category": "backgrounds",
-      "tags": ["calm"]
+      "tags": [
+        "calm"
+      ]
     }
   },
   "layouts": {
     "square": {
       "elements": [
         {
+          "type": "object",
+          "field": "model",
+          "box": {
+            "x": 0.318519,
+            "y": 0.488889,
+            "w": 0.681481,
+            "h": 0.511111
+          },
+          "abs": true,
+          "anchor": "bottom"
+        },
+        {
           "type": "stack",
-          "box": { "x": 0, "y": 0.1033, "w": 0.9783, "h": 0.3587 },
+          "box": {
+            "x": 0.0,
+            "y": 0.104348,
+            "w": 1.0,
+            "h": 0.347826
+          },
+          "noLogoBox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 0.347826
+          },
           "valign": "top",
           "gap": 0.01,
           "items": [
@@ -56,7 +101,10 @@
               "field": "title",
               "role": "display",
               "weight": 700,
-              "size": { "max": 0.074, "min": 0.05 },
+              "size": {
+                "max": 0.088,
+                "min": 0.05
+              },
               "color": "text",
               "maxLines": 3,
               "lineHeight": 1.1
@@ -64,14 +112,13 @@
           ]
         },
         {
-          "type": "logo",
-          "item": "primary",
-          "box": { "x": 0.7609, "y": 0, "w": 0.2391, "h": 0.0696 },
-          "align": "right"
-        },
-        {
           "type": "stack",
-          "box": { "x": 0, "y": 0.4348, "w": 1, "h": 0.5652 },
+          "box": {
+            "x": 0.0,
+            "y": 0.486957,
+            "w": 1.0,
+            "h": 0.513043
+          },
           "valign": "middle",
           "gap": 0.006,
           "items": [
@@ -79,7 +126,10 @@
               "field": "value",
               "role": "display",
               "weight": 700,
-              "size": { "max": 0.3, "min": 0.1 },
+              "size": {
+                "max": 0.3,
+                "min": 0.1
+              },
               "color": "accent",
               "maxLines": 1,
               "lineHeight": 1,
@@ -89,72 +139,56 @@
               "field": "unit",
               "role": "text",
               "weight": 500,
-              "size": { "max": 0.055, "min": 0.035 },
+              "size": {
+                "max": 0.055,
+                "min": 0.035
+              },
               "color": "text",
               "maxLines": 2
-            }
-          ]
-        }
-      ]
-    },
-    "tall": {
-      "elements": [
-        {
-          "type": "stack",
-          "box": { "x": 0, "y": 0.1128, "w": 0.9783, "h": 0.2481 },
-          "valign": "top",
-          "gap": 0.01,
-          "items": [
-            {
-              "field": "title",
-              "role": "display",
-              "weight": 700,
-              "size": { "max": 0.088, "min": 0.05 },
-              "color": "text",
-              "maxLines": 3,
-              "lineHeight": 1.1
             }
           ]
         },
         {
           "type": "logo",
           "item": "primary",
-          "box": { "x": 0.7609, "y": 0, "w": 0.2391, "h": 0.0481 },
+          "box": {
+            "x": 0.756522,
+            "y": 0.0,
+            "w": 0.243478,
+            "h": 0.069565
+          },
           "align": "right"
-        },
-        {
-          "type": "stack",
-          "box": { "x": 0, "y": 0.3985, "w": 1, "h": 0.5414 },
-          "valign": "middle",
-          "gap": 0.006,
-          "items": [
-            {
-              "field": "value",
-              "role": "display",
-              "weight": 700,
-              "size": { "max": 0.3, "min": 0.1 },
-              "color": "accent",
-              "maxLines": 1,
-              "lineHeight": 1,
-              "gapAfter": 0.004
-            },
-            {
-              "field": "unit",
-              "role": "text",
-              "weight": 500,
-              "size": { "max": 0.055, "min": 0.035 },
-              "color": "text",
-              "maxLines": 2
-            }
-          ]
         }
       ]
     },
     "portrait": {
       "elements": [
         {
+          "type": "object",
+          "field": "model",
+          "box": {
+            "x": 0.318519,
+            "y": 0.391111,
+            "w": 0.681481,
+            "h": 0.608889
+          },
+          "abs": true,
+          "anchor": "bottom"
+        },
+        {
           "type": "stack",
-          "box": { "x": 0, "y": 0.0966, "w": 0.9783, "h": 0.2773 },
+          "box": {
+            "x": 0.0,
+            "y": 0.080672,
+            "w": 1.0,
+            "h": 0.268908
+          },
+          "noLogoBox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 0.268908
+          },
           "valign": "top",
           "gap": 0.01,
           "items": [
@@ -162,7 +196,10 @@
               "field": "title",
               "role": "display",
               "weight": 700,
-              "size": { "max": 0.074, "min": 0.05 },
+              "size": {
+                "max": 0.088,
+                "min": 0.05
+              },
               "color": "text",
               "maxLines": 3,
               "lineHeight": 1.1
@@ -170,14 +207,13 @@
           ]
         },
         {
-          "type": "logo",
-          "item": "primary",
-          "box": { "x": 0.7609, "y": 0, "w": 0.2391, "h": 0.0538 },
-          "align": "right"
-        },
-        {
           "type": "stack",
-          "box": { "x": 0, "y": 0.4118, "w": 1, "h": 0.5882 },
+          "box": {
+            "x": 0.0,
+            "y": 0.376471,
+            "w": 1.0,
+            "h": 0.623529
+          },
           "valign": "middle",
           "gap": 0.006,
           "items": [
@@ -185,7 +221,10 @@
               "field": "value",
               "role": "display",
               "weight": 700,
-              "size": { "max": 0.3, "min": 0.1 },
+              "size": {
+                "max": 0.3,
+                "min": 0.1
+              },
               "color": "accent",
               "maxLines": 1,
               "lineHeight": 1,
@@ -195,14 +234,128 @@
               "field": "unit",
               "role": "text",
               "weight": 500,
-              "size": { "max": 0.055, "min": 0.035 },
+              "size": {
+                "max": 0.055,
+                "min": 0.035
+              },
               "color": "text",
               "maxLines": 2
             }
           ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.756522,
+            "y": 0.0,
+            "w": 0.243478,
+            "h": 0.053782
+          },
+          "align": "right"
+        }
+      ]
+    },
+    "tall": {
+      "elements": [
+        {
+          "type": "object",
+          "field": "model",
+          "box": {
+            "x": 0.318519,
+            "y": 0.383333,
+            "w": 0.681481,
+            "h": 0.439583
+          },
+          "abs": true,
+          "anchor": "bottom"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.07218,
+            "w": 1.0,
+            "h": 0.270677
+          },
+          "noLogoBox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 0.270677
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.1,
+                "min": 0.05
+              },
+              "color": "text",
+              "maxLines": 3,
+              "lineHeight": 1.1
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.0,
+            "y": 0.365414,
+            "w": 1.0,
+            "h": 0.634586
+          },
+          "valign": "middle",
+          "gap": 0.006,
+          "items": [
+            {
+              "field": "value",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.3,
+                "min": 0.1
+              },
+              "color": "accent",
+              "maxLines": 1,
+              "lineHeight": 1,
+              "gapAfter": 0.004
+            },
+            {
+              "field": "unit",
+              "role": "text",
+              "weight": 500,
+              "size": {
+                "max": 0.055,
+                "min": 0.035
+              },
+              "color": "text",
+              "maxLines": 2
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0.756522,
+            "y": 0.0,
+            "w": 0.243478,
+            "h": 0.04812
+          },
+          "align": "right"
         }
       ]
     }
   },
-  "motion": ["textReveal", "pulseAccent", "pixelIn", "objectFloat"]
+  "motion": [
+    "textReveal",
+    "pulseAccent",
+    "pixelIn",
+    "objectFloat"
+  ]
 }

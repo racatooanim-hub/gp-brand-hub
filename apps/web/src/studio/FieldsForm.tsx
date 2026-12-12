@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, themeOf, type AssetRef, type FieldDef, type ListValue, type PostData, type Template, type TextValue } from "@gp/core";
+import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type PostData, type Template, type TextValue } from "@gp/core";
 import { STATIC, assetUrl, translateTexts } from "../api";
 import { useBrand } from "../context";
 import { useToast } from "../toast";
@@ -99,9 +99,9 @@ export function FieldsForm({ template, data, update, formatIds, assetNames }: Pr
             <strong>{ref.assetId ? assetNames[ref.assetId] ?? "Ассет не найден" : "Не выбрано"}</strong>
             {ref.assetId && (
               <>
-                <label className="slider"><span>Масштаб</span><input type="range" min={0.5} max={2} step={0.01} value={ref.scale} onChange={(e) => set({ scale: Number(e.target.value) })} /></label>
-                <label className="slider"><span>Сдвиг X</span><input type="range" min={-0.5} max={0.5} step={0.01} value={ref.dx} onChange={(e) => set({ dx: Number(e.target.value) })} /></label>
-                <label className="slider"><span>Сдвиг Y</span><input type="range" min={-0.5} max={0.5} step={0.01} value={ref.dy} onChange={(e) => set({ dy: Number(e.target.value) })} /></label>
+                <label className="slider"><span>Масштаб</span><input type="range" min={0.3} max={5} step={0.01} value={ref.scale} onChange={(e) => set({ scale: Number(e.target.value) })} /></label>
+                <label className="slider"><span>Сдвиг X</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dx} onChange={(e) => set({ dx: Number(e.target.value) })} /></label>
+                <label className="slider"><span>Сдвиг Y</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dy} onChange={(e) => set({ dy: Number(e.target.value) })} /></label>
                 <button className="btn ghost small" onClick={() => set({ scale: 1, dx: 0, dy: 0 })}>Сбросить</button>
               </>
             )}
@@ -158,7 +158,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames }: Pr
       ["text", solid ? "Основной" : "Белый", solid ? theme.text : "#FFFFFF"],
       ["textMuted", "Серый", solid ? theme.textMuted : brand.tokens.colors.textMuted],
       ["black", "Чёрный", "#000000"],
-      ["accent", "Акцентный", solid ? theme.accent : accentColor(brand.tokens, data.accent)],
+      ["accent", "Акцентный", solid ? themeAccent(brand.tokens, theme) : accentColor(brand.tokens, data.accent)],
     ];
     const custom = /^#[0-9a-f]{6}$/i.test(cur);
     return (
@@ -280,8 +280,8 @@ export function FieldsForm({ template, data, update, formatIds, assetNames }: Pr
           </div>
         )}
 
-        {!solid && <div className="ff">
-          {head("Фон")}
+        <div className="ff">
+          {head(solid ? "Картинка на фоне" : "Фон")}
           <div className="asset-field">
             <button
               className="asset-slot wide"
@@ -289,17 +289,17 @@ export function FieldsForm({ template, data, update, formatIds, assetNames }: Pr
                 setPicker({ title: "Фон", category: template.visual.background.category, value: data.backgroundAssetId, onPick: (id) => { update((d) => ({ ...d, backgroundAssetId: id }), { separate: true }); setPicker(null); } })
               }
             >
-              {data.backgroundAssetId ? <img src={assetUrl(data.backgroundAssetId)} alt="" /> : <em>Фон бренда</em>}
+              {data.backgroundAssetId ? <img src={assetUrl(data.backgroundAssetId)} alt="" /> : <em>{solid ? "Без картинки" : "Фон бренда"}</em>}
             </button>
             <div className="asset-side">
-              <strong>{data.backgroundAssetId ? assetNames[data.backgroundAssetId] ?? "Ассет не найден" : bgEffect === "glow" ? "Лучи бренда" : bgEffect === "blobs" ? "Пятна бренда" : "Однотонный"}</strong>
-              <small className="ff-hint">{data.backgroundAssetId ? "Своя картинка" : "Нажмите на превью, чтобы выбрать картинку"}</small>
+              <strong>{data.backgroundAssetId ? assetNames[data.backgroundAssetId] ?? "Ассет не найден" : solid ? `Однотонный: ${theme.title.toLowerCase()}` : bgEffect === "glow" ? "Лучи бренда" : bgEffect === "blobs" ? "Пятна бренда" : "Однотонный"}</strong>
+              <small className="ff-hint">{data.backgroundAssetId ? "Своя картинка" : solid ? "Нажмите на превью: выберите из ассетов или загрузите свою картинку" : "Нажмите на превью, чтобы выбрать картинку"}</small>
               {data.backgroundAssetId && <button className="btn ghost small" onClick={dropBg}>Убрать картинку</button>}
             </div>
           </div>
-        </div>}
+        </div>
 
-        {!solid && data.backgroundAssetId && (
+        {data.backgroundAssetId && (
           <div className="ff">
             <div className="ff-head">
               <span className="ff-label">Масштаб фона</span>
