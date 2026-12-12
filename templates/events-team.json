@@ -13,10 +13,7 @@
       "type": "text",
       "maxChars": 70,
       "required": true,
-      "example": {
-        "ru": "GamePush в жюри питчинга TuderSpace",
-        "en": "GamePush on the TuderSpace pitching jury"
-      }
+      "example": { "ru": "GamePush в жюри питчинга TuderSpace", "en": "GamePush on the TuderSpace pitching jury" }
     },
     {
       "id": "photo",
@@ -27,22 +24,14 @@
       "hint": "Реальный кадр: лица целиком, без обрезки голов"
     }
   ],
-  "formats": [
-    "square",
-    "portrait",
-    "story"
-  ],
-  "alignOptions": [
-    "left"
-  ],
+  "formats": ["square", "portrait", "story"],
+  "alignOptions": ["left"],
   "defaultAlign": "left",
   "accent": false,
   "visual": {
     "background": {
       "category": "backgrounds",
-      "tags": [
-        "calm"
-      ]
+      "tags": ["calm"]
     }
   },
   "layouts": {
@@ -51,24 +40,14 @@
         {
           "type": "image",
           "field": "photo",
-          "box": {
-            "x": 0.0,
-            "y": 0.4074,
-            "w": 1.0,
-            "h": 0.5926
-          },
+          "box": { "x": 0, "y": 0.4074, "w": 1, "h": 0.5926 },
           "abs": true,
           "radius": "none",
           "fadeTop": 0.3
         },
         {
           "type": "stack",
-          "box": {
-            "x": 0.0,
-            "y": 0.1033,
-            "w": 0.9783,
-            "h": 0.3587
-          },
+          "box": { "x": 0, "y": 0.1033, "w": 0.9783, "h": 0.3587 },
           "valign": "top",
           "gap": 0.01,
           "items": [
@@ -76,10 +55,7 @@
               "field": "title",
               "role": "display",
               "weight": 700,
-              "size": {
-                "max": 0.074,
-                "min": 0.05
-              },
+              "size": { "max": 0.074, "min": 0.05 },
               "color": "text",
               "maxLines": 3,
               "lineHeight": 1.1
@@ -89,12 +65,7 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0.7609,
-            "y": 0.0,
-            "w": 0.2391,
-            "h": 0.0696
-          },
+          "box": { "x": 0.7609, "y": 0, "w": 0.2391, "h": 0.0696 },
           "align": "right"
         }
       ]
@@ -104,24 +75,14 @@
         {
           "type": "image",
           "field": "photo",
-          "box": {
-            "x": 0.0,
-            "y": 0.4167,
-            "w": 1.0,
-            "h": 0.5833
-          },
+          "box": { "x": 0, "y": 0.4167, "w": 1, "h": 0.5833 },
           "abs": true,
           "radius": "none",
           "fadeTop": 0.3
         },
         {
           "type": "stack",
-          "box": {
-            "x": 0.0,
-            "y": 0.1128,
-            "w": 0.9783,
-            "h": 0.2481
-          },
+          "box": { "x": 0, "y": 0.1128, "w": 0.9783, "h": 0.2481 },
           "valign": "top",
           "gap": 0.01,
           "items": [
@@ -129,10 +90,7 @@
               "field": "title",
               "role": "display",
               "weight": 700,
-              "size": {
-                "max": 0.088,
-                "min": 0.05
-              },
+              "size": { "max": 0.088, "min": 0.05 },
               "color": "text",
               "maxLines": 3,
               "lineHeight": 1.1
@@ -142,12 +100,7 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0.7609,
-            "y": 0.0,
-            "w": 0.2391,
-            "h": 0.0481
-          },
+          "box": { "x": 0.7609, "y": 0, "w": 0.2391, "h": 0.0481 },
           "align": "right"
         }
       ]
@@ -157,24 +110,14 @@
         {
           "type": "image",
           "field": "photo",
-          "box": {
-            "x": 0.0,
-            "y": 0.4,
-            "w": 1.0,
-            "h": 0.6
-          },
+          "box": { "x": 0, "y": 0.4, "w": 1, "h": 0.6 },
           "abs": true,
           "radius": "none",
           "fadeTop": 0.3
         },
         {
           "type": "stack",
-          "box": {
-            "x": 0.0,
-            "y": 0.0966,
-            "w": 0.9783,
-            "h": 0.2773
-          },
+          "box": { "x": 0, "y": 0.0966, "w": 0.9783, "h": 0.2773 },
           "valign": "top",
           "gap": 0.01,
           "items": [
@@ -182,10 +125,7 @@
               "field": "title",
               "role": "display",
               "weight": 700,
-              "size": {
-                "max": 0.074,
-                "min": 0.05
-              },
+              "size": { "max": 0.074, "min": 0.05 },
               "color": "text",
               "maxLines": 3,
               "lineHeight": 1.1
@@ -195,21 +135,11 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0.7609,
-            "y": 0.0,
-            "w": 0.2391,
-            "h": 0.0538
-          },
+          "box": { "x": 0.7609, "y": 0, "w": 0.2391, "h": 0.0538 },
           "align": "right"
         }
       ]
     }
   },
-  "motion": [
-    "textReveal",
-    "pulseAccent",
-    "pixelIn",
-    "objectFloat"
-  ]
+  "motion": ["textReveal", "pulseAccent", "pixelIn", "objectFloat"]
 }

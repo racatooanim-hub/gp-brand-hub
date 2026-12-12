@@ -15,13 +15,16 @@ export interface PromptCore {
   formatHints: Record<string, string>;
   /** Лучшая итоговая картинка этой версии (id ассета в библиотеке) */
   image?: string | null;
+  /** Название версии и её оценка (0..5): относятся к версии, новая версия начинается без них */
+  versionName?: string | null;
+  rating?: number | null;
   updatedAt?: string;
 }
 
 export interface PromptDef {
   id: string;
   title: string;
-  /** Категория библиотеки, куда попадёт результат (backgrounds, 3d, icons, emoji) */
+  /** Категория библиотеки, куда попадёт результат (backgrounds, 3d, icons) */
   purpose: string;
   /** Какие провайдеры подходят: openai, gemini */
   models: string[];
@@ -31,7 +34,10 @@ export interface PromptDef {
   text: string;
   defaultSubject?: string;
   notes?: string;
+  /** Оценка текущей версии (0..5) */
   rating?: number | null;
+  /** Название текущей версии */
+  versionName?: string | null;
   version: number;
   updatedAt?: string;
   /** Лучшая итоговая картинка этой версии (id ассета в библиотеке) */

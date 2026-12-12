@@ -5,7 +5,6 @@ export const ASSET_CATEGORIES = [
   { id: "backgrounds", label: "Фоны" },
   { id: "3d", label: "3D-объекты" },
   { id: "icons", label: "Иконки" },
-  { id: "emoji", label: "Эмодзи" },
   { id: "patterns", label: "Паттерны" },
   { id: "photos", label: "Фото" },
   { id: "sounds", label: "Звуки" },

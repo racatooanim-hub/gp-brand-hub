@@ -3,7 +3,7 @@
   "title": "Опрос GP CONF",
   "description": "Вопрос крупно и до четырёх вариантов ответа.",
   "brand": "conf",
-  "order": 19,
+  "order": 30,
   "enabled": false,
   "fields": [
     {
@@ -11,10 +11,7 @@
       "label": "Надзаголовок",
       "type": "text",
       "maxChars": 24,
-      "example": {
-        "ru": "Опрос",
-        "en": "Poll"
-      }
+      "example": { "ru": "Опрос", "en": "Poll" }
     },
     {
       "id": "question",
@@ -22,10 +19,7 @@
       "type": "textarea",
       "maxChars": 80,
       "required": true,
-      "example": {
-        "ru": "Какую тему разобрать на GP CONF подробнее?",
-        "en": "Which topic should GP CONF cover in depth?"
-      }
+      "example": { "ru": "Какую тему разобрать на GP CONF подробнее?", "en": "Which topic should GP CONF cover in depth?" }
     },
     {
       "id": "options",
@@ -36,18 +30,8 @@
       "required": true,
       "hint": "Каждый вариант с новой строки, от 2 до 4.",
       "example": {
-        "ru": [
-          "Монетизация и реклама",
-          "Продвижение на площадках",
-          "Игровой бэкенд",
-          "Аналитика"
-        ],
-        "en": [
-          "Monetization and ads",
-          "Promotion on platforms",
-          "Game backend",
-          "Analytics"
-        ]
+        "ru": ["Монетизация и реклама", "Продвижение на площадках", "Игровой бэкенд", "Аналитика"],
+        "en": ["Monetization and ads", "Promotion on platforms", "Game backend", "Analytics"]
       }
     },
     {
@@ -55,29 +39,17 @@
       "label": "Как голосовать",
       "type": "text",
       "maxChars": 40,
-      "example": {
-        "ru": "Голосуйте в комментариях",
-        "en": "Vote in the comments"
-      }
+      "example": { "ru": "Голосуйте в комментариях", "en": "Vote in the comments" }
     }
   ],
-  "formats": [
-    "square",
-    "portrait",
-    "story",
-    "wide"
-  ],
-  "alignOptions": [
-    "left"
-  ],
+  "formats": ["square", "portrait", "story", "wide"],
+  "alignOptions": ["left"],
   "defaultAlign": "left",
   "accent": true,
   "visual": {
     "background": {
       "category": "backgrounds",
-      "tags": [
-        "conf"
-      ]
+      "tags": ["conf"]
     }
   },
   "layouts": {
@@ -86,21 +58,11 @@
         {
           "type": "logo",
           "item": "conf",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.24,
-            "h": 0.08
-          }
+          "box": { "x": 0, "y": 0, "w": 0.24, "h": 0.08 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.14,
-            "w": 1,
-            "h": 0.86
-          },
+          "box": { "x": 0, "y": 0.14, "w": 1, "h": 0.86 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -109,12 +71,7 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "top",
           "gap": 0.018,
           "items": [
@@ -122,20 +79,14 @@
               "field": "kicker",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.04,
-                "min": 0.0335
-              },
+              "size": { "max": 0.04, "min": 0.0335 },
               "color": "accent",
               "maxLines": 1
             },
             {
               "field": "question",
               "role": "display",
-              "size": {
-                "max": 0.07,
-                "min": 0.048
-              },
+              "size": { "max": 0.07, "min": 0.048 },
               "color": "text",
               "maxLines": 3,
               "gapAfter": 0.008
@@ -144,10 +95,7 @@
               "field": "options",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.042,
-                "min": 0.0335
-              },
+              "size": { "max": 0.042, "min": 0.0335 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.008
@@ -155,10 +103,7 @@
             {
               "field": "hint",
               "role": "text",
-              "size": {
-                "max": 0.036,
-                "min": 0.0335
-              },
+              "size": { "max": 0.036, "min": 0.0335 },
               "color": "textMuted",
               "maxLines": 1
             }
@@ -171,21 +116,11 @@
         {
           "type": "logo",
           "item": "conf",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.3,
-            "h": 0.06
-          }
+          "box": { "x": 0, "y": 0, "w": 0.3, "h": 0.06 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.12,
-            "w": 1,
-            "h": 0.88
-          },
+          "box": { "x": 0, "y": 0.12, "w": 1, "h": 0.88 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -194,12 +129,7 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "top",
           "gap": 0.022,
           "items": [
@@ -207,20 +137,14 @@
               "field": "kicker",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.045,
-                "min": 0.0372
-              },
+              "size": { "max": 0.045, "min": 0.0372 },
               "color": "accent",
               "maxLines": 1
             },
             {
               "field": "question",
               "role": "display",
-              "size": {
-                "max": 0.085,
-                "min": 0.055
-              },
+              "size": { "max": 0.085, "min": 0.055 },
               "color": "text",
               "maxLines": 4,
               "gapAfter": 0.01
@@ -229,10 +153,7 @@
               "field": "options",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.048,
-                "min": 0.0372
-              },
+              "size": { "max": 0.048, "min": 0.0372 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.01
@@ -240,10 +161,7 @@
             {
               "field": "hint",
               "role": "text",
-              "size": {
-                "max": 0.0402,
-                "min": 0.0372
-              },
+              "size": { "max": 0.0402, "min": 0.0372 },
               "color": "textMuted",
               "maxLines": 2
             }
@@ -257,33 +175,18 @@
         {
           "type": "logo",
           "item": "conf",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.2,
-            "h": 0.11
-          }
+          "box": { "x": 0, "y": 0, "w": 0.2, "h": 0.11 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.16,
-            "w": 0.55,
-            "h": 0.84
-          },
+          "box": { "x": 0, "y": 0.16, "w": 0.55, "h": 0.84 },
           "glass": "frosted",
           "radius": "xl"
         },
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "middle",
           "gap": 0.012,
           "items": [
@@ -291,20 +194,14 @@
               "field": "kicker",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.028,
-                "min": 0.0252
-              },
+              "size": { "max": 0.028, "min": 0.0252 },
               "color": "accent",
               "maxLines": 1
             },
             {
               "field": "question",
               "role": "display",
-              "size": {
-                "max": 0.05,
-                "min": 0.032
-              },
+              "size": { "max": 0.05, "min": 0.032 },
               "color": "text",
               "maxLines": 5,
               "gapAfter": 0.006
@@ -312,10 +209,7 @@
             {
               "field": "hint",
               "role": "text",
-              "size": {
-                "max": 0.027,
-                "min": 0.0252
-              },
+              "size": { "max": 0.027, "min": 0.0252 },
               "color": "textMuted",
               "maxLines": 2
             }
@@ -323,24 +217,14 @@
         },
         {
           "type": "card",
-          "box": {
-            "x": 0.58,
-            "y": 0.16,
-            "w": 0.42,
-            "h": 0.84
-          },
+          "box": { "x": 0.58, "y": 0.16, "w": 0.42, "h": 0.84 },
           "glass": "frosted",
           "radius": "xl"
         },
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "middle",
           "gap": 0.016,
           "items": [
@@ -348,10 +232,7 @@
               "field": "options",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.032,
-                "min": 0.0252
-              },
+              "size": { "max": 0.032, "min": 0.0252 },
               "color": "text",
               "maxLines": 2
             }
@@ -360,12 +241,6 @@
       ]
     }
   },
-  "motion": [
-    "bgDrift",
-    "glassSweep",
-    "flutedShift",
-    "textReveal",
-    "pulseAccent"
-  ],
+  "motion": ["bgDrift", "glassSweep", "flutedShift", "textReveal", "pulseAccent"],
   "archived": true
 }

@@ -3,7 +3,7 @@
   "title": "Билеты GP CONF",
   "description": "Старт продаж, повышение цен или последние билеты: цена крупно и срок.",
   "brand": "conf",
-  "order": 14,
+  "order": 25,
   "enabled": false,
   "fields": [
     {
@@ -14,24 +14,15 @@
       "options": [
         {
           "id": "start",
-          "label": {
-            "ru": "Старт продаж",
-            "en": "Tickets on sale"
-          }
+          "label": { "ru": "Старт продаж", "en": "Tickets on sale" }
         },
         {
           "id": "rise",
-          "label": {
-            "ru": "Повышение цен",
-            "en": "Price goes up"
-          }
+          "label": { "ru": "Повышение цен", "en": "Price goes up" }
         },
         {
           "id": "last",
-          "label": {
-            "ru": "Последние билеты",
-            "en": "Last tickets"
-          }
+          "label": { "ru": "Последние билеты", "en": "Last tickets" }
         }
       ],
       "example": "start"
@@ -42,10 +33,7 @@
       "type": "text",
       "maxChars": 44,
       "required": true,
-      "example": {
-        "ru": "Билеты на GP CONF уже в продаже",
-        "en": "GP CONF tickets are on sale"
-      }
+      "example": { "ru": "Билеты на GP CONF уже в продаже", "en": "GP CONF tickets are on sale" }
     },
     {
       "id": "price",
@@ -53,10 +41,7 @@
       "type": "text",
       "maxChars": 20,
       "required": true,
-      "example": {
-        "ru": "от 4 900 ₽",
-        "en": "from $59"
-      }
+      "example": { "ru": "от 4 900 ₽", "en": "from $59" }
     },
     {
       "id": "when",
@@ -64,10 +49,7 @@
       "type": "text",
       "maxChars": 40,
       "hint": "Когда цена вырастет или закончатся билеты: «завтра», «с 1 марта».",
-      "example": {
-        "ru": "С 1 марта цена 6 900 ₽",
-        "en": "From March 1 the price is $79"
-      }
+      "example": { "ru": "С 1 марта цена 6 900 ₽", "en": "From March 1 the price is $79" }
     },
     {
       "id": "link",
@@ -78,26 +60,14 @@
       "example": "gpconf.ru"
     }
   ],
-  "formats": [
-    "square",
-    "portrait",
-    "story",
-    "wide",
-    "email"
-  ],
-  "alignOptions": [
-    "left",
-    "center",
-    "right"
-  ],
+  "formats": ["square", "portrait", "story", "wide", "email"],
+  "alignOptions": ["left", "center", "right"],
   "defaultAlign": "left",
   "accent": true,
   "visual": {
     "background": {
       "category": "backgrounds",
-      "tags": [
-        "conf"
-      ]
+      "tags": ["conf"]
     }
   },
   "layouts": {
@@ -106,21 +76,11 @@
         {
           "type": "logo",
           "item": "conf",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.24,
-            "h": 0.08
-          }
+          "box": { "x": 0, "y": 0, "w": 0.24, "h": 0.08 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.14,
-            "w": 1,
-            "h": 0.86
-          },
+          "box": { "x": 0, "y": 0.14, "w": 1, "h": 0.86 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -130,33 +90,20 @@
           "type": "badge",
           "field": "kind",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 0.1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 0.1 },
           "size": 0.02613
         },
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0.14,
-            "w": 1,
-            "h": 0.86
-          },
+          "box": { "x": 0, "y": 0.14, "w": 1, "h": 0.86 },
           "valign": "top",
           "gap": 0.014,
           "items": [
             {
               "field": "title",
               "role": "display",
-              "size": {
-                "max": 0.065,
-                "min": 0.048
-              },
+              "size": { "max": 0.065, "min": 0.048 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.006
@@ -164,10 +111,7 @@
             {
               "field": "price",
               "role": "display",
-              "size": {
-                "max": 0.12,
-                "min": 0.07
-              },
+              "size": { "max": 0.12, "min": 0.07 },
               "color": "accent",
               "maxLines": 2
             },
@@ -175,10 +119,7 @@
               "field": "when",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.042,
-                "min": 0.0335
-              },
+              "size": { "max": 0.042, "min": 0.0335 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.008
@@ -187,10 +128,7 @@
               "field": "link",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.038,
-                "min": 0.0335
-              },
+              "size": { "max": 0.038, "min": 0.0335 },
               "color": "textMuted",
               "maxLines": 1
             }
@@ -203,21 +141,11 @@
         {
           "type": "logo",
           "item": "conf",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.3,
-            "h": 0.06
-          }
+          "box": { "x": 0, "y": 0, "w": 0.3, "h": 0.06 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.12,
-            "w": 1,
-            "h": 0.88
-          },
+          "box": { "x": 0, "y": 0.12, "w": 1, "h": 0.88 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -227,33 +155,20 @@
           "type": "badge",
           "field": "kind",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 0.08
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 0.08 },
           "size": 0.029016
         },
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0.12,
-            "w": 1,
-            "h": 0.88
-          },
+          "box": { "x": 0, "y": 0.12, "w": 1, "h": 0.88 },
           "valign": "top",
           "gap": 0.018,
           "items": [
             {
               "field": "title",
               "role": "display",
-              "size": {
-                "max": 0.08,
-                "min": 0.055
-              },
+              "size": { "max": 0.08, "min": 0.055 },
               "color": "text",
               "maxLines": 3,
               "gapAfter": 0.008
@@ -261,10 +176,7 @@
             {
               "field": "price",
               "role": "display",
-              "size": {
-                "max": 0.14,
-                "min": 0.08
-              },
+              "size": { "max": 0.14, "min": 0.08 },
               "color": "accent",
               "maxLines": 2
             },
@@ -272,10 +184,7 @@
               "field": "when",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.048,
-                "min": 0.0372
-              },
+              "size": { "max": 0.048, "min": 0.0372 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.01
@@ -284,10 +193,7 @@
               "field": "link",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.043,
-                "min": 0.0372
-              },
+              "size": { "max": 0.043, "min": 0.0372 },
               "color": "textMuted",
               "maxLines": 1
             }
@@ -300,21 +206,11 @@
         {
           "type": "logo",
           "item": "conf",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.2,
-            "h": 0.11
-          }
+          "box": { "x": 0, "y": 0, "w": 0.2, "h": 0.11 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.16,
-            "w": 1,
-            "h": 0.84
-          },
+          "box": { "x": 0, "y": 0.16, "w": 1, "h": 0.84 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -324,33 +220,20 @@
           "type": "badge",
           "field": "kind",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 0.11
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 0.11 },
           "size": 0.019656
         },
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0.16,
-            "w": 1,
-            "h": 0.84
-          },
+          "box": { "x": 0, "y": 0.16, "w": 1, "h": 0.84 },
           "valign": "top",
           "gap": 0.01,
           "items": [
             {
               "field": "title",
               "role": "display",
-              "size": {
-                "max": 0.052,
-                "min": 0.038
-              },
+              "size": { "max": 0.052, "min": 0.038 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.004
@@ -358,10 +241,7 @@
             {
               "field": "price",
               "role": "display",
-              "size": {
-                "max": 0.09,
-                "min": 0.05
-              },
+              "size": { "max": 0.09, "min": 0.05 },
               "color": "accent",
               "maxLines": 1
             },
@@ -369,10 +249,7 @@
               "field": "when",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.032,
-                "min": 0.0252
-              },
+              "size": { "max": 0.032, "min": 0.0252 },
               "color": "text",
               "maxLines": 1,
               "gapAfter": 0.004
@@ -381,10 +258,7 @@
               "field": "link",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.028,
-                "min": 0.0252
-              },
+              "size": { "max": 0.028, "min": 0.0252 },
               "color": "textMuted",
               "maxLines": 1
             }
@@ -397,34 +271,21 @@
       "elements": [
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "glass": "frosted",
           "radius": "m"
         },
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "middle",
           "gap": 0.01,
           "items": [
             {
               "field": "price",
               "role": "display",
-              "size": {
-                "max": 0.07,
-                "min": 0.045
-              },
+              "size": { "max": 0.07, "min": 0.045 },
               "color": "accent",
               "maxLines": 1
             },
@@ -432,10 +293,7 @@
               "field": "title",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.034,
-                "min": 0.025
-              },
+              "size": { "max": 0.034, "min": 0.025 },
               "color": "text",
               "maxLines": 2
             }
@@ -444,14 +302,6 @@
       ]
     }
   },
-  "motion": [
-    "bgDrift",
-    "glassSweep",
-    "flutedShift",
-    "textReveal",
-    "pulseAccent",
-    "pixelIn",
-    "counter"
-  ],
+  "motion": ["bgDrift", "glassSweep", "flutedShift", "textReveal", "pulseAccent", "pixelIn", "counter"],
   "archived": true
 }

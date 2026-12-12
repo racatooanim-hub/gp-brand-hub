@@ -16,7 +16,7 @@ const SECTIONS = [
   ["shape", "Сетка и формы"],
   ["materials", "Материалы"],
   ["three-d", "3D и иллюстрации"],
-  ["icons", "Иконки и эмодзи"],
+  ["icons", "Иконки"],
   ["voice", "Тон"],
   ["formats", "Форматы"],
   ["examples", "Примеры"],
@@ -108,33 +108,26 @@ export function BrandPage() {
   );
 }
 
-// ── Иконки и эмодзи ──────────────────────────────────────────────────────────
+// ── Иконки ───────────────────────────────────────────────────────────────────
 function IconsSection() {
   const { data } = useLive(["assets"], fetchAssets);
-  const [kind, setKind] = useState<"all" | "icons" | "emoji">("all");
   const [q, setQ] = useState("");
-  const all = (data ?? []).filter((a) => a.status !== "archived" && (a.category === "icons" || a.category === "emoji"));
-  const items = all.filter((a) => (kind === "all" || a.category === kind) && a.name.toLowerCase().includes(q.trim().toLowerCase()));
-  const count = (k: "icons" | "emoji") => all.filter((a) => a.category === k).length;
+  const all = (data ?? []).filter((a) => a.status !== "archived" && a.category === "icons");
+  const items = all.filter((a) => a.name.toLowerCase().includes(q.trim().toLowerCase()));
   return (
-    <Section id="icons" title="Иконки и эмодзи" hint="Всё, что загружено в «Ассеты» → «Иконки» и «Эмодзи». Здесь можно найти нужное по названию.">
+    <Section id="icons" title="Иконки" hint="Всё, что загружено в «Ассеты» → «Иконки». Здесь можно найти нужное по названию.">
       {data && all.length === 0 ? (
-        <p className="placeholder">Пока пусто. Загрузите файлы в «Ассеты» → «Иконки» или «Эмодзи», они появятся здесь.</p>
+        <p className="placeholder">Пока пусто. Загрузите файлы в «Ассеты» → «Иконки», они появятся здесь.</p>
       ) : (
         <>
           <div className="row wrap icon-bar">
-            <div className="chips seg">
-              {([["all", `Все ${all.length}`], ["icons", `Иконки ${count("icons")}`], ["emoji", `Эмодзи ${count("emoji")}`]] as const).map(([id, label]) => (
-                <button key={id} className={`chip ${kind === id ? "on" : ""}`} onClick={() => setKind(id)}>{label}</button>
-              ))}
-            </div>
             <input className="icon-search" placeholder="Поиск по названию" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <div className="icon-grid">
             {items.map((a) => (
               <div key={a.id} className="icon-tile" title={a.name}>
                 <img src={assetUrl(a.id)} alt={a.name} loading="lazy" />
-                <span>{a.name.replace(/^emoji[_ -]/i, "")}</span>
+                <span>{a.name}</span>
               </div>
             ))}
           </div>

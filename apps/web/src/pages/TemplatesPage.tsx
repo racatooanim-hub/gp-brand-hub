@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { moveInList, useDragReorder } from "../dnd";
 import { defaultPostData, type Template } from "@gp/core";
 import { duplicateTemplate, fetchAllTemplates, reorderTemplates, saveTemplate } from "../api";
 import { useBrand, useDesigner } from "../context";
@@ -38,7 +39,13 @@ function TemplatesHome() {
   const [showArchive, setShowArchive] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const all = templates ?? [];
+  const [localOrder, setLocalOrder] = useState<string[] | null>(null);
+  const all = useMemo(() => {
+    const list = templates ?? [];
+    if (!localOrder) return list;
+    const rank = new Map(localOrder.map((id, i) => [id, i]));
+    return [...list].sort((a, b) => (rank.get(a.id) ?? 1e6) - (rank.get(b.id) ?? 1e6));
+  }, [templates, localOrder]);
   const archived = all.filter((t) => t.archived).length;
   const shown = all.filter((t) => (showArchive ? t.archived : !t.archived) && (filter === "all" || t.brand === filter));
 
@@ -57,16 +64,22 @@ function TemplatesHome() {
 
   const patch = (t: Template, p: Partial<Template>, done?: string) => run(t.id, () => saveTemplate({ ...t, ...p }), done);
 
-  /** Сдвиг на одну позицию среди не архивных шаблонов */
-  function move(t: Template, dir: -1 | 1) {
-    const list = all.filter((x) => !x.archived);
-    const i = list.findIndex((x) => x.id === t.id);
-    const j = i + dir;
-    if (i < 0 || j < 0 || j >= list.length) return;
-    const ids = list.map((x) => x.id);
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-    run(t.id, () => reorderTemplates(ids));
+  /** Перетаскивание карточки: шаблон встаёт на место того, на который его бросили (среди не архивных) */
+  async function dropOn(from: number, to: number) {
+    const ids = all.filter((x) => !x.archived).map((x) => x.id);
+    const next = moveInList(ids, ids.indexOf(shown[from].id), ids.indexOf(shown[to].id));
+    if (next === ids) return;
+    setLocalOrder(next);
+    try {
+      await reorderTemplates(next);
+      reload();
+    } catch (e) {
+      toast((e as Error).message, "error");
+    } finally {
+      setLocalOrder(null);
+    }
   }
+  const dnd = useDragReorder(dropOn, designer && !showArchive && !busy);
 
   async function duplicate(t: Template) {
     setBusy(t.id);
@@ -109,13 +122,13 @@ function TemplatesHome() {
       {templates && shown.length === 0 && <div className="placeholder">{showArchive ? "В архиве пусто." : "Шаблонов нет."}</div>}
 
       <div className="tpl-grid">
-        {shown.map((t) => {
+        {shown.map((t, idx) => {
           const format = brand.formats.items.find((f) => t.formats.includes(f.id) && f.width && f.height);
-          const listIndex = all.filter((x) => !x.archived).findIndex((x) => x.id === t.id);
           const hidden = t.enabled === false;
+          const { className: dndClass, ...dragProps } = dnd.item(idx);
           return (
-            <div key={t.id} className={`tpl-card admin ${hidden || t.archived ? "dim" : ""}`}>
-              <a className="tpl-preview" href={`#/templates/${t.id}`} aria-label={`Открыть шаблон ${t.title}`}>
+            <div key={t.id} {...dragProps} className={`tpl-card admin ${hidden || t.archived ? "dim" : ""} ${dndClass}${designer && !showArchive ? " draggable" : ""}`}>
+              <a className="tpl-preview" draggable={false} href={`#/templates/${t.id}`} aria-label={`Открыть шаблон ${t.title}`}>
                 {format && (
                   <PostCanvas
                     ready={ready}
@@ -125,7 +138,7 @@ function TemplatesHome() {
                 )}
               </a>
               <div className="tpl-info">
-                <a href={`#/templates/${t.id}`} className="tpl-title"><strong>{t.title}</strong></a>
+                <a href={`#/templates/${t.id}`} draggable={false} className="tpl-title"><strong>{t.title}</strong></a>
                 <span className="muted">{t.description}</span>
                 <span className="row wrap">
                   <code className="badge">{t.id}</code>
@@ -142,12 +155,6 @@ function TemplatesHome() {
                       </label>
                     )}
                     <span className="spacer" />
-                    {!t.archived && (
-                      <>
-                        <button className="btn ghost icon" title="Выше в студии" disabled={busy === t.id || listIndex <= 0} onClick={() => move(t, -1)}>↑</button>
-                        <button className="btn ghost icon" title="Ниже в студии" disabled={busy === t.id || listIndex === all.filter((x) => !x.archived).length - 1} onClick={() => move(t, 1)}>↓</button>
-                      </>
-                    )}
                     <button className="btn ghost" disabled={busy === t.id} onClick={() => duplicate(t)}>Копия</button>
                     {t.archived ? (
                       <button className="btn ghost" disabled={busy === t.id} onClick={() => patch(t, { archived: false }, `«${t.title}» возвращён из архива`)}>Вернуть</button>

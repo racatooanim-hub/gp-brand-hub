@@ -3,7 +3,7 @@
   "title": "Розыгрыш или итоги",
   "description": "Приз (3D-объект или фото), условия участия и дата итогов.",
   "brand": "gp",
-  "order": 7,
+  "order": 18,
   "enabled": false,
   "fields": [
     {
@@ -14,17 +14,11 @@
       "options": [
         {
           "id": "start",
-          "label": {
-            "ru": "Розыгрыш",
-            "en": "Giveaway"
-          }
+          "label": { "ru": "Розыгрыш", "en": "Giveaway" }
         },
         {
           "id": "results",
-          "label": {
-            "ru": "Итоги розыгрыша",
-            "en": "Giveaway results"
-          }
+          "label": { "ru": "Итоги розыгрыша", "en": "Giveaway results" }
         }
       ],
       "example": "start"
@@ -43,10 +37,7 @@
       "type": "text",
       "maxChars": 44,
       "required": true,
-      "example": {
-        "ru": "Разыгрываем 3 года подписки Pro",
-        "en": "Win 3 years of Pro"
-      }
+      "example": { "ru": "Разыгрываем 3 года подписки Pro", "en": "Win 3 years of Pro" }
     },
     {
       "id": "conditions",
@@ -56,16 +47,8 @@
       "maxChars": 32,
       "hint": "Каждое условие с новой строки, до трёх. Для итогов можно перечислить победителей.",
       "example": {
-        "ru": [
-          "Подпишитесь на канал GamePush",
-          "Поставьте реакцию на пост",
-          "Отметьте друга в комментариях"
-        ],
-        "en": [
-          "Follow the GamePush channel",
-          "React to this post",
-          "Tag a friend in the comments"
-        ]
+        "ru": ["Подпишитесь на канал GamePush", "Поставьте реакцию на пост", "Отметьте друга в комментариях"],
+        "en": ["Follow the GamePush channel", "React to this post", "Tag a friend in the comments"]
       }
     },
     {
@@ -73,30 +56,18 @@
       "label": "Дата итогов",
       "type": "text",
       "maxChars": 36,
-      "example": {
-        "ru": "Итоги 20 декабря",
-        "en": "Winners on December 20"
-      }
+      "example": { "ru": "Итоги 20 декабря", "en": "Winners on December 20" }
     }
   ],
-  "formats": [
-    "square",
-    "portrait",
-    "story",
-    "wide"
-  ],
-  "alignOptions": [
-    "left"
-  ],
+  "formats": ["square", "portrait", "story", "wide"],
+  "alignOptions": ["left"],
   "defaultAlign": "left",
   "mirrorable": true,
   "accent": true,
   "visual": {
     "background": {
       "category": "backgrounds",
-      "tags": [
-        "calm"
-      ]
+      "tags": ["calm"]
     },
     "prompt": "feature-object"
   },
@@ -106,31 +77,16 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.2,
-            "h": 0.07
-          }
+          "box": { "x": 0, "y": 0, "w": 0.2, "h": 0.07 }
         },
         {
           "type": "object",
           "field": "prize",
-          "box": {
-            "x": 0.25,
-            "y": 0.06,
-            "w": 0.5,
-            "h": 0.3
-          }
+          "box": { "x": 0.25, "y": 0.06, "w": 0.5, "h": 0.3 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.38,
-            "w": 1,
-            "h": 0.62
-          },
+          "box": { "x": 0, "y": 0.38, "w": 1, "h": 0.62 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -140,43 +96,27 @@
           "type": "badge",
           "field": "kind",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 0.1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 0.1 },
           "size": 0.02613
         },
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0.14,
-            "w": 1,
-            "h": 0.86
-          },
+          "box": { "x": 0, "y": 0.14, "w": 1, "h": 0.86 },
           "valign": "top",
           "gap": 0.016,
           "items": [
             {
               "field": "title",
               "role": "display",
-              "size": {
-                "max": 0.065,
-                "min": 0.048
-              },
+              "size": { "max": 0.065, "min": 0.048 },
               "color": "text",
               "maxLines": 2
             },
             {
               "field": "conditions",
               "role": "text",
-              "size": {
-                "max": 0.036,
-                "min": 0.0335
-              },
+              "size": { "max": 0.036, "min": 0.0335 },
               "color": "text",
               "maxLines": 2
             },
@@ -184,10 +124,7 @@
               "field": "date",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.036,
-                "min": 0.0335
-              },
+              "size": { "max": 0.036, "min": 0.0335 },
               "color": "accent",
               "maxLines": 1
             }
@@ -200,31 +137,16 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.2,
-            "h": 0.05
-          }
+          "box": { "x": 0, "y": 0, "w": 0.2, "h": 0.05 }
         },
         {
           "type": "object",
           "field": "prize",
-          "box": {
-            "x": 0.15,
-            "y": 0.07,
-            "w": 0.7,
-            "h": 0.32
-          }
+          "box": { "x": 0.15, "y": 0.07, "w": 0.7, "h": 0.32 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.42,
-            "w": 1,
-            "h": 0.58
-          },
+          "box": { "x": 0, "y": 0.42, "w": 1, "h": 0.58 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -234,43 +156,27 @@
           "type": "badge",
           "field": "kind",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 0.08
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 0.08 },
           "size": 0.029016
         },
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0.12,
-            "w": 1,
-            "h": 0.88
-          },
+          "box": { "x": 0, "y": 0.12, "w": 1, "h": 0.88 },
           "valign": "top",
           "gap": 0.02,
           "items": [
             {
               "field": "title",
               "role": "display",
-              "size": {
-                "max": 0.08,
-                "min": 0.055
-              },
+              "size": { "max": 0.08, "min": 0.055 },
               "color": "text",
               "maxLines": 3
             },
             {
               "field": "conditions",
               "role": "text",
-              "size": {
-                "max": 0.0402,
-                "min": 0.0372
-              },
+              "size": { "max": 0.0402, "min": 0.0372 },
               "color": "text",
               "maxLines": 2
             },
@@ -278,10 +184,7 @@
               "field": "date",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.0402,
-                "min": 0.0372
-              },
+              "size": { "max": 0.0402, "min": 0.0372 },
               "color": "accent",
               "maxLines": 1
             }
@@ -294,31 +197,16 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.16,
-            "h": 0.1
-          }
+          "box": { "x": 0, "y": 0, "w": 0.16, "h": 0.1 }
         },
         {
           "type": "object",
           "field": "prize",
-          "box": {
-            "x": 0,
-            "y": 0.1,
-            "w": 0.31,
-            "h": 0.9
-          }
+          "box": { "x": 0, "y": 0.1, "w": 0.31, "h": 0.9 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0.33,
-            "y": 0,
-            "w": 0.67,
-            "h": 1
-          },
+          "box": { "x": 0.33, "y": 0, "w": 0.67, "h": 1 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -328,43 +216,27 @@
           "type": "badge",
           "field": "kind",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 0.1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 0.1 },
           "size": 0.019656
         },
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0.16,
-            "w": 1,
-            "h": 0.84
-          },
+          "box": { "x": 0, "y": 0.16, "w": 1, "h": 0.84 },
           "valign": "top",
           "gap": 0.012,
           "items": [
             {
               "field": "title",
               "role": "display",
-              "size": {
-                "max": 0.05,
-                "min": 0.038
-              },
+              "size": { "max": 0.05, "min": 0.038 },
               "color": "text",
               "maxLines": 3
             },
             {
               "field": "conditions",
               "role": "text",
-              "size": {
-                "max": 0.027,
-                "min": 0.0252
-              },
+              "size": { "max": 0.027, "min": 0.0252 },
               "color": "text",
               "maxLines": 2
             },
@@ -372,10 +244,7 @@
               "field": "date",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.027,
-                "min": 0.0252
-              },
+              "size": { "max": 0.027, "min": 0.0252 },
               "color": "accent",
               "maxLines": 2
             }
@@ -384,14 +253,6 @@
       ]
     }
   },
-  "motion": [
-    "bgDrift",
-    "objectFloat",
-    "glassSweep",
-    "flutedShift",
-    "textReveal",
-    "pulseAccent",
-    "pixelIn"
-  ],
+  "motion": ["bgDrift", "objectFloat", "glassSweep", "flutedShift", "textReveal", "pulseAccent", "pixelIn"],
   "archived": true
 }

@@ -3,6 +3,7 @@
  * Все правки идут через mut(): копия шаблона меняется на месте и уходит в историю (Ctrl+Z).
  */
 import { useEffect, useState } from "react";
+import { useDragReorder } from "../dnd";
 import {
   ASSET_CATEGORIES,
   ELEMENT_TYPES,
@@ -198,10 +199,12 @@ const exampleText = (f: FieldDef, lang: "ru" | "en"): string => {
   return Array.isArray(v) ? v.join("\n") : String(v ?? "");
 };
 
-function FieldCard({ f, i, t, mut, ask }: { f: FieldDef; i: number; t: Template; mut: Mut; ask: (text: string) => Promise<boolean> }) {
+function FieldCard({ f, i, t, mut, ask, dnd }: { f: FieldDef; i: number; t: Template; mut: Mut; ask: (text: string) => Promise<boolean>; dnd: ReturnType<typeof useDragReorder> }) {
   const [open, setOpen] = useState(false);
   const [idDraft, setIdDraft] = useState(f.id);
   useEffect(() => setIdDraft(f.id), [f.id]);
+  const { className: _dc, ...dragProps } = dnd.item(i);
+  const drag = { className: _dc };
   const textual = f.type === "text" || f.type === "textarea" || f.type === "list";
   const uses = fieldUses(t, f.id);
   const upd = (fn: (x: FieldDef) => void, separate = false) => mut((n) => fn(n.fields[i]), { separate });
@@ -229,15 +232,13 @@ function FieldCard({ f, i, t, mut, ask }: { f: FieldDef; i: number; t: Template;
   }
 
   return (
-    <div className={`fcard ${open ? "open" : ""}`}>
-      <div className="fcard-head">
+    <div className={`fcard ${open ? "open" : ""} ${drag.className}`}>
+      <div className="fcard-head" {...dragProps} title="Потяните, чтобы переставить поле">
         <button className="fcard-title" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           <b>{f.label || f.id}</b>
           <small className="muted">{FIELD_TYPES.find((x) => x.id === f.type)?.title} · <code>{f.id}</code>{f.maxChars ? ` · до ${f.maxChars}` : ""}{f.required ? " · обязательно" : ""}</small>
           {uses === 0 && <span className="badge warn" title="Поле не выводится ни в одной раскладке">не в раскладке</span>}
         </button>
-        <button className="btn ghost icon" title="Выше" disabled={i === 0} onClick={() => mut((n) => void n.fields.splice(i - 1, 0, n.fields.splice(i, 1)[0]), { separate: true })}>↑</button>
-        <button className="btn ghost icon" title="Ниже" disabled={i === t.fields.length - 1} onClick={() => mut((n) => void n.fields.splice(i + 1, 0, n.fields.splice(i, 1)[0]), { separate: true })}>↓</button>
         <button className="btn ghost icon danger" title="Удалить поле" onClick={remove}>×</button>
       </div>
       {open && (
@@ -319,6 +320,7 @@ function OptionsEditor({ f, upd }: { f: FieldDef; upd: (fn: (x: FieldDef) => voi
 }
 
 export function FieldsPanel({ t, mut, ask }: { t: Template; mut: Mut; ask: (text: string) => Promise<boolean> }) {
+  const dnd = useDragReorder((from, to) => mut((n) => void n.fields.splice(to, 0, n.fields.splice(from, 1)[0]), { separate: true }));
   function add() {
     mut((n) => {
       let k = n.fields.length + 1;
@@ -329,7 +331,7 @@ export function FieldsPanel({ t, mut, ask }: { t: Template; mut: Mut; ask: (text
   return (
     <div className="tpanel">
       <p className="muted small">Поля, которые заполняет маркетолог. Чтобы поле появилось на картинке, добавьте его в текстовый блок или слой во вкладке «Раскладка».</p>
-      {t.fields.map((f, i) => <FieldCard key={i} f={f} i={i} t={t} mut={mut} ask={ask} />)}
+      {t.fields.map((f, i) => <FieldCard key={i} f={f} i={i} t={t} mut={mut} ask={ask} dnd={dnd} />)}
       <button className="btn" onClick={add}>+ Поле</button>
     </div>
   );
@@ -421,10 +423,11 @@ export function LayoutPanel({ t, mut, layoutKey, setLayoutKey, selected, setSele
     setSelected(layout.elements.length);
   }
 
-  const moveEl = (i: number, dir: -1 | 1) => {
-    L((l) => void l.elements.splice(i + dir, 0, l.elements.splice(i, 1)[0]));
-    setSelected(i + dir);
+  const moveEl = (from: number, to: number) => {
+    L((l) => void l.elements.splice(to, 0, l.elements.splice(from, 1)[0]));
+    if (selected != null) setSelected(selected === from ? to : from < selected && selected <= to ? selected - 1 : to <= selected && selected < from ? selected + 1 : selected);
   };
+  const dnd = useDragReorder(moveEl);
 
   return (
     <div className="tpanel">
@@ -455,14 +458,12 @@ export function LayoutPanel({ t, mut, layoutKey, setLayoutKey, selected, setSele
           <Row label="Слои" hint="Сверху вниз в порядке отрисовки: нижние в списке рисуются поверх. Слой «в карточке» берёт размеры от последней карточки над ним.">
             <ol className="layers">
               {layout.elements.map((el, i) => (
-                <li key={i} className={selected === i ? "on" : ""}>
+                <li key={i} {...dnd.item(i)} className={`${selected === i ? "on" : ""} ${dnd.item(i).className}`} title="Потяните, чтобы изменить порядок слоёв">
                   <button className="layer-name" onClick={() => setSelected(i)}>
                     <span className={`layer-dot t-${el.type}`} />
                     {"parent" in el && el.parent === "card" && <span className="muted">↳ </span>}
                     {elementLabel(el, t.fields)}
                   </button>
-                  <button className="btn ghost icon" title="Раньше" disabled={i === 0} onClick={() => moveEl(i, -1)}>↑</button>
-                  <button className="btn ghost icon" title="Позже" disabled={i === layout.elements.length - 1} onClick={() => moveEl(i, 1)}>↓</button>
                   <button className="btn ghost icon" title="Дублировать" onClick={() => { L((l) => void l.elements.splice(i + 1, 0, structuredClone(l.elements[i]))); setSelected(i + 1); }}>⧉</button>
                   <button className="btn ghost icon danger" title="Удалить слой" onClick={() => { L((l) => void l.elements.splice(i, 1)); setSelected(null); }}>×</button>
                 </li>
@@ -580,6 +581,7 @@ function StackProps({ t, el, W, upd }: { t: Template; el: Extract<Element, { typ
   const S = (fn: (s: typeof el) => void, separate = false) => upd((x) => fn(x as typeof el), separate);
   const textFields = t.fields.filter((f) => f.type === "text" || f.type === "textarea" || f.type === "list");
   const item = (j: number, fn: (i: TextItem) => void, separate = false) => S((s) => fn(s.items[j]), separate);
+  const dnd = useDragReorder((from, to) => S((s) => void s.items.splice(to, 0, s.items.splice(from, 1)[0]), true));
   return (
     <>
       <div className="grid2">
@@ -589,8 +591,8 @@ function StackProps({ t, el, W, upd }: { t: Template; el: Extract<Element, { typ
       <Row label="Строки текста" hint="Размер шрифта в долях ширины формата: текст уменьшается от максимума до минимума, пока не влезет.">
         <div className="titems">
           {el.items.map((it, j) => (
-            <div key={j} className="titem">
-              <div className="row">
+            <div key={j} className={`titem ${dnd.item(j).className}`}>
+              <div {...dnd.item(j)} className="row titem-head" title="Потяните, чтобы изменить порядок строк">
                 <select value={it.field} onChange={(e) => item(j, (x) => void (x.field = e.target.value), true)}>
                   {textFields.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
                 </select>
@@ -599,8 +601,6 @@ function StackProps({ t, el, W, upd }: { t: Template; el: Extract<Element, { typ
                   <option value="text">Текстовый</option>
                   <option value="mono">Моно</option>
                 </select>
-                <button className="btn ghost icon" disabled={j === 0} onClick={() => S((s) => void s.items.splice(j - 1, 0, s.items.splice(j, 1)[0]), true)} title="Выше">↑</button>
-                <button className="btn ghost icon" disabled={j === el.items.length - 1} onClick={() => S((s) => void s.items.splice(j + 1, 0, s.items.splice(j, 1)[0]), true)} title="Ниже">↓</button>
                 <button className="btn ghost icon danger" disabled={el.items.length === 1} onClick={() => S((s) => void s.items.splice(j, 1), true)} title="Убрать строку">×</button>
               </div>
               <div className="titem-grid">

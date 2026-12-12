@@ -65,7 +65,8 @@ export async function savePrompt(id: string, input: any): Promise<PromptDef> {
     text: String(input.text).trim(),
     defaultSubject: String(input.defaultSubject ?? "").trim(),
     notes: String(input.notes ?? ""),
-    rating: typeof input.rating === "number" ? Math.max(0, Math.min(5, Math.round(input.rating))) : null,
+    rating: prev?.rating ?? null,
+    versionName: prev?.versionName ?? null,
     version: prev?.version ?? 1,
     updatedAt: new Date().toISOString(),
   };
@@ -74,6 +75,8 @@ export async function savePrompt(id: string, input: any): Promise<PromptDef> {
   if (prev && changed) {
     await archive(id, prev, prev.version);
     next.version = prev.version + 1;
+    next.rating = null;
+    next.versionName = null;
   } else if (prev?.image) {
     // Текст не менялся (оценка, заметки): версия та же, её картинка остаётся
     next.image = prev.image;
@@ -100,6 +103,8 @@ export async function saveCore(input: any): Promise<PromptCore> {
     await archive("core", prev, prev.version);
     next.version = prev.version + 1;
     next.image = null;
+    next.rating = null;
+    next.versionName = null;
     next.updatedAt = new Date().toISOString();
     await writeFileAtomic(path.join(DIRS.prompts, "core.json"), prettyJson(next) + "\n");
   }
@@ -113,11 +118,13 @@ export interface VersionInfo {
   title?: string;
   negative?: string;
   image?: string | null;
+  name?: string | null;
+  rating?: number | null;
 }
 
 export async function listVersions(id: string): Promise<VersionInfo[]> {
   const out: VersionInfo[] = [];
-  const pick = (v: any, version: number): VersionInfo => ({ version, updatedAt: v.updatedAt, text: v.text, title: v.title, negative: v.negative, image: v.image ?? null });
+  const pick = (v: any, version: number): VersionInfo => ({ version, updatedAt: v.updatedAt, text: v.text, title: v.title, negative: v.negative, image: v.image ?? null, name: v.versionName ?? null, rating: v.rating ?? null });
   const current = id === "core" ? await readCore().catch(() => null) : await getPrompt(id);
   if (current) out.push(pick(current, current.version));
   try {
@@ -141,6 +148,20 @@ export async function setVersionImage(id: string, version: number, image: string
   const data = file === currentFile ? current : await readJson<any>(file).catch(() => null);
   if (!data) return false;
   data.image = image;
+  await writeFileAtomic(file, prettyJson(data) + "\n");
+  return true;
+}
+
+/** Название и оценка версии. Поле, которого нет в patch, не меняется. */
+export async function setVersionMeta(id: string, version: number, patch: { name?: string | null; rating?: number | null }): Promise<boolean> {
+  if (id !== "core" && !/^[a-z0-9][a-z0-9-]*$/.test(id)) return false;
+  const currentFile = path.join(DIRS.prompts, `${id}.json`);
+  const current = await readJson<any>(currentFile).catch(() => null);
+  const file = current?.version === version ? currentFile : path.join(HISTORY, `${id}@${version}.json`);
+  const data = file === currentFile ? current : await readJson<any>(file).catch(() => null);
+  if (!data) return false;
+  if ("name" in patch) data.versionName = (patch.name ?? "").trim().slice(0, 60) || null;
+  if ("rating" in patch) data.rating = typeof patch.rating === "number" && patch.rating > 0 ? Math.min(5, Math.round(patch.rating)) : null;
   await writeFileAtomic(file, prettyJson(data) + "\n");
   return true;
 }

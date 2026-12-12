@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ASSET_CATEGORIES, brandVars, buildPrompt, type GenSettings, type PromptCore, type PromptDef } from "@gp/core";
 import {
   STATIC, assetUrl, deletePromptApi, fetchGenerations, fetchPromptVersions, fetchProviders, fetchPrompts,
-  saveCoreApi, saveGenSettings, savePromptApi, setPromptVersionImage, type PromptVersion,
+  saveCoreApi, saveGenSettings, savePromptApi, setPromptVersionImage, setPromptVersionMeta, type PromptVersion,
 } from "../api";
 import { GenerateModal } from "../components/GenerateModal";
 import { AssetPicker } from "../studio/AssetPicker";
@@ -65,6 +65,10 @@ function toStored(plain: string, original: string, vars: Record<string, string>)
   return out;
 }
 
+function versionLabel(version: number, name?: string | null, rating?: number | null) {
+  return `версия ${version}${name ? ` «${name}»` : ""}${rating ? ` · ${"★".repeat(rating)}` : ""}`;
+}
+
 function useVersions(id: string | null, version: number | undefined) {
   const [list, setList] = useState<PromptVersion[]>([]);
   const reload = useCallback(() => {
@@ -90,7 +94,7 @@ function PromptsTab() {
       <nav className="prompt-list" aria-label="Промпты">
         <button className={`prompt-item ${sel === "core" ? "on" : ""}`} onClick={() => setSel("core")}>
           {thumb(data.core.image)}
-          <span><strong>Стилевое ядро</strong><span className="muted">Общее для всех · версия {data.core.version}</span></span>
+          <span><strong>Стилевое ядро</strong><span className="muted">Общее для всех · {versionLabel(data.core.version, data.core.versionName, data.core.rating)}</span></span>
         </button>
         {groups.map((g) => (
           <div key={g.c.id}>
@@ -98,7 +102,7 @@ function PromptsTab() {
             {g.items.map((p) => (
               <button key={p.id} className={`prompt-item ${sel === p.id ? "on" : ""}`} onClick={() => setSel(p.id)}>
                 {thumb(p.image)}
-                <span><strong>{p.title}</strong><span className="muted">версия {p.version}{p.rating ? ` · ${"★".repeat(p.rating)}` : ""}</span></span>
+                <span><strong>{p.title}</strong><span className="muted">{versionLabel(p.version, p.versionName, p.rating)}</span></span>
               </button>
             ))}
           </div>
@@ -161,7 +165,7 @@ function CoreEditor({ core, designer }: { core: PromptCore; designer: boolean })
     <div className="stack-form">
       <div className="editor-title">
         <h2>Стилевое ядро</h2>
-        <span className="badge">версия {core.version}</span>
+        <span className="badge">версия {core.version}{core.versionName ? ` · ${core.versionName}` : ""}</span>
       </div>
       <p className="muted">Общая часть, которая добавляется к каждому промпту: как выглядит бренд и чего нельзя рисовать.</p>
       {ro && <ReadOnlyNote />}
@@ -196,7 +200,7 @@ function PromptEditor({ core, prompt, designer, onSaved, onGone }: { core: Promp
 
   // Сравниваем только то, что правят руками: картинка версии и дата сохранения сюда не входят
   const contentKeys = ["title", "purpose", "text", "defaultSubject", "transparent"] as const;
-  const editKeys = [...contentKeys, "notes", "rating"] as const;
+  const editKeys = [...contentKeys, "notes"] as const;
   const differs = (keys: readonly (keyof PromptDef)[]) => keys.some((k) => JSON.stringify(d[k] ?? "") !== JSON.stringify(base[k] ?? ""));
   const newVersion = !prompt || differs(contentKeys);
   const dirty = differs(editKeys);
@@ -231,7 +235,7 @@ function PromptEditor({ core, prompt, designer, onSaved, onGone }: { core: Promp
     <div className="stack-form">
       <div className="editor-title">
         <h2>{prompt ? prompt.title : "Новый промпт"}</h2>
-        {prompt && <span className="badge">версия {prompt.version}</span>}
+        {prompt && <span className="badge">версия {prompt.version}{prompt.versionName ? ` · ${prompt.versionName}` : ""}</span>}
         {prompt && designer && <button className="btn ghost danger small" onClick={remove}>Удалить</button>}
       </div>
       {ro && <ReadOnlyNote />}
@@ -251,13 +255,6 @@ function PromptEditor({ core, prompt, designer, onSaved, onGone }: { core: Promp
       <label className="field"><span>Что рисовать, если не указано другое</span><input value={d.defaultSubject ?? ""} readOnly={ro} onChange={(e) => set("defaultSubject", e.target.value)} /></label>
       <div className="row wrap">
         <label className="field grow"><span>Заметки: что работает, что нет</span><input value={d.notes ?? ""} readOnly={ro} onChange={(e) => set("notes", e.target.value)} /></label>
-        <div className="field"><span>Оценка</span>
-          <div className="chips">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} disabled={ro} className={`chip ${(d.rating ?? 0) >= n ? "on" : ""}`} aria-label={`${n} из 5`} onClick={() => set("rating", d.rating === n ? null : n)}>★</button>
-            ))}
-          </div>
-        </div>
       </div>
       {designer && <SaveBar dirty={dirty} newVersion={newVersion} nextVersion={prompt ? prompt.version + 1 : null} disabled={!d.title.trim() || !d.text.trim()} onSave={save} onCancel={() => setD(base)} />}
 
@@ -310,6 +307,13 @@ function Versions({ id, versions, current, category, designer, onChanged, onRest
   const [zoom, setZoom] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
 
+  async function setMeta(v: PromptVersion, patch: { name?: string | null; rating?: number | null }) {
+    try {
+      await setPromptVersionMeta(id, v.version, patch);
+      onChanged();
+    } catch (e) { toast((e as Error).message, "error"); }
+  }
+
   async function attach(v: PromptVersion, image: string | null) {
     setPicking(null);
     try {
@@ -328,6 +332,13 @@ function Versions({ id, versions, current, category, designer, onChanged, onRest
       <div className="versions-grid">
         {versions.map((v) => (
           <article key={v.version} className={`version-card ${v.version === current ? "current" : ""}`}>
+            {(designer || !!v.rating) && (
+              <div className="version-rating" title="Оценка версии">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} type="button" disabled={!designer} className={`star ${(v.rating ?? 0) >= n ? "on" : ""}`} aria-label={`Оценка ${n} из 5`} onClick={() => void setMeta(v, { rating: v.rating === n ? null : n })}>★</button>
+                ))}
+              </div>
+            )}
             {v.image ? (
               <button className="version-img" onClick={() => setZoom(v.image!)} title="Открыть крупно"><img src={assetUrl(v.image)} alt={`Версия ${v.version}`} /></button>
             ) : designer ? (
@@ -336,7 +347,7 @@ function Versions({ id, versions, current, category, designer, onChanged, onRest
               <div className="version-img empty"><span>Без картинки</span></div>
             )}
             <div className="version-meta">
-              <strong>Версия {v.version}</strong>
+              <VersionName version={v.version} name={v.name ?? null} editable={designer} onSave={(name) => void setMeta(v, { name })} />
               {v.version === current && <span className="badge ok">текущая</span>}
               <span className="muted">{fmtDate(v.updatedAt)}</span>
             </div>
@@ -368,6 +379,39 @@ function Versions({ id, versions, current, category, designer, onChanged, onRest
         </div>
       )}
     </div>
+  );
+}
+
+function VersionName({ version, name, editable, onSave }: { version: number; name: string | null; editable: boolean; onSave: (name: string | null) => void }) {
+  const [edit, setEdit] = useState(false);
+  const [val, setVal] = useState(name ?? "");
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => setVal(name ?? ""), [name]);
+  useEffect(() => { if (edit) ref.current?.select(); }, [edit]);
+  const commit = () => {
+    setEdit(false);
+    const next = val.trim() || null;
+    if (next !== name) onSave(next);
+  };
+  if (edit) {
+    return (
+      <input
+        ref={ref}
+        className="version-name-input"
+        value={val}
+        maxLength={60}
+        placeholder={`Версия ${version}`}
+        onChange={(e) => setVal(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") { setVal(name ?? ""); setEdit(false); } }}
+      />
+    );
+  }
+  const label = name ? <><strong>{name}</strong><span className="muted version-num">версия {version}</span></> : <strong>Версия {version}</strong>;
+  return editable ? (
+    <button type="button" className="version-name" title="Назвать версию" onClick={() => setEdit(true)}>{label}{!name && <span className="muted version-hint">назвать</span>}</button>
+  ) : (
+    <span className="version-name static">{label}</span>
   );
 }
 

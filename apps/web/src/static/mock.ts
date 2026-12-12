@@ -206,7 +206,7 @@ async function route(method: string, url: URL, init: RequestInit | undefined): P
       const id = r[1];
       const cur = id === "core" ? state.prompts.core : state.prompts.items.find((x) => x.id === id);
       const list: Json[] = [...(state.versions[id] ?? [])];
-      if (cur && !list.some((v) => v.version === cur.version)) list.push({ version: cur.version, updatedAt: cur.updatedAt, text: cur.text, title: cur.title, negative: cur.negative, image: cur.image ?? null });
+      if (cur && !list.some((v) => v.version === cur.version)) list.push({ version: cur.version, updatedAt: cur.updatedAt, text: cur.text, title: cur.title, negative: cur.negative, image: cur.image ?? null, name: cur.versionName ?? null, rating: cur.rating ?? null });
       return ok(list.sort((a, b) => b.version - a.version));
     }
     if (p === "/api/generate/providers") return ok({ ...snap.providers, settings: state.settings });
@@ -376,7 +376,7 @@ async function route(method: string, url: URL, init: RequestInit | undefined): P
 
   // ── Промпты
   // Версия растёт, только когда меняется сам текст (как на сервере). Оценка и заметки версию не трогают.
-  const versionEntry = (x: Json) => ({ version: x.version, updatedAt: x.updatedAt, text: x.text, title: x.title, negative: x.negative, image: x.image ?? null });
+  const versionEntry = (x: Json) => ({ version: x.version, updatedAt: x.updatedAt, text: x.text, title: x.title, negative: x.negative, image: x.image ?? null, name: x.versionName ?? null, rating: x.rating ?? null });
   const pushVersion = (id: string, x: Json) => {
     const rest = (state.versions[id] ?? []).filter((v: Json) => v.version !== x.version);
     state.versions = { ...state.versions, [id]: [versionEntry(x), ...rest] };
@@ -388,7 +388,7 @@ async function route(method: string, url: URL, init: RequestInit | undefined): P
     const changed = keys.some((k) => k in b && JSON.stringify(b[k]) !== JSON.stringify(prev[k]));
     if (!changed) return ok(prev);
     if (!(state.versions.core ?? []).some((v: Json) => v.version === prev.version)) pushVersion("core", prev);
-    const next = { ...prev, ...b, version: (prev.version ?? 0) + 1, image: null, updatedAt: new Date().toISOString() };
+    const next = { ...prev, ...b, version: (prev.version ?? 0) + 1, image: null, rating: null, versionName: null, updatedAt: new Date().toISOString() };
     state.prompts = { ...state.prompts, core: next };
     pushVersion("core", next);
     save("prompts");
@@ -414,6 +414,27 @@ async function route(method: string, url: URL, init: RequestInit | undefined): P
     emit("prompts");
     return ok({ ok: true });
   }
+  if (method === "PUT" && (r = m(/^\/api\/prompts\/([^/]+)\/versions\/(\d+)\/meta$/))) {
+    const [id, version] = [r[1], Number(r[2])];
+    const b = await body();
+    const patch: Json = {};
+    if ("name" in b) patch.versionName = String(b.name ?? "").trim().slice(0, 60) || null;
+    if ("rating" in b) patch.rating = typeof b.rating === "number" && b.rating > 0 ? Math.min(5, Math.round(b.rating)) : null;
+    const list = state.versions[id] ?? [];
+    const cur = id === "core" ? state.prompts.core : state.prompts.items.find((x) => x.id === id);
+    if (!cur) return fail("Промпт не найден", 404);
+    if (cur.version === version) {
+      const next = { ...cur, ...patch };
+      state.prompts = id === "core" ? { ...state.prompts, core: next } : { ...state.prompts, items: state.prompts.items.map((x) => (x.id === id ? next : x)) };
+      if (!list.some((v: Json) => v.version === version)) pushVersion(id, next);
+    } else if (!list.some((v: Json) => v.version === version)) return fail("Версия не найдена", 404);
+    const mapped = { ...("versionName" in patch ? { name: patch.versionName } : {}), ..."rating" in patch ? { rating: patch.rating } : {} };
+    state.versions = { ...state.versions, [id]: (state.versions[id] ?? []).map((v: Json) => (v.version === version ? { ...v, ...mapped } : v)) };
+    save("prompts");
+    save("versions");
+    emit("prompts");
+    return ok({ ok: true });
+  }
   if (method === "PUT" && (r = m(/^\/api\/prompts\/([^/]+)$/))) {
     const id = r[1];
     const b = await body();
@@ -422,8 +443,8 @@ async function route(method: string, url: URL, init: RequestInit | undefined): P
     const changed = !prev || keys.some((k) => JSON.stringify(b[k] ?? "") !== JSON.stringify(prev[k] ?? ""));
     const now = new Date().toISOString();
     const next = changed
-      ? { ...(prev ?? {}), ...b, id, version: (prev?.version ?? 0) + 1, image: null, updatedAt: now }
-      : { ...prev, ...b, id, version: prev.version, image: prev.image ?? null, updatedAt: now };
+      ? { ...(prev ?? {}), ...b, id, version: (prev?.version ?? 0) + 1, image: null, rating: null, versionName: null, updatedAt: now }
+      : { ...prev, ...b, id, version: prev.version, image: prev.image ?? null, rating: prev.rating ?? null, versionName: prev.versionName ?? null, updatedAt: now };
     state.prompts = { ...state.prompts, items: prev ? state.prompts.items.map((x) => (x.id === id ? next : x)) : [...state.prompts.items, next] };
     if (changed) {
       if (prev && !(state.versions[id] ?? []).some((v: Json) => v.version === prev.version)) pushVersion(id, prev);

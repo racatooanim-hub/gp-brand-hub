@@ -3,7 +3,7 @@
   "title": "Цифры и достижения",
   "description": "Крупная цифра и подпись. Подойдёт анимация «Счётчик».",
   "brand": "gp",
-  "order": 3,
+  "order": 14,
   "enabled": false,
   "fields": [
     {
@@ -22,42 +22,24 @@
       "type": "text",
       "maxChars": 60,
       "required": true,
-      "example": {
-        "ru": "игр уже работают на GamePush",
-        "en": "games already run on GamePush"
-      }
+      "example": { "ru": "игр уже работают на GamePush", "en": "games already run on GamePush" }
     },
     {
       "id": "context",
       "label": "Уточнение",
       "type": "text",
       "maxChars": 40,
-      "example": {
-        "ru": "по состоянию на 2026 год",
-        "en": "as of 2026"
-      }
+      "example": { "ru": "по состоянию на 2026 год", "en": "as of 2026" }
     }
   ],
-  "formats": [
-    "square",
-    "portrait",
-    "story",
-    "wide",
-    "email"
-  ],
-  "alignOptions": [
-    "left",
-    "center",
-    "right"
-  ],
+  "formats": ["square", "portrait", "story", "wide", "email"],
+  "alignOptions": ["left", "center", "right"],
   "defaultAlign": "left",
   "accent": true,
   "visual": {
     "background": {
       "category": "backgrounds",
-      "tags": [
-        "calm"
-      ]
+      "tags": ["calm"]
     }
   },
   "layouts": {
@@ -66,21 +48,11 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.2,
-            "h": 0.07
-          }
+          "box": { "x": 0, "y": 0, "w": 0.2, "h": 0.07 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.13,
-            "w": 1,
-            "h": 0.87
-          },
+          "box": { "x": 0, "y": 0.13, "w": 1, "h": 0.87 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -89,22 +61,14 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "middle",
           "gap": 0.018,
           "items": [
             {
               "field": "value",
               "role": "display",
-              "size": {
-                "max": 0.3,
-                "min": 0.12
-              },
+              "size": { "max": 0.3, "min": 0.12 },
               "color": "accent",
               "maxLines": 1,
               "gapAfter": 0.01
@@ -113,20 +77,14 @@
               "field": "caption",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.06,
-                "min": 0.035
-              },
+              "size": { "max": 0.06, "min": 0.035 },
               "color": "text",
               "maxLines": 3
             },
             {
               "field": "context",
               "role": "text",
-              "size": {
-                "max": 0.0362,
-                "min": 0.0335
-              },
+              "size": { "max": 0.0362, "min": 0.0335 },
               "color": "textMuted",
               "maxLines": 2
             }
@@ -139,21 +97,11 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.2,
-            "h": 0.05
-          }
+          "box": { "x": 0, "y": 0, "w": 0.2, "h": 0.05 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.1,
-            "w": 1,
-            "h": 0.9
-          },
+          "box": { "x": 0, "y": 0.1, "w": 1, "h": 0.9 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -162,22 +110,14 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "middle",
           "gap": 0.02,
           "items": [
             {
               "field": "value",
               "role": "display",
-              "size": {
-                "max": 0.34,
-                "min": 0.12
-              },
+              "size": { "max": 0.34, "min": 0.12 },
               "color": "accent",
               "maxLines": 1,
               "gapAfter": 0.01
@@ -186,20 +126,14 @@
               "field": "caption",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.07,
-                "min": 0.04
-              },
+              "size": { "max": 0.07, "min": 0.04 },
               "color": "text",
               "maxLines": 3
             },
             {
               "field": "context",
               "role": "text",
-              "size": {
-                "max": 0.0402,
-                "min": 0.0372
-              },
+              "size": { "max": 0.0402, "min": 0.0372 },
               "color": "textMuted",
               "maxLines": 2
             }
@@ -212,21 +146,11 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.16,
-            "h": 0.1
-          }
+          "box": { "x": 0, "y": 0, "w": 0.16, "h": 0.1 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.14,
-            "w": 1,
-            "h": 0.86
-          },
+          "box": { "x": 0, "y": 0.14, "w": 1, "h": 0.86 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -235,22 +159,14 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "middle",
           "gap": 0.012,
           "items": [
             {
               "field": "value",
               "role": "display",
-              "size": {
-                "max": 0.22,
-                "min": 0.1
-              },
+              "size": { "max": 0.22, "min": 0.1 },
               "color": "accent",
               "maxLines": 1,
               "gapAfter": 0.006
@@ -259,20 +175,14 @@
               "field": "caption",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.045,
-                "min": 0.03
-              },
+              "size": { "max": 0.045, "min": 0.03 },
               "color": "text",
               "maxLines": 2
             },
             {
               "field": "context",
               "role": "text",
-              "size": {
-                "max": 0.0272,
-                "min": 0.0252
-              },
+              "size": { "max": 0.0272, "min": 0.0252 },
               "color": "textMuted",
               "maxLines": 2
             }
@@ -285,12 +195,7 @@
       "elements": [
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "glass": "frosted",
           "radius": "m",
           "fit": "content",
@@ -299,22 +204,14 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "middle",
           "gap": 0.006,
           "items": [
             {
               "field": "value",
               "role": "display",
-              "size": {
-                "max": 0.11,
-                "min": 0.07
-              },
+              "size": { "max": 0.11, "min": 0.07 },
               "color": "accent",
               "maxLines": 1
             },
@@ -322,10 +219,7 @@
               "field": "caption",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.032,
-                "min": 0.025
-              },
+              "size": { "max": 0.032, "min": 0.025 },
               "color": "text",
               "maxLines": 2
             }
@@ -334,14 +228,6 @@
       ]
     }
   },
-  "motion": [
-    "bgDrift",
-    "glassSweep",
-    "flutedShift",
-    "textReveal",
-    "pulseAccent",
-    "pixelIn",
-    "counter"
-  ],
+  "motion": ["bgDrift", "glassSweep", "flutedShift", "textReveal", "pulseAccent", "pixelIn", "counter"],
   "archived": true
 }

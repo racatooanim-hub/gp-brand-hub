@@ -3,7 +3,7 @@
   "title": "Программа GP CONF",
   "description": "Заголовок, день и зал, до шести пунктов расписания «время — событие».",
   "brand": "conf",
-  "order": 17,
+  "order": 28,
   "enabled": false,
   "fields": [
     {
@@ -12,20 +12,14 @@
       "type": "text",
       "maxChars": 36,
       "required": true,
-      "example": {
-        "ru": "Программа первого дня",
-        "en": "Day one schedule"
-      }
+      "example": { "ru": "Программа первого дня", "en": "Day one schedule" }
     },
     {
       "id": "date",
       "label": "День и зал",
       "type": "text",
       "maxChars": 36,
-      "example": {
-        "ru": "24 апреля, Main Stage",
-        "en": "April 24, Main Stage"
-      }
+      "example": { "ru": "24 апреля, Main Stage", "en": "April 24, Main Stage" }
     },
     {
       "id": "items",
@@ -53,23 +47,14 @@
       }
     }
   ],
-  "formats": [
-    "square",
-    "portrait",
-    "story",
-    "wide"
-  ],
-  "alignOptions": [
-    "left"
-  ],
+  "formats": ["square", "portrait", "story", "wide"],
+  "alignOptions": ["left"],
   "defaultAlign": "left",
   "accent": true,
   "visual": {
     "background": {
       "category": "backgrounds",
-      "tags": [
-        "conf"
-      ]
+      "tags": ["conf"]
     }
   },
   "layouts": {
@@ -78,21 +63,11 @@
         {
           "type": "logo",
           "item": "conf",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.24,
-            "h": 0.08
-          }
+          "box": { "x": 0, "y": 0, "w": 0.24, "h": 0.08 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.12,
-            "w": 1,
-            "h": 0.88
-          },
+          "box": { "x": 0, "y": 0.12, "w": 1, "h": 0.88 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -101,22 +76,14 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "top",
           "gap": 0.012,
           "items": [
             {
               "field": "title",
               "role": "display",
-              "size": {
-                "max": 0.07,
-                "min": 0.048
-              },
+              "size": { "max": 0.07, "min": 0.048 },
               "color": "text",
               "maxLines": 2
             },
@@ -124,10 +91,7 @@
               "field": "date",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.04,
-                "min": 0.0335
-              },
+              "size": { "max": 0.04, "min": 0.0335 },
               "color": "accent",
               "maxLines": 1,
               "gapAfter": 0.008
@@ -135,10 +99,7 @@
             {
               "field": "items",
               "role": "text",
-              "size": {
-                "max": 0.038,
-                "min": 0.0335
-              },
+              "size": { "max": 0.038, "min": 0.0335 },
               "color": "text",
               "maxLines": 2
             }
@@ -151,21 +112,11 @@
         {
           "type": "logo",
           "item": "conf",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.3,
-            "h": 0.06
-          }
+          "box": { "x": 0, "y": 0, "w": 0.3, "h": 0.06 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.1,
-            "w": 1,
-            "h": 0.9
-          },
+          "box": { "x": 0, "y": 0.1, "w": 1, "h": 0.9 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -174,22 +125,14 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "top",
           "gap": 0.022,
           "items": [
             {
               "field": "title",
               "role": "display",
-              "size": {
-                "max": 0.085,
-                "min": 0.055
-              },
+              "size": { "max": 0.085, "min": 0.055 },
               "color": "text",
               "maxLines": 3
             },
@@ -197,10 +140,7 @@
               "field": "date",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.045,
-                "min": 0.0372
-              },
+              "size": { "max": 0.045, "min": 0.0372 },
               "color": "accent",
               "maxLines": 1,
               "gapAfter": 0.012
@@ -208,10 +148,7 @@
             {
               "field": "items",
               "role": "text",
-              "size": {
-                "max": 0.043,
-                "min": 0.0372
-              },
+              "size": { "max": 0.043, "min": 0.0372 },
               "color": "text",
               "maxLines": 3
             }
@@ -225,21 +162,11 @@
         {
           "type": "logo",
           "item": "conf",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.2,
-            "h": 0.11
-          }
+          "box": { "x": 0, "y": 0, "w": 0.2, "h": 0.11 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.14,
-            "w": 1,
-            "h": 0.86
-          },
+          "box": { "x": 0, "y": 0.14, "w": 1, "h": 0.86 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -248,22 +175,14 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "top",
           "gap": 0.006,
           "items": [
             {
               "field": "title",
               "role": "display",
-              "size": {
-                "max": 0.045,
-                "min": 0.034
-              },
+              "size": { "max": 0.045, "min": 0.034 },
               "color": "text",
               "maxLines": 1
             },
@@ -271,10 +190,7 @@
               "field": "date",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.028,
-                "min": 0.0252
-              },
+              "size": { "max": 0.028, "min": 0.0252 },
               "color": "accent",
               "maxLines": 1,
               "gapAfter": 0.004
@@ -282,10 +198,7 @@
             {
               "field": "items",
               "role": "text",
-              "size": {
-                "max": 0.028,
-                "min": 0.0252
-              },
+              "size": { "max": 0.028, "min": 0.0252 },
               "color": "text",
               "maxLines": 1
             }
@@ -294,12 +207,6 @@
       ]
     }
   },
-  "motion": [
-    "bgDrift",
-    "glassSweep",
-    "flutedShift",
-    "textReveal",
-    "pulseAccent"
-  ],
+  "motion": ["bgDrift", "glassSweep", "flutedShift", "textReveal", "pulseAccent"],
   "archived": true
 }

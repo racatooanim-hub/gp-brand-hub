@@ -3,7 +3,7 @@
   "title": "Вакансия",
   "description": "Роль, три требования и ссылка на отклик.",
   "brand": "gp",
-  "order": 10,
+  "order": 21,
   "enabled": false,
   "fields": [
     {
@@ -11,10 +11,7 @@
       "label": "Надзаголовок",
       "type": "text",
       "maxChars": 28,
-      "example": {
-        "ru": "Ищем в команду",
-        "en": "We're hiring"
-      }
+      "example": { "ru": "Ищем в команду", "en": "We're hiring" }
     },
     {
       "id": "role",
@@ -22,10 +19,7 @@
       "type": "text",
       "maxChars": 40,
       "required": true,
-      "example": {
-        "ru": "Frontend-разработчик",
-        "en": "Frontend Developer"
-      }
+      "example": { "ru": "Frontend-разработчик", "en": "Frontend Developer" }
     },
     {
       "id": "reqs",
@@ -36,16 +30,8 @@
       "required": true,
       "hint": "Каждое требование с новой строки, до трёх.",
       "example": {
-        "ru": [
-          "TypeScript и React от 3 лет",
-          "Понимание веб-производительности",
-          "Любовь к играм"
-        ],
-        "en": [
-          "3+ years of TypeScript and React",
-          "Solid grasp of web performance",
-          "Love for games"
-        ]
+        "ru": ["TypeScript и React от 3 лет", "Понимание веб-производительности", "Любовь к играм"],
+        "en": ["3+ years of TypeScript and React", "Solid grasp of web performance", "Love for games"]
       }
     },
     {
@@ -58,23 +44,14 @@
       "example": "gamepush.com/jobs"
     }
   ],
-  "formats": [
-    "square",
-    "portrait",
-    "story",
-    "wide"
-  ],
-  "alignOptions": [
-    "left"
-  ],
+  "formats": ["square", "portrait", "story", "wide"],
+  "alignOptions": ["left"],
   "defaultAlign": "left",
   "accent": true,
   "visual": {
     "background": {
       "category": "backgrounds",
-      "tags": [
-        "calm"
-      ]
+      "tags": ["calm"]
     }
   },
   "layouts": {
@@ -83,21 +60,11 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.2,
-            "h": 0.07
-          }
+          "box": { "x": 0, "y": 0, "w": 0.2, "h": 0.07 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.13,
-            "w": 1,
-            "h": 0.87
-          },
+          "box": { "x": 0, "y": 0.13, "w": 1, "h": 0.87 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -106,12 +73,7 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "top",
           "gap": 0.02,
           "items": [
@@ -119,20 +81,14 @@
               "field": "kicker",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.036,
-                "min": 0.0335
-              },
+              "size": { "max": 0.036, "min": 0.0335 },
               "color": "accent",
               "maxLines": 1
             },
             {
               "field": "role",
               "role": "display",
-              "size": {
-                "max": 0.075,
-                "min": 0.05
-              },
+              "size": { "max": 0.075, "min": 0.05 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.012
@@ -140,10 +96,7 @@
             {
               "field": "reqs",
               "role": "text",
-              "size": {
-                "max": 0.038,
-                "min": 0.0335
-              },
+              "size": { "max": 0.038, "min": 0.0335 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.012
@@ -152,10 +105,7 @@
               "field": "link",
               "role": "text",
               "weight": 500,
-              "size": {
-                "max": 0.036,
-                "min": 0.0335
-              },
+              "size": { "max": 0.036, "min": 0.0335 },
               "color": "accent",
               "maxLines": 2
             }
@@ -168,21 +118,11 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.2,
-            "h": 0.05
-          }
+          "box": { "x": 0, "y": 0, "w": 0.2, "h": 0.05 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.1,
-            "w": 1,
-            "h": 0.9
-          },
+          "box": { "x": 0, "y": 0.1, "w": 1, "h": 0.9 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -191,12 +131,7 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "top",
           "gap": 0.024,
           "items": [
@@ -204,20 +139,14 @@
               "field": "kicker",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.0402,
-                "min": 0.0372
-              },
+              "size": { "max": 0.0402, "min": 0.0372 },
               "color": "accent",
               "maxLines": 1
             },
             {
               "field": "role",
               "role": "display",
-              "size": {
-                "max": 0.085,
-                "min": 0.055
-              },
+              "size": { "max": 0.085, "min": 0.055 },
               "color": "text",
               "maxLines": 3,
               "gapAfter": 0.014
@@ -225,10 +154,7 @@
             {
               "field": "reqs",
               "role": "text",
-              "size": {
-                "max": 0.043,
-                "min": 0.0372
-              },
+              "size": { "max": 0.043, "min": 0.0372 },
               "color": "text",
               "maxLines": 3,
               "gapAfter": 0.014
@@ -237,10 +163,7 @@
               "field": "link",
               "role": "text",
               "weight": 500,
-              "size": {
-                "max": 0.0402,
-                "min": 0.0372
-              },
+              "size": { "max": 0.0402, "min": 0.0372 },
               "color": "accent",
               "maxLines": 2
             }
@@ -253,21 +176,11 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.16,
-            "h": 0.1
-          }
+          "box": { "x": 0, "y": 0, "w": 0.16, "h": 0.1 }
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.14,
-            "w": 1,
-            "h": 0.86
-          },
+          "box": { "x": 0, "y": 0.14, "w": 1, "h": 0.86 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -276,12 +189,7 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "top",
           "gap": 0.014,
           "items": [
@@ -289,20 +197,14 @@
               "field": "kicker",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.026,
-                "min": 0.0252
-              },
+              "size": { "max": 0.026, "min": 0.0252 },
               "color": "accent",
               "maxLines": 1
             },
             {
               "field": "role",
               "role": "display",
-              "size": {
-                "max": 0.055,
-                "min": 0.04
-              },
+              "size": { "max": 0.055, "min": 0.04 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.008
@@ -310,10 +212,7 @@
             {
               "field": "reqs",
               "role": "text",
-              "size": {
-                "max": 0.029,
-                "min": 0.0252
-              },
+              "size": { "max": 0.029, "min": 0.0252 },
               "color": "text",
               "maxLines": 1,
               "gapAfter": 0.008
@@ -322,10 +221,7 @@
               "field": "link",
               "role": "text",
               "weight": 500,
-              "size": {
-                "max": 0.027,
-                "min": 0.0252
-              },
+              "size": { "max": 0.027, "min": 0.0252 },
               "color": "accent",
               "maxLines": 2
             }
@@ -334,12 +230,6 @@
       ]
     }
   },
-  "motion": [
-    "bgDrift",
-    "glassSweep",
-    "flutedShift",
-    "textReveal",
-    "pulseAccent"
-  ],
+  "motion": ["bgDrift", "glassSweep", "flutedShift", "textReveal", "pulseAccent"],
   "archived": true
 }

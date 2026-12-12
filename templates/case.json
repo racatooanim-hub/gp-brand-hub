@@ -3,7 +3,7 @@
   "title": "Кейс или история игры",
   "description": "Скриншот игры, цифра результата и цитата команды.",
   "brand": "gp",
-  "order": 8,
+  "order": 19,
   "enabled": false,
   "fields": [
     {
@@ -36,10 +36,7 @@
       "label": "Что за цифра",
       "type": "text",
       "maxChars": 50,
-      "example": {
-        "ru": "рост выручки за три месяца",
-        "en": "revenue growth in three months"
-      }
+      "example": { "ru": "рост выручки за три месяца", "en": "revenue growth in three months" }
     },
     {
       "id": "quote",
@@ -56,32 +53,18 @@
       "label": "Автор цитаты",
       "type": "text",
       "maxChars": 36,
-      "example": {
-        "ru": "Анна Соколова, продюсер",
-        "en": "Anna Sokolova, producer"
-      }
+      "example": { "ru": "Анна Соколова, продюсер", "en": "Anna Sokolova, producer" }
     }
   ],
-  "formats": [
-    "square",
-    "portrait",
-    "story",
-    "wide"
-  ],
-  "alignOptions": [
-    "left",
-    "center",
-    "right"
-  ],
+  "formats": ["square", "portrait", "story", "wide"],
+  "alignOptions": ["left", "center", "right"],
   "defaultAlign": "left",
   "mirrorable": true,
   "accent": true,
   "visual": {
     "background": {
       "category": "backgrounds",
-      "tags": [
-        "calm"
-      ]
+      "tags": ["calm"]
     }
   },
   "layouts": {
@@ -90,32 +73,17 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.2,
-            "h": 0.07
-          }
+          "box": { "x": 0, "y": 0, "w": 0.2, "h": 0.07 }
         },
         {
           "type": "image",
           "field": "screenshot",
-          "box": {
-            "x": 0,
-            "y": 0.09,
-            "w": 1,
-            "h": 0.2
-          },
+          "box": { "x": 0, "y": 0.09, "w": 1, "h": 0.2 },
           "radius": "l"
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.32,
-            "w": 1,
-            "h": 0.68
-          },
+          "box": { "x": 0, "y": 0.32, "w": 1, "h": 0.68 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -124,12 +92,7 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "top",
           "gap": 0.012,
           "items": [
@@ -137,20 +100,14 @@
               "field": "game",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.0335,
-                "min": 0.0335
-              },
+              "size": { "max": 0.0335, "min": 0.0335 },
               "color": "accent",
               "maxLines": 1
             },
             {
               "field": "value",
               "role": "display",
-              "size": {
-                "max": 0.11,
-                "min": 0.07
-              },
+              "size": { "max": 0.11, "min": 0.07 },
               "color": "accent",
               "maxLines": 1
             },
@@ -158,10 +115,7 @@
               "field": "valueCaption",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.038,
-                "min": 0.0335
-              },
+              "size": { "max": 0.038, "min": 0.0335 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.012
@@ -169,10 +123,7 @@
             {
               "field": "quote",
               "role": "text",
-              "size": {
-                "max": 0.036,
-                "min": 0.0335
-              },
+              "size": { "max": 0.036, "min": 0.0335 },
               "color": "textMuted",
               "maxLines": 3
             },
@@ -180,10 +131,7 @@
               "field": "author",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.0335,
-                "min": 0.0335
-              },
+              "size": { "max": 0.0335, "min": 0.0335 },
               "color": "text",
               "maxLines": 2
             }
@@ -196,32 +144,17 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.2,
-            "h": 0.05
-          }
+          "box": { "x": 0, "y": 0, "w": 0.2, "h": 0.05 }
         },
         {
           "type": "image",
           "field": "screenshot",
-          "box": {
-            "x": 0,
-            "y": 0.07,
-            "w": 1,
-            "h": 0.26
-          },
+          "box": { "x": 0, "y": 0.07, "w": 1, "h": 0.26 },
           "radius": "l"
         },
         {
           "type": "card",
-          "box": {
-            "x": 0,
-            "y": 0.36,
-            "w": 1,
-            "h": 0.64
-          },
+          "box": { "x": 0, "y": 0.36, "w": 1, "h": 0.64 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -230,12 +163,7 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "top",
           "gap": 0.014,
           "items": [
@@ -243,20 +171,14 @@
               "field": "game",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.0402,
-                "min": 0.0372
-              },
+              "size": { "max": 0.0402, "min": 0.0372 },
               "color": "accent",
               "maxLines": 1
             },
             {
               "field": "value",
               "role": "display",
-              "size": {
-                "max": 0.13,
-                "min": 0.08
-              },
+              "size": { "max": 0.13, "min": 0.08 },
               "color": "accent",
               "maxLines": 1
             },
@@ -264,10 +186,7 @@
               "field": "valueCaption",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.045,
-                "min": 0.0372
-              },
+              "size": { "max": 0.045, "min": 0.0372 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.014
@@ -275,10 +194,7 @@
             {
               "field": "quote",
               "role": "text",
-              "size": {
-                "max": 0.0402,
-                "min": 0.0372
-              },
+              "size": { "max": 0.0402, "min": 0.0372 },
               "color": "textMuted",
               "maxLines": 4
             },
@@ -286,10 +202,7 @@
               "field": "author",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.0372,
-                "min": 0.0372
-              },
+              "size": { "max": 0.0372, "min": 0.0372 },
               "color": "text",
               "maxLines": 2
             }
@@ -302,32 +215,17 @@
         {
           "type": "logo",
           "item": "primary",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 0.16,
-            "h": 0.1
-          }
+          "box": { "x": 0, "y": 0, "w": 0.16, "h": 0.1 }
         },
         {
           "type": "image",
           "field": "screenshot",
-          "box": {
-            "x": 0,
-            "y": 0.14,
-            "w": 0.38,
-            "h": 0.8
-          },
+          "box": { "x": 0, "y": 0.14, "w": 0.38, "h": 0.8 },
           "radius": "l"
         },
         {
           "type": "card",
-          "box": {
-            "x": 0.41,
-            "y": 0,
-            "w": 0.59,
-            "h": 1
-          },
+          "box": { "x": 0.41, "y": 0, "w": 0.59, "h": 1 },
           "glass": "frosted",
           "radius": "xl",
           "fit": "content",
@@ -336,12 +234,7 @@
         {
           "type": "stack",
           "parent": "card",
-          "box": {
-            "x": 0,
-            "y": 0,
-            "w": 1,
-            "h": 1
-          },
+          "box": { "x": 0, "y": 0, "w": 1, "h": 1 },
           "valign": "top",
           "gap": 0.01,
           "items": [
@@ -349,20 +242,14 @@
               "field": "game",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.0252,
-                "min": 0.0252
-              },
+              "size": { "max": 0.0252, "min": 0.0252 },
               "color": "accent",
               "maxLines": 1
             },
             {
               "field": "value",
               "role": "display",
-              "size": {
-                "max": 0.085,
-                "min": 0.05
-              },
+              "size": { "max": 0.085, "min": 0.05 },
               "color": "accent",
               "maxLines": 1
             },
@@ -370,10 +257,7 @@
               "field": "valueCaption",
               "role": "text",
               "weight": 600,
-              "size": {
-                "max": 0.03,
-                "min": 0.0252
-              },
+              "size": { "max": 0.03, "min": 0.0252 },
               "color": "text",
               "maxLines": 2,
               "gapAfter": 0.008
@@ -381,10 +265,7 @@
             {
               "field": "quote",
               "role": "text",
-              "size": {
-                "max": 0.027,
-                "min": 0.0252
-              },
+              "size": { "max": 0.027, "min": 0.0252 },
               "color": "textMuted",
               "maxLines": 5
             },
@@ -392,10 +273,7 @@
               "field": "author",
               "role": "text",
               "weight": 700,
-              "size": {
-                "max": 0.0252,
-                "min": 0.0252
-              },
+              "size": { "max": 0.0252, "min": 0.0252 },
               "color": "text",
               "maxLines": 2
             }
@@ -404,14 +282,6 @@
       ]
     }
   },
-  "motion": [
-    "bgDrift",
-    "glassSweep",
-    "flutedShift",
-    "textReveal",
-    "pulseAccent",
-    "pixelIn",
-    "counter"
-  ],
+  "motion": ["bgDrift", "glassSweep", "flutedShift", "textReveal", "pulseAccent", "pixelIn", "counter"],
   "archived": true
 }

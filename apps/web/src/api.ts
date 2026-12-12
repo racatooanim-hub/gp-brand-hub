@@ -148,6 +148,9 @@ export interface PromptVersion {
   negative?: string;
   /** Лучшая итоговая картинка версии (id ассета) */
   image?: string | null;
+  /** Название версии и оценка 1..5 */
+  name?: string | null;
+  rating?: number | null;
 }
 export interface ProvidersBundle {
   providers: ProviderInfo[];
@@ -162,6 +165,8 @@ export const deletePromptApi = (id: string) => api(`/api/prompts/${id}`, { metho
 export const fetchPromptVersions = (id: string) => api<PromptVersion[]>(`/api/prompts/${id}/versions`);
 export const setPromptVersionImage = (id: string, version: number, image: string | null) =>
   api<{ ok: true }>(`/api/prompts/${id}/versions/${version}/image`, json("PUT", { image }));
+export const setPromptVersionMeta = (id: string, version: number, patch: { name?: string | null; rating?: number | null }) =>
+  api<{ ok: true }>(`/api/prompts/${id}/versions/${version}/meta`, json("PUT", patch));
 export const fetchProviders = () => api<ProvidersBundle>("/api/generate/providers");
 export const saveGenSettings = (s: Partial<GenSettings>) => api<GenSettings>("/api/settings/generation", json("PUT", s));
 export const fetchGenerations = () => api<GenerationDto[]>("/api/generations?limit=100");

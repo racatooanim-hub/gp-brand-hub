@@ -3,7 +3,7 @@ import { logChange } from "./changelog";
 import { generations } from "./db";
 import { PROVIDERS, GenError } from "./gen/providers";
 import { removeBgFromAsset, startGeneration, usage } from "./gen/service";
-import { getPrompt, listPrompts, listVersions, readCore, readSettings, removePrompt, saveCore, savePrompt, saveSettings, setVersionImage, validatePrompt } from "./gen/store";
+import { getPrompt, listPrompts, listVersions, readCore, readSettings, removePrompt, saveCore, savePrompt, saveSettings, setVersionImage, setVersionMeta, validatePrompt } from "./gen/store";
 
 export const generate = new Hono();
 
@@ -50,6 +50,18 @@ generate.put("/prompts/:id/versions/:version/image", async (c) => {
   const image = typeof body.image === "string" && /^[a-z0-9][a-z0-9-]*$/i.test(body.image) ? body.image : null;
   if (!Number.isInteger(version) || !(await setVersionImage(id, version, image))) return c.json({ error: "Версия не найдена" }, 404);
   await logChange("prompts", `${id === "core" ? "Стилевое ядро" : `Промпт ${id}`}, версия ${version}: ${image ? "прикреплена картинка" : "картинка убрана"}`);
+  return c.json({ ok: true });
+});
+
+generate.put("/prompts/:id/versions/:version/meta", async (c) => {
+  const id = c.req.param("id");
+  const version = Number(c.req.param("version"));
+  const body = await c.req.json().catch(() => ({}));
+  const patch: { name?: string | null; rating?: number | null } = {};
+  if ("name" in body) patch.name = typeof body.name === "string" ? body.name : null;
+  if ("rating" in body) patch.rating = typeof body.rating === "number" ? body.rating : null;
+  if (!Number.isInteger(version) || !(await setVersionMeta(id, version, patch))) return c.json({ error: "Версия не найдена" }, 404);
+  await logChange("prompts", `${id === "core" ? "Стилевое ядро" : `Промпт ${id}`}, версия ${version}: ${"name" in patch ? `название «${patch.name ?? ""}»` : `оценка ${patch.rating ?? "снята"}`}`);
   return c.json({ ok: true });
 });
 

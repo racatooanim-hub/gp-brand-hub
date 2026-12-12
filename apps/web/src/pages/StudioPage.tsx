@@ -107,28 +107,30 @@ function StudioHome() {
       </div>
 
       {error && <p className="form-error">{error}</p>}
+      <h3>Черновики{drafts && drafts.length > 0 && <span className="muted"> · {drafts.length}</span>}</h3>
+      {drafts && drafts.length === 0 && <div className="placeholder">Черновиков пока нет. Они появятся, как только вы начнёте новый пост.</div>}
+      {drafts && drafts.length > 0 && (
+        <ul className="rows drafts-box">
+          {drafts.map((d) => (
+            <li key={d.id}>
+              <a href={`#/studio/${d.id}`} className="thumb-link" tabIndex={-1} aria-hidden>
+                {tplById[d.templateId] ? <PostThumb template={tplById[d.templateId]} data={d.data} logos={logos} ready={ready} /> : <span className="post-thumb" />}
+              </a>
+              <a href={`#/studio/${d.id}`} className="row-main">
+                <strong>{d.name || (tplById[d.templateId] ? postTitle(tplById[d.templateId], d.data) : "Без названия")}</strong>
+                <span className="muted">{tplById[d.templateId]?.title ?? d.templateId} · изменён {fmtDate(d.updatedAt)}</span>
+              </a>
+              <button className="btn ghost danger" onClick={() => remove(d.id)}>Удалить</button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       <h3>Создать пост</h3>
       <div className="tpl-grid">
         {templates?.map((t) => <TemplateCard key={t.id} t={t} ready={ready} busy={busy} onCreate={() => create(t)} />)}
       </div>
       {templates && templates.length === 0 && <div className="placeholder">В папке templates нет включённых шаблонов.</div>}
-
-      <h3>Черновики</h3>
-      {drafts && drafts.length === 0 && <div className="placeholder">Черновиков пока нет. Они появятся, как только вы начнёте новый пост.</div>}
-      <ul className="rows">
-        {drafts?.map((d) => (
-          <li key={d.id}>
-            <a href={`#/studio/${d.id}`} className="thumb-link" tabIndex={-1} aria-hidden>
-              {tplById[d.templateId] ? <PostThumb template={tplById[d.templateId]} data={d.data} logos={logos} ready={ready} /> : <span className="post-thumb" />}
-            </a>
-            <a href={`#/studio/${d.id}`} className="row-main">
-              <strong>{d.name || (tplById[d.templateId] ? postTitle(tplById[d.templateId], d.data) : "Без названия")}</strong>
-              <span className="muted">{tplById[d.templateId]?.title ?? d.templateId} · изменён {fmtDate(d.updatedAt)}</span>
-            </a>
-            <button className="btn ghost danger" onClick={() => remove(d.id)}>Удалить</button>
-          </li>
-        ))}
-      </ul>
 
       <h3>История экспортов</h3>
       {exports && exports.length === 0 && <div className="placeholder">Экспортов пока нет.</div>}
