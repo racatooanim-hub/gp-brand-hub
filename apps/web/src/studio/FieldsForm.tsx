@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type PostData, type Template, type TextValue } from "@gp/core";
+import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoPos, type PostData, type Template, type TextValue } from "@gp/core";
 import { STATIC, assetUrl, translateTexts } from "../api";
 import { useBrand } from "../context";
 import { useToast } from "../toast";
 import { AssetPicker } from "./AssetPicker";
+import { DecorPanel, ExtrasPanel } from "./ExtrasPanel";
 import { Section, Seg, Toggle } from "../components/ui";
 
 type Update = (fn: (d: PostData) => PostData, opts?: { separate?: boolean }) => void;
@@ -389,6 +390,26 @@ export function FieldsForm({ template, data, update, formatIds, assetNames }: Pr
 
         {hasLogo && <Toggle label="Логотип" hint="Фирменный знак GamePush в углу поста" checked={data.logoOn !== false} onChange={(v) => update((d) => ({ ...d, logoOn: v }), { separate: true })} />}
 
+        {solid && hasLogo && data.logoOn !== false && (
+          <div className="ff">
+            {head("Угол логотипа")}
+            <div className="corner-grid" role="radiogroup" aria-label="Угол логотипа">
+              {LOGO_POSITIONS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={(data.logoPos ?? "tl") === p.id}
+                  className={(data.logoPos ?? "tl") === p.id ? "on" : ""}
+                  title={p.title}
+                  onClick={() => update((d) => ({ ...d, logoPos: p.id as LogoPos }), { separate: true })}
+                />
+              ))}
+            </div>
+            <small className="ff-hint">Заголовок уступает угол логотипу: снизу поднимается над ним, сверху сужается или уходит на край.</small>
+          </div>
+        )}
+
         {hasLogo && (
           <div className="ff">
             {head("Логотип партнёра")}
@@ -412,6 +433,9 @@ export function FieldsForm({ template, data, update, formatIds, assetNames }: Pr
 
         {!solid && <Toggle label="Зерно" hint="Плёночная фактура поверх всего поста" checked={data.grainOn !== false} onChange={(v) => update((d) => ({ ...d, grainOn: v }), { separate: true })} />}
       </Section>
+
+      <DecorPanel template={template} data={data} update={update} formatIds={formatIds} assetNames={assetNames} />
+      {solid && <ExtrasPanel template={template} data={data} update={update} formatIds={formatIds} assetNames={assetNames} />}
 
       {hasCard && (
         <Section

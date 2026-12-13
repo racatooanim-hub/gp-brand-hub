@@ -1,4 +1,4 @@
-import type { AssetMeta, BrandTokens, FormatItem, MotionConfig } from "@gp/core";
+import type { AssetMeta, BrandTokens, DecorItem, FormatItem, MotionConfig } from "@gp/core";
 import { STATIC, staticAssetFile } from "./static/mock";
 
 export async function api<T = unknown>(path: string, init?: RequestInit): Promise<T> {
@@ -34,6 +34,8 @@ export interface BrandBundle {
   voice: string;
   formats: { draft?: boolean; note?: string; items: FormatItem[] };
   motion: MotionConfig | null;
+  /** Общий набор абстракций: размещается в слотах во всех постах */
+  decor?: { note?: string; items: DecorItem[] } | null;
   logos: {
     draft?: boolean;
     note?: string;

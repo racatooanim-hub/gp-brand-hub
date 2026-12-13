@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Hono } from "hono";
 import sharp from "sharp";
-import { isHex, validateFormats } from "@gp/core";
+import { DECOR_SLOTS, isHex, validateFormats } from "@gp/core";
 import { readTemplates } from "./templates";
 import { diffPaths, logChange } from "./changelog";
 import { DIRS, ROOT, prettyJson, readJson, writeFileAtomic } from "./config";
@@ -14,6 +14,7 @@ const FILES = {
   voice: { file: path.join(DIRS.brand, "voice.md"), json: false, title: "voice.md" },
   formats: { file: path.join(ROOT, "formats", "formats.json"), json: true, title: "formats.json" },
   logos: { file: path.join(DIRS.brand, "logos", "logos.json"), json: true, title: "logos.json" },
+  decor: { file: path.join(DIRS.brand, "decor.json"), json: true, title: "decor.json" },
   motion: { file: path.join(ROOT, "motion", "presets.json"), json: true, title: "motion/presets.json" },
 } as const;
 
@@ -84,6 +85,15 @@ brand.put("/file/:name", async (c) => {
     if (key === "tokens") {
       const problem = validateTokens(value);
       if (problem) return c.json({ error: problem }, 400);
+    }
+    if (key === "decor") {
+      const items = (value as { items?: any[] })?.items;
+      if (!Array.isArray(items)) return c.json({ error: "В decor.json должен быть список items" }, 400);
+      for (const [i, it] of items.entries()) {
+        if (!it || typeof it.id !== "string" || typeof it.assetId !== "string") return c.json({ error: `Абстракция ${i + 1}: нужны id и assetId` }, 400);
+        if (!DECOR_SLOTS.includes(it.slot)) return c.json({ error: `Абстракция ${i + 1}: неизвестное место «${it.slot}»` }, 400);
+        if (typeof it.size !== "number" || !(it.size > 0 && it.size <= 3)) return c.json({ error: `Абстракция ${i + 1}: размер от 0 до 3 ширин холста` }, 400);
+      }
     }
     if (key === "formats") {
       const problems = validateFormats(value, await readTemplates(true));

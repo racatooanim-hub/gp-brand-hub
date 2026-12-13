@@ -111,6 +111,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
     };
     add(value?.data.backgroundAssetId);
     add(value?.data.partnerLogo);
+    for (const ex of value?.data.extras ?? []) add(ex.assetId);
     for (const v of Object.values(value?.data.fields ?? {})) {
       if (v && typeof v === "object" && "assetId" in v) add(v.assetId);
     }

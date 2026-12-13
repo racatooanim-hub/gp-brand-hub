@@ -90,7 +90,8 @@
               "maxLines": 3,
               "lineHeight": 1.04
             }
-          ]
+          ],
+          "logoAvoid": "top"
         },
         {
           "type": "logo",
@@ -148,7 +149,8 @@
               "maxLines": 3,
               "lineHeight": 1.04
             }
-          ]
+          ],
+          "logoAvoid": "top"
         },
         {
           "type": "logo",
@@ -172,10 +174,10 @@
             "x": 0.218519,
             "y": 0.4375,
             "w": 0.562963,
-            "h": 0.316667
+            "h": 0.5625
           },
           "abs": true,
-          "anchor": "center"
+          "anchor": "bottom"
         },
         {
           "type": "stack",
@@ -206,7 +208,8 @@
               "maxLines": 3,
               "lineHeight": 1.04
             }
-          ]
+          ],
+          "logoAvoid": "top"
         },
         {
           "type": "logo",
@@ -270,7 +273,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "top"
             },
             {
               "type": "logo",
@@ -328,7 +332,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "top"
             },
             {
               "type": "logo",
@@ -352,10 +357,10 @@
                 "x": 0.218519,
                 "y": 0.4375,
                 "w": 0.562963,
-                "h": 0.316667
+                "h": 0.5625
               },
               "abs": true,
-              "anchor": "center"
+              "anchor": "bottom"
             },
             {
               "type": "stack",
@@ -386,7 +391,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "top"
             },
             {
               "type": "logo",
@@ -445,7 +451,8 @@
                   "lineHeight": 1.04
                 }
               ],
-              "align": "center"
+              "align": "center",
+              "logoAvoid": "bottom"
             },
             {
               "type": "logo",
@@ -498,7 +505,8 @@
                   "lineHeight": 1.04
                 }
               ],
-              "align": "center"
+              "align": "center",
+              "logoAvoid": "bottom"
             },
             {
               "type": "logo",
@@ -520,22 +528,28 @@
               "field": "platform",
               "box": {
                 "x": 0.218519,
-                "y": 0.225,
+                "y": 0.4375,
                 "w": 0.562963,
-                "h": 0.316667
+                "h": 0.5625
               },
               "abs": true,
-              "anchor": "center"
+              "anchor": "bottom"
             },
             {
               "type": "stack",
               "box": {
                 "x": 0.0,
-                "y": 0.699248,
+                "y": 0.105513,
                 "w": 1.0,
-                "h": 0.300752
+                "h": 0.288722
               },
-              "valign": "bottom",
+              "noLogoBox": {
+                "x": 0.0,
+                "y": 0.033333,
+                "w": 1.0,
+                "h": 0.360902
+              },
+              "valign": "top",
               "gap": 0.01,
               "items": [
                 {
@@ -543,7 +557,7 @@
                   "role": "display",
                   "weight": 700,
                   "size": {
-                    "max": 0.11648,
+                    "max": 0.112,
                     "min": 0.05
                   },
                   "color": "text",
@@ -551,6 +565,7 @@
                   "lineHeight": 1.04
                 }
               ],
+              "logoAvoid": "top",
               "align": "center"
             },
             {

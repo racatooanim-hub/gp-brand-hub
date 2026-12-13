@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormatItem, PostData, Template } from "@gp/core";
 import { FILES, localAssetUrl } from "../api";
 import { useBrand } from "../context";
-import { drawPost, useImageMap } from "./browser";
+import { drawPost, useDecorVersion, useImageMap } from "./browser";
 
 /** Квадратный формат шаблона, а если его нет, самый близкий к квадрату. */
 function squareFormat(formats: FormatItem[], t: Template): FormatItem | null {
@@ -18,6 +18,7 @@ function imageUrls(data: PostData): Record<string, string> {
   };
   add(data.backgroundAssetId);
   add(data.partnerLogo);
+  for (const ex of data.extras ?? []) add(ex.assetId);
   for (const v of Object.values(data.fields ?? {})) if (v && typeof v === "object" && "assetId" in v) add(v.assetId);
   return urls;
 }
@@ -40,6 +41,7 @@ interface Props {
 /** Готовый пост в квадрате: средняя иконка для списков черновиков и экспортов. */
 export function PostThumb({ template, data, logos, ready, size = 96, label }: Props) {
   const brand = useBrand();
+  const decorVer = useDecorVersion();
   const ref = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLSpanElement>(null);
   // Рисуем, только когда миниатюра доезжает до экрана: черновиков бывают десятки
@@ -68,7 +70,7 @@ export function PostThumb({ template, data, logos, ready, size = 96, label }: Pr
     return () => {
       alive = false;
     };
-  }, [visible, ready, loaded, logosLoaded, format, brand.tokens, template, data, images, logos, size]);
+  }, [visible, ready, loaded, logosLoaded, format, brand.tokens, template, data, images, logos, size, decorVer]);
 
   return (
     <span ref={box} className="post-thumb" style={{ width: size, height: size }}>

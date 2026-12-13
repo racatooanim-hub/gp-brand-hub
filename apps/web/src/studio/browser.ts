@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { renderPost, type BrandTokens, type FormatItem, type Lang, type MotionConfig, type PostData, type RenderEnv, type Template } from "@gp/core";
-import { logoPngUrl, type BrandBundle } from "../api";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { renderPost, type BrandTokens, type DecorItem, type FormatItem, type Lang, type MotionConfig, type PostData, type RenderEnv, type Template } from "@gp/core";
+import { FILES, localAssetUrl, logoPngUrl, type BrandBundle } from "../api";
 
 export const env: RenderEnv = {
   createCanvas(w, h) {
@@ -64,6 +64,41 @@ export function useImageMap(urls: Record<string, string>): Record<string, HTMLIm
   return map;
 }
 
+// ── Общий набор абстракций (brand/decor.json): грузим один раз и отдаём любому холсту ──
+let decorKit: DecorItem[] = [];
+let decorImages: Record<string, HTMLImageElement | undefined> = {};
+let decorVersion = 0;
+const decorSubs = new Set<() => void>();
+const bump = () => {
+  decorVersion++;
+  decorSubs.forEach((f) => f());
+};
+
+export function setDecorKit(items: DecorItem[]) {
+  if (JSON.stringify(items) === JSON.stringify(decorKit)) return;
+  decorKit = items;
+  bump();
+  for (const it of items) {
+    if (decorImages[it.assetId]) continue;
+    const url = localAssetUrl(it.assetId, "image.webp") ?? `${FILES}/library/${it.assetId}/image.webp`;
+    void loadImage(url).then((img) => {
+      decorImages = { ...decorImages, [it.assetId]: img };
+      bump();
+    });
+  }
+}
+
+/** Меняется, когда набор абстракций или его картинки обновились: по нему холсты перерисовываются */
+export function useDecorVersion(): number {
+  return useSyncExternalStore(
+    (cb) => {
+      decorSubs.add(cb);
+      return () => void decorSubs.delete(cb);
+    },
+    () => decorVersion,
+  );
+}
+
 export function logoUrls(brand: BrandBundle): Record<string, string> {
   const out: Record<string, string> = {};
   for (const l of brand.logos.items) if (l.file) out[l.id] = logoPngUrl(l.id);
@@ -96,7 +131,7 @@ export function drawPost(canvas: HTMLCanvasElement, a: DrawArgs) {
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, pw, ph);
-  return renderPost(ctx, env, a);
+  return renderPost(ctx, env, { ...a, decor: decorKit, images: { ...decorImages, ...a.images } });
 }
 
 export function canvasBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {

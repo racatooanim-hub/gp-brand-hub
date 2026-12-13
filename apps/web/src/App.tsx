@@ -6,6 +6,7 @@ import { useConfirm } from "./confirm";
 import { BrandCtx, DesignerCtx } from "./context";
 import { Aurora } from "./components/Aurora";
 import { useConnected, useLive } from "./live";
+import { setDecorKit } from "./studio/browser";
 import { useBrandTheme } from "./theme";
 import { AssetsPage } from "./pages/AssetsPage";
 import { BrandPage } from "./pages/BrandPage";
@@ -39,6 +40,10 @@ export function App() {
   const { data: brand, error } = useLive("brand", fetchBrand);
   const [designer, setDesigner] = useState(() => localStorage.getItem("gp-designer") === "1");
   useBrandTheme(brand?.tokens);
+
+  useEffect(() => {
+    setDecorKit(brand?.decor?.items ?? []);
+  }, [brand?.decor]);
 
   useEffect(() => {
     localStorage.setItem("gp-designer", designer ? "1" : "0");

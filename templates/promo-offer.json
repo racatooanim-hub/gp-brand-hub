@@ -110,7 +110,8 @@
               "maxLines": 3,
               "lineHeight": 1.04
             }
-          ]
+          ],
+          "logoAvoid": "top"
         },
         {
           "type": "stack",
@@ -205,7 +206,8 @@
               "maxLines": 3,
               "lineHeight": 1.04
             }
-          ]
+          ],
+          "logoAvoid": "top"
         },
         {
           "type": "stack",
@@ -266,7 +268,7 @@
             "x": 0.503704,
             "y": 0.6,
             "w": 0.496296,
-            "h": 0.222917
+            "h": 0.4
           },
           "abs": true,
           "anchor": "bottom-right"
@@ -300,7 +302,8 @@
               "maxLines": 3,
               "lineHeight": 1.04
             }
-          ]
+          ],
+          "logoAvoid": "top"
         },
         {
           "type": "stack",
@@ -401,7 +404,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "top"
             },
             {
               "type": "stack",
@@ -496,7 +500,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "top"
             },
             {
               "type": "stack",
@@ -557,7 +562,7 @@
                 "x": 0.503704,
                 "y": 0.6,
                 "w": 0.496296,
-                "h": 0.222917
+                "h": 0.4
               },
               "abs": true,
               "anchor": "bottom-right"
@@ -591,7 +596,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "top"
             },
             {
               "type": "stack",
@@ -710,7 +716,8 @@
                   "color": "text",
                   "maxLines": 2
                 }
-              ]
+              ],
+              "logoAvoid": "bottom"
             },
             {
               "type": "logo",
@@ -786,7 +793,8 @@
                   "color": "text",
                   "maxLines": 2
                 }
-              ]
+              ],
+              "logoAvoid": "bottom"
             },
             {
               "type": "logo",
@@ -807,49 +815,69 @@
               "type": "object",
               "field": "model",
               "box": {
-                "x": 0.296296,
-                "y": 0.146875,
-                "w": 0.703704,
-                "h": 0.294792
+                "x": 0.0,
+                "y": 0.6,
+                "w": 1.0,
+                "h": 0.4
               },
               "abs": true,
-              "anchor": "bottom-right"
+              "anchor": "bottom"
             },
             {
               "type": "stack",
               "box": {
                 "x": 0.0,
-                "y": 0.305263,
+                "y": 0.07218,
                 "w": 1.0,
-                "h": 0.694737
+                "h": 0.288722
               },
-              "valign": "bottom",
-              "gap": 0.008,
+              "noLogoBox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 0.360902
+              },
+              "valign": "top",
+              "gap": 0.01,
               "items": [
                 {
                   "field": "title",
                   "role": "display",
                   "weight": 700,
                   "size": {
-                    "max": 0.07,
-                    "min": 0.045
+                    "max": 0.1008,
+                    "min": 0.05
                   },
                   "color": "text",
-                  "maxLines": 2,
-                  "lineHeight": 1.05,
-                  "gapAfter": 0.012
-                },
+                  "maxLines": 3,
+                  "lineHeight": 1.04
+                }
+              ],
+              "logoAvoid": "top"
+            },
+            {
+              "type": "stack",
+              "box": {
+                "x": 0.0,
+                "y": 0.371429,
+                "w": 1.0,
+                "h": 0.628571
+              },
+              "valign": "top",
+              "gap": 0.008,
+              "items": [
                 {
                   "field": "value",
                   "role": "display",
                   "weight": 900,
                   "size": {
-                    "max": 0.3,
+                    "max": 0.34,
                     "min": 0.07
                   },
                   "color": "accent",
                   "maxLines": 2,
-                  "lineHeight": 0.92
+                  "lineHeight": 0.95,
+                  "gapAfter": 0.0
                 },
                 {
                   "field": "unit",

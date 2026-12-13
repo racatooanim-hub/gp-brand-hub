@@ -1,10 +1,14 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { colorFamily, contrastPairs, hexToRgb, isHex, rgbToCmyk, type BrandTokens } from "@gp/core";
+import { colorFamily, contrastPairs, DECOR_SLOT_TITLES, hexToRgb, isHex, rgbToCmyk, type BrandTokens, type DecorItem } from "@gp/core";
 import { STATIC, assetUrl, brandFileUrl, fetchAssets, fetchChanges, logoPngUrl, putFile, type LogoItem } from "../api";
 import { GlassCube } from "../components/GlassCube";
 import { CornerDemo, MaterialDemo } from "../components/MaterialDemo";
 import { useBrand, useDesigner } from "../context";
+import { moveInList, useDragReorder } from "../dnd";
 import { FileEditor } from "../components/FileEditor";
+import { Seg, Toggle } from "../components/ui";
+import { SlotGrid } from "../components/SlotGrid";
+import { AssetPicker } from "../studio/AssetPicker";
 import { useLive } from "../live";
 import { useToast } from "../toast";
 
@@ -15,6 +19,7 @@ const SECTIONS = [
   ["type", "Типографика"],
   ["shape", "Сетка и формы"],
   ["materials", "Материалы"],
+  ["decor", "Абстракции"],
   ["three-d", "3D и иллюстрации"],
   ["icons", "Иконки"],
   ["voice", "Тон"],
@@ -89,6 +94,7 @@ export function BrandPage() {
       <Typography />
       <Shape />
       <Materials />
+      <DecorSection />
 
       <Section id="three-d" title="3D и иллюстрации" hint="Стиль 3D-объектов, правила света и ракурса.">
         <p className="placeholder">Появится после утверждения 3D-стиля. Готовые объекты уже можно складывать в «Ассеты» → «3D-объекты».</p>
@@ -455,6 +461,94 @@ function Materials() {
           </dl>
         </div>
       </div>
+    </Section>
+  );
+}
+
+// ── Абстракции (общий набор для постов) ──────────────────────────────────────
+const newDecorId = () => Math.random().toString(36).slice(2, 8);
+
+function DecorSection() {
+  const brand = useBrand();
+  const designer = useDesigner();
+  const toast = useToast();
+  const [picker, setPicker] = useState(false);
+  const [items, setItems] = useState<DecorItem[]>(brand.decor?.items ?? []);
+  const dirty = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (!dirty.current) setItems(brand.decor?.items ?? []);
+  }, [brand.decor]);
+
+  const commit = (next: DecorItem[]) => {
+    dirty.current = true;
+    setItems(next);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      putFile("decor", { note: brand.decor?.note, items: next })
+        .then(() => { dirty.current = false; })
+        .catch((e: Error) => { dirty.current = false; toast(e.message, "error"); });
+    }, 350);
+  };
+
+  const patch = (id: string, p: Partial<DecorItem>) => commit(items.map((i) => (i.id === id ? { ...i, ...p } : i)));
+  const remove = (id: string) => commit(items.filter((i) => i.id !== id));
+  const add = (assetId: string | null) => {
+    setPicker(false);
+    if (assetId) commit([...items, { id: newDecorId(), assetId, slot: "tr", size: 0.5, layer: "back" }]);
+  };
+  const dnd = useDragReorder((from, to) => commit(moveInList(items, from, to)), designer);
+
+  return (
+    <Section
+      id="decor"
+      title="Абстракции"
+      hint={brand.decor?.note ?? "Общий набор абстрактных элементов: они встают в одни и те же места во всех постах серии (сетка 3 на 3 по холсту). В посте каждый элемент можно выключить или сдвинуть."}
+    >
+      {items.length === 0 && <p className="placeholder">Пока пусто. Загрузите абстрактные элементы в «Ассеты» → «Абстрактные элементы» и добавьте их здесь{designer ? "" : " (нужен режим дизайнера)"}.</p>}
+      {items.map((it, i) => {
+        const p = dnd.item(i);
+        return (
+          <div key={it.id} {...p} className={`xrow ${p.className} ${it.enabled === false ? "off" : ""}`}>
+            <div className="xrow-head">
+              <img src={assetUrl(it.assetId)} alt="" />
+              {designer ? <input value={it.title ?? ""} placeholder="Название" onChange={(e) => patch(it.id, { title: e.target.value })} /> : <strong>{it.title || "Абстракция"}</strong>}
+              {designer && (
+                <>
+                  <input type="checkbox" className="sw" checked={it.enabled !== false} onChange={(e) => patch(it.id, { enabled: e.target.checked })} aria-label="Включена" title="Показывать в постах" />
+                  <button className="btn ghost small" onClick={() => remove(it.id)}>Убрать</button>
+                </>
+              )}
+            </div>
+            {designer ? (
+              <div className="xrow-body">
+                <SlotGrid value={it.slot} onChange={(slot) => patch(it.id, { slot })} />
+                <div className="xrow-side">
+                  <div className="ff">
+                    <div className="ff-head"><span className="ff-label">Размер</span><span className="ff-value">{Math.round(it.size * 100)}%</span></div>
+                    <input type="range" min={0.1} max={2} step={0.01} value={it.size} onChange={(e) => patch(it.id, { size: Number(e.target.value) })} />
+                  </div>
+                  <div className="ff">
+                    <div className="ff-head"><span className="ff-label">Прозрачность</span><span className="ff-value">{Math.round((it.opacity ?? 1) * 100)}%</span></div>
+                    <input type="range" min={0.1} max={1} step={0.05} value={it.opacity ?? 1} onChange={(e) => patch(it.id, { opacity: Number(e.target.value) })} />
+                  </div>
+                  <Seg value={it.layer ?? "back"} options={[["back", "Под текстом"], ["front", "Поверх"]]} onChange={(v) => patch(it.id, { layer: v as "back" | "front" })} />
+                  <Toggle label="Отразить" checked={!!it.flip} onChange={(flip) => patch(it.id, { flip })} />
+                </div>
+              </div>
+            ) : (
+              <small className="ff-hint">{DECOR_SLOT_TITLES[it.slot]}, {Math.round(it.size * 100)}%{it.layer === "front" ? ", поверх текста" : ""}{it.enabled === false ? ", выкл." : ""}</small>
+            )}
+          </div>
+        );
+      })}
+      {designer && !STATIC && (
+        <div className="xrow-add">
+          <button className="btn" onClick={() => setPicker(true)}>+ Добавить из ассетов</button>
+        </div>
+      )}
+      {picker && <AssetPicker title="Абстрактный элемент" category="abstract" formatIds={[]} value={null} onPick={add} onClose={() => setPicker(false)} />}
     </Section>
   );
 }

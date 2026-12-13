@@ -91,7 +91,8 @@
               "maxLines": 3,
               "lineHeight": 1.04
             }
-          ]
+          ],
+          "logoAvoid": "top"
         },
         {
           "type": "logo",
@@ -150,7 +151,8 @@
               "maxLines": 3,
               "lineHeight": 1.04
             }
-          ]
+          ],
+          "logoAvoid": "top"
         },
         {
           "type": "logo",
@@ -209,7 +211,8 @@
               "maxLines": 3,
               "lineHeight": 1.04
             }
-          ]
+          ],
+          "logoAvoid": "top"
         },
         {
           "type": "logo",
@@ -274,7 +277,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "top"
             },
             {
               "type": "logo",
@@ -333,7 +337,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "top"
             },
             {
               "type": "logo",
@@ -392,7 +397,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "top"
             },
             {
               "type": "logo",
@@ -451,7 +457,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "bottom"
             },
             {
               "type": "logo",
@@ -504,7 +511,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "bottom"
             },
             {
               "type": "logo",
@@ -557,7 +565,8 @@
                   "maxLines": 3,
                   "lineHeight": 1.04
                 }
-              ]
+              ],
+              "logoAvoid": "bottom"
             },
             {
               "type": "logo",

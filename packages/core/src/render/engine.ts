@@ -9,6 +9,10 @@ import {
   type Align,
   type AssetRef,
   type Box,
+  type DecorItem,
+  type DecorSlot,
+  type ExtraImage,
+  type LogoPos,
   type Element,
   type FieldDef,
   type Issue,
@@ -258,6 +262,65 @@ function place(box: Box, base: Rect): Rect {
   return { x: base.x + box.x * base.w, y: base.y + box.y * base.h, w: box.w * base.w, h: box.h * base.h };
 }
 
+const SLOT_POS: Record<DecorSlot, ["l" | "c" | "r", "t" | "m" | "b"]> = {
+  tl: ["l", "t"], tc: ["c", "t"], tr: ["r", "t"], ml: ["l", "m"], c: ["c", "m"], mr: ["r", "m"], bl: ["l", "b"], bc: ["c", "b"], br: ["r", "b"],
+};
+
+/** Картинка в слоте 3 на 3 (крайние слоты чуть уходят за край) или в свободной точке. Размер: ширина в долях холста. */
+function drawPlaced(
+  ctx: Ctx,
+  env: RenderEnv,
+  img: any,
+  W: number,
+  H: number,
+  o: { slot?: DecorSlot; size: number; x?: number; y?: number; bleed?: number; rotate?: number; flip?: boolean; opacity?: number },
+) {
+  const b = opaqueBounds(env, img);
+  const iw = b?.w ?? img.width ?? img.naturalWidth;
+  const ih = b?.h ?? img.height ?? img.naturalHeight;
+  if (!iw || !ih) return;
+  const w = o.size * W;
+  const h = (w * ih) / iw;
+  const bleed = o.bleed ?? 0.18;
+  let x: number;
+  let y: number;
+  if (o.slot) {
+    const [col, row] = SLOT_POS[o.slot];
+    x = col === "l" ? -bleed * w : col === "r" ? W - w + bleed * w : (W - w) / 2;
+    y = row === "t" ? -bleed * h : row === "b" ? H - h + bleed * h : (H - h) / 2;
+  } else {
+    x = (o.x ?? 0.5) * W - w / 2;
+    y = (o.y ?? 0.5) * H - h / 2;
+  }
+  ctx.save();
+  if (o.opacity != null) ctx.globalAlpha = Math.max(0, Math.min(1, o.opacity));
+  ctx.translate(x + w / 2, y + h / 2);
+  if (o.rotate) ctx.rotate((o.rotate * Math.PI) / 180);
+  if (o.flip) ctx.scale(-1, 1);
+  if (b) ctx.drawImage(img, b.x, b.y, b.w, b.h, -w / 2, -h / 2, w, h);
+  else ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+
+/** Абстракции набора и картинки поста одного слоя: набор первым, свои картинки поверх него */
+function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number, H: number, front: boolean) {
+  const { data, template } = input;
+  if (template.solidBg && !template.noDecor && data.decorOn !== false) {
+    for (const it of (input.decor ?? []) as DecorItem[]) {
+      const ov = data.decor?.[it.id];
+      if (it.enabled === false || ov?.on === false) continue;
+      if ((it.layer ?? "back") !== (front ? "front" : "back")) continue;
+      const img = input.images[it.assetId];
+      if (img) drawPlaced(ctx, env, img, W, H, { slot: ov?.slot ?? it.slot, size: ov?.size ?? it.size, bleed: it.bleed, rotate: it.rotate, flip: it.flip, opacity: it.opacity });
+    }
+  }
+  for (const ex of (data.extras ?? []) as ExtraImage[]) {
+    if (!!ex.front !== front) continue;
+    const img = input.images[ex.assetId];
+    if (img) drawPlaced(ctx, env, img, W, H, { slot: ex.slot, x: ex.x, y: ex.y, size: ex.size, rotate: ex.rotate, flip: ex.flip, opacity: ex.opacity });
+  }
+}
+
 export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): RenderResult {
   const { template, format, lang, data } = input;
   // Плоский фон: палитра берётся из выбранного цвета (по умолчанию чёрный)
@@ -301,6 +364,8 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   }
   const grainOn = data.grainOn !== false;
   if (grainOn) drawNoise(ctx, env, { x: 0, y: 0, w: W, h: H }, brand.effects.grain, px);
+
+  drawLayerImages(ctx, env, input, W, H, false);
 
   const layouts = template.compositions?.find((c) => c.id === data.composition)?.layouts ?? template.layouts;
   const layout = layouts[format.id] ?? layouts[layoutClassOf(format)] ?? template.layouts[format.id] ?? template.layouts[layoutClassOf(format)];
@@ -418,7 +483,11 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       }
 
       case "logo": {
-        const r = place(el.box, baseFor(el.parent));
+        const r0 = place(el.box, baseFor(el.parent));
+        // Угол логотипа: размер из раскладки, место и выравнивание по углу безопасной зоны
+        const corner: LogoPos = theme ? data.logoPos ?? "tl" : "tl";
+        const r: Rect = corner === "tl" ? r0 : { x: corner.endsWith("l") ? safe.x : safe.x + safe.w - r0.w, y: corner[0] === "t" ? safe.y : safe.y + safe.h - r0.h, w: r0.w, h: r0.h };
+        const lAlign = corner === "tl" ? el.align : corner.endsWith("l") ? "left" : "right";
         // Логотип GamePush и, если выбран, логотип партнёра через тонкий разделитель
         const own = data.logoOn === false ? undefined : (theme && input.logos[theme.logo]) || input.logos[el.item];
         const partner = !el.parent && data.partnerLogo ? input.images[data.partnerLogo] : undefined;
@@ -433,7 +502,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         if (!pieces.length) break;
         const gap = r.h * 0.45;
         const total = pieces.reduce((a, p) => a + p.w, 0) + (pieces.length - 1) * gap * 2;
-        let x = el.align === "right" ? r.x + r.w - total : el.align === "center" ? r.x + (r.w - total) / 2 : r.x;
+        let x = lAlign === "right" ? r.x + r.w - total : lAlign === "center" ? r.x + (r.w - total) / 2 : r.x;
         pieces.forEach((p, i) => {
           if (i > 0) {
             ctx.save();
@@ -550,7 +619,23 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
 
       case "stack": {
         const logoHidden = data.logoOn === false && !data.partnerLogo;
-        const box = place(el.noLogoBox && logoHidden ? el.noLogoBox : el.box, baseFor(el.parent));
+        let sb = el.noLogoBox && logoHidden ? el.noLogoBox : el.box;
+        if (theme && el.logoAvoid && !logoHidden) {
+          // Блок уступает место логотипу: заголовок сверху поднимается или сужается, нижний блок поднимается над логотипом
+          const corner: LogoPos = data.logoPos ?? "tl";
+          const lg = layout.elements.find((e) => e.type === "logo");
+          const lr = lg ? place(lg.box, safe) : null;
+          if (el.logoAvoid === "top" && corner !== "tl") {
+            const nb = el.noLogoBox ?? el.box;
+            if (corner === "tr" && lr) {
+              // Логотип справа сверху: блок занимает полосу под логотипом на всю ширину,
+              // сужать его не нужно — вертикально они не пересекаются.
+              const top = (lr.y - safe.y + lr.h + 8) / safe.h;
+              sb = nb.y < top ? { ...nb, y: top, h: Math.max(0.05, nb.y + nb.h - top) } : nb;
+            } else sb = nb;
+          } else if (el.logoAvoid === "bottom" && corner[0] === "b" && lr) sb = { ...el.box, h: el.box.h - (lr.h + 24) / safe.h };
+        }
+        const box = place(sb, baseFor(el.parent));
         const align = (template.alignOptions?.includes(data.align as Align) ? data.align : null) ?? el.align ?? template.defaultAlign ?? "left";
         // Светлое стекло: цвета по умолчанию («текст» и «приглушённый») меняем на тёмные
         const onLight = el.parent === "card" && !!card && data.glassOn !== false && data.glassTone === "light";
@@ -561,6 +646,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     }
   }
 
+  drawLayerImages(ctx, env, input, W, H, true);
   return { issues };
 }
 

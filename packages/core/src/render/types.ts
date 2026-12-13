@@ -62,7 +62,7 @@ export type Element =
   | { type: "image"; field: string; box: Box; parent?: "card"; radius?: "none" | "s" | "m" | "l" | "xl"; abs?: boolean; /** Верх картинки плавно уходит в фон: доля высоты (0..1) */ fadeTop?: number; /** Низ картинки плавно уходит в фон: доля высоты (0..1) */ fadeBottom?: number }
   /** Плоская плашка или линия: панель под иллюстрацией, подчёркивание, разделитель */
   | { type: "rect"; box: Box; parent?: "card"; abs?: boolean; /** Ключ палитры или HEX */ color: string; alpha?: number; radius?: "none" | "s" | "m" | "l" | "xl" }
-  | { type: "stack"; box: Box; /** Рамка, когда логотип выключен: заголовок поднимается на его место */ noLogoBox?: Box; parent?: "card"; valign: "top" | "middle" | "bottom"; gap: number; align?: Align; items: TextItem[] }
+  | { type: "stack"; box: Box; /** Рамка, когда логотип выключен: заголовок поднимается на его место */ noLogoBox?: Box; /** Как блок уступает место логотипу в углу: top (сверху) или bottom (снизу) */ logoAvoid?: "top" | "bottom"; parent?: "card"; valign: "top" | "middle" | "bottom"; gap: number; align?: Align; items: TextItem[] }
   | { type: "badge"; field: string; box: Box; parent?: "card"; size: number; align?: "left" | "center" }
   | { type: "logo"; item: string; box: Box; parent?: "card"; align?: "left" | "right" | "center" };
 
@@ -93,6 +93,8 @@ export interface Template {
   accent?: boolean;
   /** Плоский фон одного из трёх цветов (data.bgColor, по умолчанию чёрный) вместо эффектов и стекла */
   solidBg?: boolean;
+  /** true: абстракции общего набора в этом шаблоне не показываются */
+  noDecor?: boolean;
   /** Варианты композиции: свои раскладки на тот же набор полей. Первый совпадает с layouts */
   compositions?: { id: string; title: string; layouts: Partial<Record<LayoutClass | string, Layout>> }[];
   visual: { background: { category: string; tags?: string[] }; prompt?: string };
@@ -128,6 +130,14 @@ export interface PostData {
   align: Align | null;
   /** Выбранная композиция (id из template.compositions), по умолчанию первая */
   composition?: string;
+  /** Угол логотипа (по умолчанию слева сверху). Только для шаблонов с плоским фоном */
+  logoPos?: LogoPos;
+  /** Абстракции общего набора: false выключает все, по умолчанию включены */
+  decorOn?: boolean;
+  /** Правки отдельных абстракций набора в этом посте */
+  decor?: Record<string, DecorOverride>;
+  /** Дополнительные картинки этого поста */
+  extras?: ExtraImage[];
   /** Цвет плоского фона для шаблонов с solidBg: по умолчанию dark (чёрный) */
   bgColor?: BgColor;
   /** Фон без картинки: null или не задан — из brand.effects.background */
@@ -155,6 +165,64 @@ export interface PostData {
 }
 
 export type BgColor = "dark" | "light" | "green";
+
+/** Угол безопасной зоны, в котором стоит логотип GamePush */
+export type LogoPos = "tl" | "tr" | "bl" | "br";
+export const LOGO_POSITIONS: { id: LogoPos; title: string }[] = [
+  { id: "tl", title: "Сверху слева" },
+  { id: "tr", title: "Сверху справа" },
+  { id: "bl", title: "Снизу слева" },
+  { id: "br", title: "Снизу справа" },
+];
+
+/** Места, где абстракции и картинки встают автоматически: сетка 3 на 3 по краям и центру холста */
+export type DecorSlot = "tl" | "tc" | "tr" | "ml" | "c" | "mr" | "bl" | "bc" | "br";
+export const DECOR_SLOTS: DecorSlot[] = ["tl", "tc", "tr", "ml", "c", "mr", "bl", "bc", "br"];
+export const DECOR_SLOT_TITLES: Record<DecorSlot, string> = {
+  tl: "Верх слева", tc: "Верх по центру", tr: "Верх справа", ml: "Слева", c: "Центр", mr: "Справа", bl: "Низ слева", bc: "Низ по центру", br: "Низ справа",
+};
+
+/** Абстрактный элемент общего набора бренда (brand/decor.json): одинаково размещается во всех постах */
+export interface DecorItem {
+  id: string;
+  title?: string;
+  assetId: string;
+  slot: DecorSlot;
+  /** Ширина в долях ширины холста */
+  size: number;
+  opacity?: number;
+  layer?: "back" | "front";
+  flip?: boolean;
+  rotate?: number;
+  /** Какая доля элемента выходит за край холста у крайних слотов (по умолчанию 0.18) */
+  bleed?: number;
+  enabled?: boolean;
+}
+
+/** Правка абстракции в одном посте */
+export interface DecorOverride {
+  on?: boolean;
+  slot?: DecorSlot;
+  size?: number;
+}
+
+/** Дополнительная картинка поста: модель, абстракция, фото. Встаёт в слот или свободно (x, y) */
+export interface ExtraImage {
+  id: string;
+  assetId: string;
+  /** Слот: автоматическое место. Без слота картинка стоит по центру x, y */
+  slot?: DecorSlot;
+  /** Центр в долях холста (если нет слота) */
+  x: number;
+  y: number;
+  /** Ширина в долях ширины холста */
+  size: number;
+  rotate?: number;
+  flip?: boolean;
+  opacity?: number;
+  /** Поверх текста (по умолчанию под текстом) */
+  front?: boolean;
+}
 
 export type Severity = "warn" | "error";
 
@@ -198,6 +266,8 @@ export interface RenderInput {
   /** Загруженные логотипы по id версии из logos.json */
   logos: Record<string, ImageLike | undefined>;
   assets: Record<string, AssetInfo | undefined>;
+  /** Общий набор абстракций бренда (brand/decor.json) */
+  decor?: DecorItem[];
   /** Масштаб пикселей относительно размера формата */
   scale?: number;
   /** Положение анимированного фона-пятен, 0..1 (для кадров анимации) */

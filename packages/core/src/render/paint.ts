@@ -656,7 +656,7 @@ export function opaqueBounds(env: { createCanvas(w: number, h: number): any }, i
       if (x1 >= x0 && y1 >= y0 && (x1 - x0 + 1 < sw * 0.97 || y1 - y0 + 1 < sh * 0.97)) {
         const pad = 0.012 * Math.max(sw, sh);
         const bx = Math.max(0, x0 - pad), by = Math.max(0, y0 - pad);
-        const bx1 = Math.min(sw, x1 + 1 + pad), by1 = Math.min(sh, y1 + 1 + pad);
+        const bx1 = Math.min(sw, x1 + 1 + pad), by1 = Math.min(sh, y1 + 1);
         out = { x: (bx / sw) * iw, y: (by / sh) * ih, w: ((bx1 - bx) / sw) * iw, h: ((by1 - by) / sh) * ih };
       }
     }

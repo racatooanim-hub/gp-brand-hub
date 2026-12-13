@@ -220,7 +220,7 @@ async function route(method: string, url: URL, init: RequestInit | undefined): P
   // ── Бренд
   if (method === "PUT" && (r = m(/^\/api\/brand\/file\/([^/]+)$/))) {
     const key = r[1];
-    if (!["tokens", "glossary", "voice", "formats", "logos", "motion"].includes(key)) return fail("Неизвестный файл бренда", 404);
+    if (!["tokens", "glossary", "voice", "formats", "logos", "motion", "decor"].includes(key)) return fail("Неизвестный файл бренда", 404);
     let { content } = await body();
     if (key !== "voice" && typeof content === "string") {
       try {

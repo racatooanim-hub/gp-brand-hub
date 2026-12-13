@@ -776,3 +776,33 @@ input:focus, select:focus, textarea:focus { border-color: color-mix(in srgb, var
 .picker-grid .asset-info { padding: 10px 14px 12px; flex: none; }
 .picker-grid .asset-card.picked::after { content: "Выбрано"; position: absolute; top: 10px; right: 10px; padding: 3px 10px; border-radius: 999px; background: var(--c-primary); color: #031003; font-size: 11px; font-weight: 700; }
 .picker-grid .asset-card { position: relative; }
+
+/* ── Слоты на холсте (абстракции, доп. картинки) и угол логотипа ── */
+.slot-grid { display: grid; grid-template-columns: repeat(3, 22px); grid-auto-rows: 22px; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0,0,0,.35); width: max-content; }
+.slot-grid button { border: 1px solid transparent; border-radius: 6px; padding: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.slot-grid button::before { content: ""; width: 7px; height: 7px; border-radius: 3px; background: color-mix(in srgb, var(--c-text) 30%, transparent); }
+.slot-grid button:hover { border-color: color-mix(in srgb, var(--lime) 55%, transparent); }
+.slot-grid button.on { background: color-mix(in srgb, var(--lime) 18%, transparent); border-color: var(--lime); }
+.slot-grid button.on::before { background: var(--lime); }
+.slot-grid button:focus-visible { outline: 2px solid var(--lime); outline-offset: 1px; }
+
+.corner-grid { display: grid; grid-template-columns: repeat(2, 22px); grid-auto-rows: 22px; gap: 3px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0,0,0,.35); width: max-content; }
+.corner-grid button { border: 1px solid transparent; border-radius: 6px; padding: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.corner-grid button::before { content: ""; width: 9px; height: 7px; border-radius: 2px; background: color-mix(in srgb, var(--c-text) 30%, transparent); }
+.corner-grid button:hover { border-color: color-mix(in srgb, var(--lime) 55%, transparent); }
+.corner-grid button.on { background: color-mix(in srgb, var(--lime) 18%, transparent); border-color: var(--lime); }
+.corner-grid button.on::before { background: var(--lime); }
+.corner-grid button:focus-visible { outline: 2px solid var(--lime); outline-offset: 1px; }
+
+/* Строка абстракции или доп. картинки: миниатюра + название + настройки */
+.xrow { display: flex; flex-direction: column; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,.2); }
+.xrow.off > .xrow-head img, .xrow.off > .xrow-head strong { opacity: .4; }
+.xrow-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.xrow-head img { width: 36px; height: 36px; flex: none; object-fit: contain; border-radius: 8px; background: repeating-conic-gradient(rgba(255,255,255,.07) 0% 25%, rgba(0,0,0,.35) 0% 50%) 0 0 / 12px 12px; }
+.xrow-head strong { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xrow-head input { flex: 1; min-width: 0; font-size: 13px; padding: 6px 8px; border-radius: 8px; }
+.xrow-body { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.xrow-side { flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 10px; }
+.xrow-add { display: flex; flex-wrap: wrap; gap: 8px; }
+.xrow .segs { margin-top: -2px; }
+.xrow.dnd { cursor: grab; }
