@@ -1,10 +1,10 @@
 // Черновики и история экспорта: docs kind="draft"/"export".
-// Файлы экспорта лежат в R2 exports/<id>/<имя>; ZIP собирается fflate.
+// Файлы экспорта лежат в D1 exports/<id>/<имя>; ZIP собирается fflate.
 import { Hono } from "hono";
 import { zipSync } from "fflate";
 import { logChange } from "./changelog";
 import { safeRel } from "./files";
-import { getDoc, putDoc, delDoc, listDocs, type Env } from "./store";
+import { fileStore, getDoc, putDoc, delDoc, listDocs, type Env } from "./store";
 
 type Ctx = { Bindings: Env; Variables: { user: string } };
 
@@ -96,7 +96,7 @@ studio.post("/exports", async (c) => {
     while (used.has(name)) name = `_${name}`;
     used.add(name);
     const buf = await f.arrayBuffer();
-    await c.env.FILES.put(`exports/${id}/${name}`, buf, { httpMetadata: { contentType: f.type || "application/octet-stream" } });
+    await fileStore.put(c.env, `exports/${id}/${name}`, buf, f.type || "application/octet-stream");
     info.push({ name, size: buf.byteLength, format: fileMeta[f.name]?.format ?? "", lang: fileMeta[f.name]?.lang ?? "" });
   }
   const row: ExportRow = {
@@ -118,7 +118,7 @@ studio.delete("/exports/:id", async (c) => {
   const id = c.req.param("id");
   const row = await getDoc<ExportRow>(c.env, "export", id);
   if (!row) return c.json({ error: "Экспорт не найден" }, 404);
-  for (const f of row.files) await c.env.FILES.delete(`exports/${id}/${f.name}`).catch(() => {});
+  await fileStore.deletePrefix(c.env, `exports/${id}/`).catch(() => {});
   await delDoc(c.env, "export", id);
   await logChange(c.env, "exports", `Экспорт ${id} удалён из истории`, c.get("user"));
   return c.json({ ok: true });
@@ -129,8 +129,8 @@ studio.get("/exports/:id/zip", async (c) => {
   if (!row) return c.json({ error: "Экспорт не найден" }, 404);
   const entries: Record<string, Uint8Array> = {};
   for (const f of row.files) {
-    const obj = await c.env.FILES.get(`exports/${row.id}/${f.name}`);
-    if (obj) entries[f.name] = new Uint8Array(await obj.arrayBuffer());
+    const obj = await fileStore.get(c.env, `exports/${row.id}/${f.name}`);
+    if (obj) entries[f.name] = obj.bytes;
   }
   const zip = zipSync(entries, { level: 0 });
   const fname = encodeURIComponent(`${cleanName(row.name || row.templateId)}.zip`);
@@ -139,13 +139,13 @@ studio.get("/exports/:id/zip", async (c) => {
   });
 });
 
-/** Файлы экспорта: R2 exports/<id>/<имя>. */
+/** Файлы экспорта: D1 exports/<id>/<имя>. */
 export async function sendExportFile(env: Env, rel: string): Promise<Response> {
   const relSafe = safeRel(rel);
   if (!relSafe) return new Response("Недопустимый путь", { status: 400 });
-  const obj = await env.FILES.get(`exports/${relSafe}`);
+  const obj = await fileStore.get(env, `exports/${relSafe}`);
   if (!obj) return new Response("Not found", { status: 404 });
-  return new Response(obj.body, { headers: { "Content-Type": obj.httpMetadata?.contentType ?? "application/octet-stream", "Cache-Control": "no-cache" } });
+  return new Response(obj.bytes as unknown as BodyInit, { headers: { "Content-Type": obj.mime, "Cache-Control": "no-cache" } });
 }
 
 // ── Перевод (OpenAI, как на Node-сервере) ─────────────────────────────────────

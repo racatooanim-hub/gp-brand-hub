@@ -1,4 +1,4 @@
-// Облачная версия хаба: один Worker перед статикой (assets), D1 для данных, R2 для файлов.
+// Облачная версия хаба: один Worker перед статикой (assets), D1 и для данных, и для файлов.
 // Всё /api/*, /files/* и /seed/* проходит через воркер (run_worker_first в wrangler.jsonc):
 // сначала вход (cookie gpbh_session), потом роуты. Остальное отдаёт статика.
 import { Hono } from "hono";
@@ -58,10 +58,10 @@ app.use("*", async (c, next) => {
   const user = await sessionUser(c.req.raw, c.env);
   if (!user) return c.json({ error: "Нужно войти" }, 401);
   c.set("user", user);
-  // Ленивая схема и сид — только для API, файлам база не нужна
-  if (path.startsWith("/api/") || path.startsWith("/seed/")) {
+  // Ленивая схема: /files тоже читает D1 (загруженные файлы)
+  if (path.startsWith("/api/") || path.startsWith("/seed/") || path.startsWith("/files/")) {
     await ensureSchema(c.env);
-    await ensureSeed(c.env);
+    if (!path.startsWith("/files/")) await ensureSeed(c.env);
   }
   return next();
 });

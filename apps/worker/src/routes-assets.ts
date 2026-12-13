@@ -1,10 +1,11 @@
-// Ассеты: meta в docs kind="asset", файлы в R2 library/<id>/…
+// Ассеты: meta в docs kind="asset", файлы в D1 library/<id>/…
 // Загрузка принимает уже обработанные в браузере картинки (sharp в воркере нет):
-// multipart-поля original + image (webp) + preview (webp) + meta (JSON).
+// multipart-поля image (webp) + preview (webp) + meta (JSON). Оригинал не храним —
+// на бесплатном D1 место дороже, «Скачать исходник» отдаёт image.webp.
 import { Hono } from "hono";
 import { ASSET_CATEGORIES, ASSET_STATUSES, type AssetMeta, type AssetStatus } from "@gp/core";
 import { logChange } from "./changelog";
-import { getDoc, putDoc, listDocs, type Env } from "./store";
+import { fileStore, getDoc, putDoc, listDocs, type Env } from "./store";
 
 type Ctx = { Bindings: Env; Variables: { user: string } };
 
@@ -19,7 +20,6 @@ const slugify = (s: string) =>
 const cleanTags = (tags: unknown): string[] =>
   !Array.isArray(tags) ? [] : [...new Set(tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean))].slice(0, 30);
 
-const extOf = (name: string) => (name.split(".").pop() ?? "bin").toLowerCase();
 const newAssetId = (filename: string) => `${slugify(filename) || "asset"}-${crypto.getRandomValues(new Uint8Array(3)).reduce((s, b) => s + b.toString(16).padStart(2, "0"), "")}`;
 
 async function listAssets(env: Env): Promise<AssetMeta[]> {
@@ -32,11 +32,14 @@ assetsApi.get("/assets", async (c) => c.json(await listAssets(c.env)));
 
 assetsApi.post("/assets", async (c) => {
   const form = await c.req.parseBody();
-  const original = form["original"];
   const image = form["image"];
   const preview = form["preview"];
-  if (!(original instanceof File) || !(image instanceof File) || !(preview instanceof File)) {
-    return c.json({ error: "В облачной версии картинки обрабатываются в браузере: нужны поля original, image и preview" }, 400);
+  if (!(image instanceof File) || !(preview instanceof File)) {
+    return c.json({ error: "В облачной версии картинки обрабатываются в браузере: нужны поля image и preview" }, 400);
+  }
+  const [ib, pb] = await Promise.all([image.arrayBuffer(), preview.arrayBuffer()]);
+  if (ib.byteLength + pb.byteLength > 12 * 1024 * 1024) {
+    return c.json({ error: "Файл слишком большой для облака: после сжатия получилось больше 12 МБ. Уменьшите картинку и попробуйте снова." }, 413);
   }
   let meta: any = {};
   try {
@@ -44,12 +47,12 @@ assetsApi.post("/assets", async (c) => {
   } catch {
     return c.json({ error: "Некорректные метаданные" }, 400);
   }
-  const id = newAssetId(original.name);
-  const ext = extOf(original.name);
+  const origin = String(meta.source?.origin ?? meta.origin ?? image.name ?? "asset");
+  const id = newAssetId(origin);
   const now = new Date().toISOString();
   const doc: AssetMeta = {
     id,
-    name: String(meta.name ?? original.name.replace(/\.[^.]+$/, "")).slice(0, 120),
+    name: String(meta.name ?? origin.replace(/\.[^.]+$/, "")).slice(0, 120),
     category: CATEGORY_IDS.includes(meta.category) ? meta.category : "backgrounds",
     status: STATUS_IDS.includes(meta.status) ? meta.status : "approved",
     tags: cleanTags(meta.tags),
@@ -58,18 +61,16 @@ assetsApi.post("/assets", async (c) => {
     author: String(meta.author ?? "").trim().slice(0, 80),
     createdAt: now,
     updatedAt: now,
-    source: { type: "uploaded", origin: original.name },
-    original: `original.${ext}`,
+    source: { type: "uploaded", origin },
+    original: "image.webp",
     width: Number(meta.width) || 0,
     height: Number(meta.height) || 0,
     hasAlpha: !!meta.hasAlpha,
     dominant: typeof meta.dominant === "string" ? meta.dominant : "#808080",
-    bytes: original.size,
+    bytes: ib.byteLength,
   };
-  const [ob, ib, pb] = await Promise.all([original.arrayBuffer(), image.arrayBuffer(), preview.arrayBuffer()]);
-  await c.env.FILES.put(`library/${id}/original.${ext}`, ob, { httpMetadata: { contentType: original.type || "application/octet-stream" } });
-  await c.env.FILES.put(`library/${id}/image.webp`, ib, { httpMetadata: { contentType: "image/webp" } });
-  await c.env.FILES.put(`library/${id}/preview.webp`, pb, { httpMetadata: { contentType: "image/webp" } });
+  await fileStore.put(c.env, `library/${id}/image.webp`, ib, "image/webp");
+  await fileStore.put(c.env, `library/${id}/preview.webp`, pb, "image/webp");
   await putDoc(c.env, "asset", id, doc);
   await logChange(c.env, "assets", `Загружено: ${doc.name}`, c.get("user"));
   return c.json({ created: [doc], failed: [] }, 201);
@@ -93,7 +94,7 @@ assetsApi.patch("/assets/:id", async (c) => {
   return c.json(next);
 });
 
-/** «Корзина»: документ переезжает в kind asset-trash, файлы в R2 остаются. */
+/** «Корзина»: документ переезжает в kind asset-trash, файлы в D1 остаются. */
 assetsApi.delete("/assets/:id", async (c) => {
   const meta = await getAsset(c.env, c.req.param("id"));
   if (!meta) return c.json({ error: "Ассет не найден" }, 404);

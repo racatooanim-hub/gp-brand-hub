@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { DECOR_SLOTS, isHex, validateFormats, type FormatItem, type Template } from "@gp/core";
 import { diffPaths, logChange } from "./changelog";
 import { MIME, safeRel } from "./files";
-import { getDoc, putDoc, listDocs, type Env } from "./store";
+import { fileStore, getDoc, putDoc, listDocs, type Env } from "./store";
 
 const BRAND_FILES = {
   tokens: { json: true, title: "brand.json" },
@@ -117,8 +117,8 @@ brand.get("/logo/:id/png", async (c) => {
     });
   }
   const rel = safeRel(item.file);
-  const obj = rel ? await c.env.FILES.get(`brand/${rel}`) : null;
-  const res = obj ? new Response(obj.body) : rel ? await c.env.ASSETS.fetch(`http://assets/seed/files/brand/${rel}`) : null;
+  const obj = rel ? await fileStore.get(c.env, `brand/${rel}`) : null;
+  const res = obj ? new Response(obj.bytes as unknown as BodyInit) : rel ? await c.env.ASSETS.fetch(`http://assets/seed/files/brand/${rel}`) : null;
   if (!res || !res.ok) return c.json({ error: "Файл логотипа не найден" }, 404);
   const e = extOf(item.file);
   return new Response(res.body, {
@@ -131,7 +131,7 @@ brand.get("/logo/:id/png", async (c) => {
 });
 const extOf = (p: string) => p.split(".").pop()?.toLowerCase() ?? "";
 
-/** Загрузка файла версии логотипа: в R2 brand/logos/<id>.<ext>, ссылка в logos.json. */
+/** Загрузка файла версии логотипа: в D1 brand/logos/<id>.<ext>, ссылка в logos.json. */
 brand.post("/logos/:id", async (c) => {
   const id = c.req.param("id");
   const form = await c.req.parseBody();
@@ -145,7 +145,7 @@ brand.post("/logos/:id", async (c) => {
   if (!item) return c.json({ error: "Нет такой версии логотипа" }, 404);
 
   const rel = `logos/${id}.${e}`;
-  await c.env.FILES.put(`brand/${rel}`, await file.arrayBuffer(), { httpMetadata: { contentType: MIME[e] ?? "application/octet-stream" } });
+  await fileStore.put(c.env, `brand/${rel}`, await file.arrayBuffer(), MIME[e] ?? "application/octet-stream");
   item.file = rel;
   await putDoc(c.env, "brand", "logos", logos);
   await logChange(c.env, "logos", `Логотип «${id}»: загружен ${file.name}`, c.get("user"));

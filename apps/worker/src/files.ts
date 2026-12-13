@@ -1,5 +1,5 @@
-// Отдача файлов: сначала R2 (загруженное пользователями), затем файлы сборки (/seed/files/…).
-import type { Env } from "./store";
+// Отдача файлов: сначала D1 (загруженное пользователями), затем файлы сборки (/seed/files/…).
+import { fileStore, type Env } from "./store";
 
 export const MIME: Record<string, string> = {
   png: "image/png",
@@ -43,19 +43,18 @@ function cacheHeaders(url: URL, isJson: boolean): string {
   return url.searchParams.has("v") ? "public, max-age=31536000, immutable" : "no-cache";
 }
 
-/** GET /files/*: R2 → сборка. kind-префикс: library/<id>/<file>, brand/<rel>, exports/<id>/<name>. */
+/** GET /files/*: D1 → сборка. kind-префикс: library/<id>/<file>, brand/<rel>, exports/<id>/<name>. */
 export async function serveFile(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const rel = safeRel(url.pathname.replace(/^\/files\//, ""));
   if (!rel) return new Response("Недопустимый путь", { status: 400 });
 
-  const obj = await env.FILES.get(rel);
+  const obj = await fileStore.get(env, rel);
   if (obj) {
-    return new Response(obj.body, {
+    return new Response(obj.bytes as unknown as BodyInit, {
       headers: {
-        "Content-Type": MIME[ext(rel)] ?? "application/octet-stream",
+        "Content-Type": obj.mime || (MIME[ext(rel)] ?? "application/octet-stream"),
         "Cache-Control": cacheHeaders(url, ext(rel) === "json"),
-        ...(obj.httpEtag ? { ETag: obj.httpEtag } : {}),
       },
     });
   }
@@ -67,6 +66,7 @@ export async function serveFile(request: Request, env: Env): Promise<Response> {
   return new Response(res.body, { status: 200, headers });
 }
 
-export async function putFile(env: Env, key: string, body: ArrayBuffer | ReadableStream | string, contentType?: string): Promise<void> {
-  await env.FILES.put(key, body, contentType ? { httpMetadata: { contentType } } : undefined);
+export async function putFile(env: Env, key: string, body: ArrayBuffer | Uint8Array | string, contentType?: string): Promise<void> {
+  const bytes = typeof body === "string" ? new TextEncoder().encode(body) : body;
+  await fileStore.put(env, key, bytes, contentType ?? "application/octet-stream");
 }

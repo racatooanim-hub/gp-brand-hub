@@ -5,12 +5,41 @@ import app, { type CloudEnv } from "./index";
 
 type Row = { kind: string; id: string; data: string; updated_at: number };
 
+type FRow = { key: string; idx: number; data: ArrayBuffer };
+type MRow = { key: string; size: number; type: string; chunks: number; updated_at: number };
+
 function mockDb() {
   const rows = new Map<string, Row>();
+  const chunks = new Map<string, FRow>();
+  const metas = new Map<string, MRow>();
   const key = (kind: string, id: string) => `${kind}/${id}`;
+  const likeMatch = (key: string, bind: unknown) => key.startsWith(String(bind).replace(/[%\\]/g, ""));
+  const delWhereKey = (map: Map<string, { key: string }>, sql: string, binds: unknown[]) => {
+    let n = 0;
+    for (const k of [...map.keys()]) {
+      const hit = sql.includes("LIKE") ? likeMatch(map.get(k)!.key, binds[0]) : map.get(k)!.key === binds[0];
+      if (hit) {
+        map.delete(k);
+        n++;
+      }
+    }
+    return { meta: { changes: n } };
+  };
   const run = (sql: string, binds: unknown[]) => {
     sql = sql.trim();
     if (sql.startsWith("CREATE TABLE")) return { meta: { changes: 0 } };
+    if (sql.startsWith("INSERT INTO blobs")) {
+      const [k, idx, data] = binds;
+      chunks.set(`${k}#${idx}`, { key: String(k), idx: Number(idx), data: data as ArrayBuffer });
+      return { meta: { changes: 1 } };
+    }
+    if (sql.startsWith("INSERT OR REPLACE INTO blob_meta")) {
+      const [k, size, type, ch, u] = binds;
+      metas.set(String(k), { key: String(k), size: Number(size), type: String(type), chunks: Number(ch), updated_at: Number(u) });
+      return { meta: { changes: 1 } };
+    }
+    if (sql.startsWith("DELETE FROM blobs")) return delWhereKey(chunks, sql, binds);
+    if (sql.startsWith("DELETE FROM blob_meta")) return delWhereKey(metas, sql, binds);
     if (sql.startsWith("INSERT OR REPLACE") || sql.startsWith("INSERT OR IGNORE")) {
       const m = sql.match(/VALUES \('meta','seeded',\?,\?\)/);
       const [kind, id, data, updated_at] = m ? ["meta", "seeded", ...binds] : binds;
@@ -36,6 +65,16 @@ function mockDb() {
     throw new Error(`неизвестный SQL: ${sql}`);
   };
   const select = (sql: string, binds: unknown[]): Row[] => {
+    if (sql.includes("FROM blobs")) {
+      const out = [...chunks.values()].filter((r) => r.key === binds[0]).sort((a, b) => a.idx - b.idx);
+      return out.map((r) => ({ data: r.data }) as unknown as Row);
+    }
+    if (sql.includes("FROM blob_meta")) {
+      const out = [...metas.values()].filter((r) => (sql.includes("LIKE") ? likeMatch(r.key, binds[0]) : r.key === binds[0])).sort((a, b) => a.key.localeCompare(b.key));
+      if (sql.startsWith("SELECT key")) return out.map((r) => ({ key: r.key }) as unknown as Row);
+      if (sql.startsWith("SELECT 1")) return out.map((r) => ({ x: 1 }) as unknown as Row);
+      return out.map((r) => ({ size: r.size, type: r.type }) as unknown as Row);
+    }
     // WHERE kind = 'литерал' | WHERE kind = ? | WHERE kind = ? AND id = ? — binds могут включать LIMIT
     let out = [...rows.values()];
     const lit = sql.match(/WHERE kind = '([^']+)'/);
@@ -82,14 +121,8 @@ const SEED = {
 };
 
 function env() {
-  const files = new Map<string, { body: ArrayBuffer; type?: string }>();
   return {
     DB: mockDb(),
-    FILES: {
-      put: async (k: string, body: ArrayBuffer, o?: { httpMetadata?: { contentType?: string } }) => files.set(k, { body, type: o?.httpMetadata?.contentType }),
-      get: async (k: string) => (files.has(k) ? { body: files.get(k)!.body, httpMetadata: { contentType: files.get(k)!.type }, httpEtag: "x" } : null),
-      _map: files,
-    },
     ASSETS: {
       fetch: async (input: string | Request) => {
         const url = typeof input === "string" ? input : input.url;
@@ -150,6 +183,55 @@ describe("docs-хранилище", () => {
     expect(((await (await call(`/api/drafts/${made.id}`)).json()) as any).name).toBe("Ч2");
     await call(`/api/drafts/${made.id}`, { method: "DELETE" });
     expect((await call(`/api/drafts/${made.id}`)).status).toBe(404);
+  });
+
+  it("ассет загружается в D1 и отдаётся теми же байтами", async () => {
+    const png = new Uint8Array(400 * 1024).fill(7); // >1 чанка FILE_CHUNK? нет — 400К > 256К: два куска
+    const fd = new FormData();
+    fd.append("image", new File([png], "image.webp", { type: "image/webp" }));
+    fd.append("preview", new File([new Uint8Array(100).fill(9)], "preview.webp", { type: "image/webp" }));
+    fd.append("meta", JSON.stringify({ name: "Тест", category: "abstract", source: { origin: "test.png" } }));
+    const res = await call("/api/assets", { method: "POST", body: fd });
+    expect(res.status).toBe(201);
+    const created = ((await res.json()) as any).created[0];
+    const back = await call(`/files/library/${created.id}/image.webp`);
+    expect(back.status).toBe(200);
+    const bytes = new Uint8Array(await back.arrayBuffer());
+    expect(bytes.length).toBe(png.length);
+    expect(bytes[0]).toBe(7);
+    expect(bytes[bytes.length - 1]).toBe(7);
+  });
+
+  it("fileStore: границы чанков — 0 байт, ровно чанк, чанк+1, несколько чанков", async () => {
+    const { fileStore, FILE_CHUNK } = await import("./store");
+    for (const n of [0, FILE_CHUNK, FILE_CHUNK + 1, FILE_CHUNK * 3 + 7]) {
+      const src = new Uint8Array(n).map((_, i) => i % 251);
+      await fileStore.put(e, `t/f${n}`, src, "application/octet-stream");
+      const got = await fileStore.get(e, `t/f${n}`);
+      expect(got?.size).toBe(n);
+      expect([...(got?.bytes ?? [])].every((b, i) => b === i % 251)).toBe(true);
+      expect(await fileStore.exists(e, `t/f${n}`)).toBe(true);
+    }
+    expect((await fileStore.list(e, "t/")).length).toBe(4);
+    await fileStore.delete(e, "t/f0");
+    expect(await fileStore.exists(e, "t/f0")).toBe(false);
+    await fileStore.deletePrefix(e, "t/");
+    expect((await fileStore.list(e, "t/")).length).toBe(0);
+    // перезапись под тем же ключом
+    await fileStore.put(e, "t/x", new Uint8Array(5).fill(1), "a/b");
+    await fileStore.put(e, "t/x", new Uint8Array(9).fill(2), "a/b");
+    expect((await fileStore.get(e, "t/x"))?.size).toBe(9);
+  });
+
+  it("слишком большой файл отклоняется понятной ошибкой", async () => {
+    const big = new Uint8Array(13 * 1024 * 1024);
+    const fd = new FormData();
+    fd.append("image", new File([big], "image.webp"));
+    fd.append("preview", new File([new Uint8Array(10)], "preview.webp"));
+    fd.append("meta", "{}");
+    const res = await call("/api/assets", { method: "POST", body: fd });
+    expect(res.status).toBe(413);
+    expect(((await res.json()) as any).error).toContain("12 МБ");
   });
 
   it("правка бренда пишется в журнал с именем вошедшего", async () => {

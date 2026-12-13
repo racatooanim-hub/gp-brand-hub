@@ -11,7 +11,7 @@
     // воркер отвечает за API, файлы библиотеки/бренда и сид-данные; остальное — статика
     "run_worker_first": ["/api/*", "/files/*", "/seed/*"]
   },
-  // Wrangler >= 4.45 сам создаёт базу и бакет при первом deploy, id не нужны
-  "d1_databases": [{ "binding": "DB", "database_name": "gp-brand-hub" }],
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "gp-brand-hub-files" }]
+  // Wrangler >= 4.45 сам создаёт базу при первом deploy, id не нужен.
+  // Файлы тоже лежат в D1 (таблицы blobs + blob_meta): R2 на бесплатном плане не включается без карты.
+  "d1_databases": [{ "binding": "DB", "database_name": "gp-brand-hub" }]
 }

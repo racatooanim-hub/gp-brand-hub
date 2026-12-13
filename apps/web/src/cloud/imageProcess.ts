@@ -58,7 +58,6 @@ export interface ProcessedAsset {
 /** Готовит ассет к загрузке в облако: перекодирует картинки и собирает meta-JSON серверного вида. */
 export async function processAssetUpload(file: File, category: AssetCategory, formats: FormatItem[]): Promise<ProcessedAsset> {
   const isSvg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name);
-  const ext = isSvg ? "svg" : file.type === "image/jpeg" ? "jpg" : "png";
   let bmp: ImageBitmap;
   try {
     // createImageBitmap не читает SVG: растеризуем его сами
@@ -66,7 +65,23 @@ export async function processAssetUpload(file: File, category: AssetCategory, fo
   } catch {
     throw new Error("Не получилось прочитать картинку");
   }
-  const image = toWebp(bmp, 4096, 0.9);
+  // Лимит хранилища D1: не больше ~12 МБ на ассет. Сначала жмём сильнее, потом уменьшаем сторону.
+  const LIMIT = 12 * 1024 * 1024;
+  let imageBlob: Blob | null = null;
+  for (const [side, q] of [
+    [4096, 0.9],
+    [4096, 0.75],
+    [4096, 0.6],
+    [3072, 0.7],
+    [2048, 0.7],
+  ] as const) {
+    imageBlob = await toWebp(bmp, side, q).blob;
+    if (imageBlob.size < LIMIT) break;
+  }
+  if (!imageBlob || imageBlob.size >= LIMIT) {
+    bmp.close();
+    throw new Error("Картинка слишком большая для облака: даже после сжатия получается больше 12 МБ. Уменьшите её и попробуйте снова.");
+  }
   const preview = toWebp(bmp, 640, 0.8);
   const now = new Date().toISOString();
   const meta: AssetMeta = {
@@ -81,7 +96,8 @@ export async function processAssetUpload(file: File, category: AssetCategory, fo
     createdAt: now,
     updatedAt: now,
     source: { type: "uploaded", origin: file.name },
-    original: `original.${ext}`,
+    // Оригинал в облаке не храним: «Скачать исходник» отдаст image.webp
+    original: "image.webp",
     width: bmp.width,
     height: bmp.height,
     hasAlpha: isSvg || hasAlpha(preview.canvas),
@@ -89,8 +105,7 @@ export async function processAssetUpload(file: File, category: AssetCategory, fo
     bytes: file.size,
   };
   const fd = new FormData();
-  fd.append("original", file, `original.${ext}`);
-  fd.append("image", await image.blob, "image.webp");
+  fd.append("image", imageBlob, "image.webp");
   fd.append("preview", await preview.blob, "preview.webp");
   fd.append("meta", JSON.stringify(meta));
   bmp.close();
