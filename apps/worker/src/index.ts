@@ -27,16 +27,17 @@ const NO_SERVER = "В облачной версии это недоступно"
 app.post("/api/login", async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const list = users(c.env);
-  let ok = list.length === 0; // без секретов вход невозможен
+  if (!list.length) return json(c, { error: "На сервере не заданы секреты HUB_LOGIN и HUB_PASSWORD" }, 503);
+  if (!c.env.SESSION_SECRET) return json(c, { error: "На сервере не задан секрет SESSION_SECRET" }, 503);
+  const given = String(body.login ?? "").trim();
+  const pass = String(body.password ?? "").trim();
   let login = "";
   for (const u of list) {
-    const match = (await sameSecret(String(body.login ?? "").trim(), u.login)) === (await sameSecret(String(body.password ?? ""), u.password)) && (await sameSecret(String(body.login ?? "").trim(), u.login));
-    if (match) {
-      ok = true;
-      login = u.login;
-    }
+    const loginOk = await sameSecret(given, u.login);
+    const passOk = await sameSecret(pass, u.password);
+    if (loginOk && passOk) login = u.login;
   }
-  if (!ok || !c.env.SESSION_SECRET) {
+  if (!login) {
     await new Promise((r) => setTimeout(r, 1000));
     return json(c, { error: "Неверный логин или пароль" }, 401);
   }

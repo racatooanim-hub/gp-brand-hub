@@ -25,7 +25,9 @@ export function users(env: AuthEnv): HubUser[] {
       /* падаем на одиночную пару */
     }
   }
-  return env.HUB_LOGIN && env.HUB_PASSWORD ? [{ login: env.HUB_LOGIN, password: env.HUB_PASSWORD }] : [];
+  const login = env.HUB_LOGIN?.trim();
+  const password = env.HUB_PASSWORD?.trim();
+  return login && password ? [{ login, password }] : [];
 }
 
 const enc = new TextEncoder();
