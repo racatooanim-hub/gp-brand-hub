@@ -62,18 +62,6 @@
           "radius": "l"
         },
         {
-          "type": "rect",
-          "box": {
-            "x": 0.074074,
-            "y": 0.755556,
-            "w": 0.111111,
-            "h": 0.005556
-          },
-          "abs": true,
-          "color": "accent",
-          "radius": "none"
-        },
-        {
           "type": "stack",
           "box": {
             "x": 0.0,
@@ -133,18 +121,6 @@
           "radius": "l"
         },
         {
-          "type": "rect",
-          "box": {
-            "x": 0.074074,
-            "y": 0.711111,
-            "w": 0.111111,
-            "h": 0.004444
-          },
-          "abs": true,
-          "color": "accent",
-          "radius": "none"
-        },
-        {
           "type": "stack",
           "box": {
             "x": 0.0,
@@ -202,18 +178,6 @@
           },
           "abs": true,
           "radius": "l"
-        },
-        {
-          "type": "rect",
-          "box": {
-            "x": 0.074074,
-            "y": 0.369667,
-            "w": 0.111111,
-            "h": 0.003125
-          },
-          "abs": true,
-          "color": "accent",
-          "radius": "none"
         },
         {
           "type": "stack",
@@ -281,18 +245,6 @@
               "radius": "l"
             },
             {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.755556,
-                "w": 0.111111,
-                "h": 0.005556
-              },
-              "abs": true,
-              "color": "accent",
-              "radius": "none"
-            },
-            {
               "type": "stack",
               "box": {
                 "x": 0.0,
@@ -352,18 +304,6 @@
               "radius": "l"
             },
             {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.711111,
-                "w": 0.111111,
-                "h": 0.004444
-              },
-              "abs": true,
-              "color": "accent",
-              "radius": "none"
-            },
-            {
               "type": "stack",
               "box": {
                 "x": 0.0,
@@ -421,18 +361,6 @@
               },
               "abs": true,
               "radius": "l"
-            },
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.369667,
-                "w": 0.111111,
-                "h": 0.003125
-              },
-              "abs": true,
-              "color": "accent",
-              "radius": "none"
             },
             {
               "type": "stack",
@@ -606,18 +534,6 @@
               },
               "abs": true,
               "radius": "l"
-            },
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.369667,
-                "w": 0.111111,
-                "h": 0.003125
-              },
-              "abs": true,
-              "color": "accent",
-              "radius": "none"
             },
             {
               "type": "stack",

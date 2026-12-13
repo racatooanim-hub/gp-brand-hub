@@ -31,6 +31,39 @@
       }
     },
     {
+      "id": "news1",
+      "label": "Новость 1",
+      "type": "text",
+      "maxChars": 18,
+      "required": false,
+      "example": {
+        "ru": "Новый режим тестов",
+        "en": "New test mode"
+      }
+    },
+    {
+      "id": "news2",
+      "label": "Новость 2",
+      "type": "text",
+      "maxChars": 18,
+      "required": false,
+      "example": {
+        "ru": "Ускорили загрузку",
+        "en": "Faster loading"
+      }
+    },
+    {
+      "id": "news3",
+      "label": "Новость 3",
+      "type": "text",
+      "maxChars": 18,
+      "required": false,
+      "example": {
+        "ru": "Исправили баги",
+        "en": "Bug fixes"
+      }
+    },
+    {
       "id": "model",
       "label": "Объект или модель",
       "type": "asset",
@@ -73,43 +106,50 @@
           "anchor": "bottom-right"
         },
         {
-          "type": "rect",
+          "type": "stack",
           "box": {
-            "x": 0.074074,
-            "y": 0.740741,
-            "w": 0.592593,
-            "h": 0.003704
+            "x": 0.0,
+            "y": 0.72,
+            "w": 0.55,
+            "h": 0.2
           },
-          "abs": true,
-          "color": "text",
-          "alpha": 0.22,
-          "radius": "none"
-        },
-        {
-          "type": "rect",
-          "box": {
-            "x": 0.074074,
-            "y": 0.8,
-            "w": 0.77037,
-            "h": 0.003704
-          },
-          "abs": true,
-          "color": "text",
-          "alpha": 0.22,
-          "radius": "none"
-        },
-        {
-          "type": "rect",
-          "box": {
-            "x": 0.074074,
-            "y": 0.859259,
-            "w": 0.474074,
-            "h": 0.003704
-          },
-          "abs": true,
-          "color": "text",
-          "alpha": 0.22,
-          "radius": "none"
+          "valign": "top",
+          "gap": 0.008,
+          "items": [
+            {
+              "field": "news1",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.04,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "news2",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.04,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "news3",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.04,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 1
+            }
+          ]
         },
         {
           "type": "stack",
@@ -196,43 +236,50 @@
           "anchor": "bottom-right"
         },
         {
-          "type": "rect",
+          "type": "stack",
           "box": {
-            "x": 0.074074,
-            "y": 0.794074,
-            "w": 0.592593,
-            "h": 0.002963
+            "x": 0.0,
+            "y": 0.77,
+            "w": 0.55,
+            "h": 0.18
           },
-          "abs": true,
-          "color": "text",
-          "alpha": 0.22,
-          "radius": "none"
-        },
-        {
-          "type": "rect",
-          "box": {
-            "x": 0.074074,
-            "y": 0.841481,
-            "w": 0.77037,
-            "h": 0.002963
-          },
-          "abs": true,
-          "color": "text",
-          "alpha": 0.22,
-          "radius": "none"
-        },
-        {
-          "type": "rect",
-          "box": {
-            "x": 0.074074,
-            "y": 0.888889,
-            "w": 0.474074,
-            "h": 0.002963
-          },
-          "abs": true,
-          "color": "text",
-          "alpha": 0.22,
-          "radius": "none"
+          "valign": "top",
+          "gap": 0.008,
+          "items": [
+            {
+              "field": "news1",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.04,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "news2",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.04,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "news3",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.04,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 1
+            }
+          ]
         },
         {
           "type": "stack",
@@ -319,43 +366,50 @@
           "anchor": "bottom-right"
         },
         {
-          "type": "rect",
+          "type": "stack",
           "box": {
-            "x": 0.074074,
-            "y": 0.716667,
-            "w": 0.592593,
-            "h": 0.002083
+            "x": 0.0,
+            "y": 0.7,
+            "w": 0.55,
+            "h": 0.16
           },
-          "abs": true,
-          "color": "text",
-          "alpha": 0.22,
-          "radius": "none"
-        },
-        {
-          "type": "rect",
-          "box": {
-            "x": 0.074074,
-            "y": 0.75,
-            "w": 0.77037,
-            "h": 0.002083
-          },
-          "abs": true,
-          "color": "text",
-          "alpha": 0.22,
-          "radius": "none"
-        },
-        {
-          "type": "rect",
-          "box": {
-            "x": 0.074074,
-            "y": 0.783333,
-            "w": 0.474074,
-            "h": 0.002083
-          },
-          "abs": true,
-          "color": "text",
-          "alpha": 0.22,
-          "radius": "none"
+          "valign": "top",
+          "gap": 0.008,
+          "items": [
+            {
+              "field": "news1",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.04,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "news2",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.04,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "news3",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.04,
+                "min": 0.04
+              },
+              "color": "text",
+              "maxLines": 1
+            }
+          ]
         },
         {
           "type": "stack",
@@ -448,43 +502,50 @@
               "anchor": "bottom-right"
             },
             {
-              "type": "rect",
+              "type": "stack",
               "box": {
-                "x": 0.074074,
-                "y": 0.740741,
-                "w": 0.592593,
-                "h": 0.003704
+                "x": 0.0,
+                "y": 0.72,
+                "w": 0.55,
+                "h": 0.2
               },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
-            },
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.8,
-                "w": 0.77037,
-                "h": 0.003704
-              },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
-            },
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.859259,
-                "w": 0.474074,
-                "h": 0.003704
-              },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
+              "valign": "top",
+              "gap": 0.008,
+              "items": [
+                {
+                  "field": "news1",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                },
+                {
+                  "field": "news2",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                },
+                {
+                  "field": "news3",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                }
+              ]
             },
             {
               "type": "stack",
@@ -571,43 +632,50 @@
               "anchor": "bottom-right"
             },
             {
-              "type": "rect",
+              "type": "stack",
               "box": {
-                "x": 0.074074,
-                "y": 0.794074,
-                "w": 0.592593,
-                "h": 0.002963
+                "x": 0.0,
+                "y": 0.77,
+                "w": 0.55,
+                "h": 0.18
               },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
-            },
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.841481,
-                "w": 0.77037,
-                "h": 0.002963
-              },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
-            },
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.888889,
-                "w": 0.474074,
-                "h": 0.002963
-              },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
+              "valign": "top",
+              "gap": 0.008,
+              "items": [
+                {
+                  "field": "news1",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                },
+                {
+                  "field": "news2",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                },
+                {
+                  "field": "news3",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                }
+              ]
             },
             {
               "type": "stack",
@@ -694,43 +762,50 @@
               "anchor": "bottom-right"
             },
             {
-              "type": "rect",
+              "type": "stack",
               "box": {
-                "x": 0.074074,
-                "y": 0.716667,
-                "w": 0.592593,
-                "h": 0.002083
+                "x": 0.0,
+                "y": 0.7,
+                "w": 0.55,
+                "h": 0.16
               },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
-            },
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.75,
-                "w": 0.77037,
-                "h": 0.002083
-              },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
-            },
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.783333,
-                "w": 0.474074,
-                "h": 0.002083
-              },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
+              "valign": "top",
+              "gap": 0.008,
+              "items": [
+                {
+                  "field": "news1",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                },
+                {
+                  "field": "news2",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                },
+                {
+                  "field": "news3",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                }
+              ]
             },
             {
               "type": "stack",
@@ -955,43 +1030,50 @@
               "anchor": "bottom"
             },
             {
-              "type": "rect",
+              "type": "stack",
               "box": {
-                "x": 0.074074,
-                "y": 0.716667,
-                "w": 0.592593,
-                "h": 0.002083
+                "x": 0.0,
+                "y": 0.7,
+                "w": 0.55,
+                "h": 0.16
               },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
-            },
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.75,
-                "w": 0.77037,
-                "h": 0.002083
-              },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
-            },
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.074074,
-                "y": 0.783333,
-                "w": 0.474074,
-                "h": 0.002083
-              },
-              "abs": true,
-              "color": "text",
-              "alpha": 0.22,
-              "radius": "none"
+              "valign": "top",
+              "gap": 0.008,
+              "items": [
+                {
+                  "field": "news1",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                },
+                {
+                  "field": "news2",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                },
+                {
+                  "field": "news3",
+                  "role": "text",
+                  "weight": 600,
+                  "size": {
+                    "max": 0.04,
+                    "min": 0.04
+                  },
+                  "color": "text",
+                  "maxLines": 1
+                }
+              ]
             },
             {
               "type": "stack",

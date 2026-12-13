@@ -625,14 +625,10 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
           const corner: LogoPos = data.logoPos ?? "tl";
           const lg = layout.elements.find((e) => e.type === "logo");
           const lr = lg ? place(lg.box, safe) : null;
-          if (el.logoAvoid === "top" && corner !== "tl") {
-            const nb = el.noLogoBox ?? el.box;
-            if (corner === "tr" && lr) {
-              // Логотип справа сверху: блок занимает полосу под логотипом на всю ширину,
-              // сужать его не нужно — вертикально они не пересекаются.
-              const top = (lr.y - safe.y + lr.h + 8) / safe.h;
-              sb = nb.y < top ? { ...nb, y: top, h: Math.max(0.05, nb.y + nb.h - top) } : nb;
-            } else sb = nb;
+          if (el.logoAvoid === "top") {
+            // Заголовок не двигается при смене угла логотипа: всегда стоит на своём месте под верхней полосой логотипа
+            const top = lr ? (lr.y - safe.y + lr.h + 8) / safe.h : 0;
+            sb = corner === "tr" && el.box.y < top ? { ...el.box, y: top, h: Math.max(0.05, el.box.y + el.box.h - top) } : el.box;
           } else if (el.logoAvoid === "bottom" && corner[0] === "b" && lr) sb = { ...el.box, h: el.box.h - (lr.h + 24) / safe.h };
         }
         const box = place(sb, baseFor(el.parent));

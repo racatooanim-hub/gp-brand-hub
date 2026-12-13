@@ -50,18 +50,6 @@
     "square": {
       "elements": [
         {
-          "type": "rect",
-          "box": {
-            "x": 0.22963,
-            "y": 0.414815,
-            "w": 0.540741,
-            "h": 0.540741
-          },
-          "abs": true,
-          "color": "surface",
-          "radius": "xl"
-        },
-        {
           "type": "object",
           "field": "scheme",
           "box": {
@@ -121,18 +109,6 @@
     "portrait": {
       "elements": [
         {
-          "type": "rect",
-          "box": {
-            "x": 0.188889,
-            "y": 0.397037,
-            "w": 0.622222,
-            "h": 0.497778
-          },
-          "abs": true,
-          "color": "surface",
-          "radius": "xl"
-        },
-        {
           "type": "object",
           "field": "scheme",
           "box": {
@@ -191,18 +167,6 @@
     },
     "tall": {
       "elements": [
-        {
-          "type": "rect",
-          "box": {
-            "x": 0.188889,
-            "y": 0.416667,
-            "w": 0.622222,
-            "h": 0.608333
-          },
-          "abs": true,
-          "color": "surface",
-          "radius": "xl"
-        },
         {
           "type": "object",
           "field": "scheme",
@@ -269,18 +233,6 @@
         "square": {
           "elements": [
             {
-              "type": "rect",
-              "box": {
-                "x": 0.22963,
-                "y": 0.414815,
-                "w": 0.540741,
-                "h": 0.540741
-              },
-              "abs": true,
-              "color": "surface",
-              "radius": "xl"
-            },
-            {
               "type": "object",
               "field": "scheme",
               "box": {
@@ -340,18 +292,6 @@
         "portrait": {
           "elements": [
             {
-              "type": "rect",
-              "box": {
-                "x": 0.188889,
-                "y": 0.397037,
-                "w": 0.622222,
-                "h": 0.497778
-              },
-              "abs": true,
-              "color": "surface",
-              "radius": "xl"
-            },
-            {
               "type": "object",
               "field": "scheme",
               "box": {
@@ -410,18 +350,6 @@
         },
         "tall": {
           "elements": [
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.188889,
-                "y": 0.416667,
-                "w": 0.622222,
-                "h": 0.608333
-              },
-              "abs": true,
-              "color": "surface",
-              "radius": "xl"
-            },
             {
               "type": "object",
               "field": "scheme",
@@ -488,18 +416,6 @@
         "square": {
           "elements": [
             {
-              "type": "rect",
-              "box": {
-                "x": 0.240741,
-                "y": 0.133333,
-                "w": 0.518519,
-                "h": 0.518519
-              },
-              "abs": true,
-              "color": "surface",
-              "radius": "xl"
-            },
-            {
               "type": "object",
               "field": "scheme",
               "box": {
@@ -554,18 +470,6 @@
         "portrait": {
           "elements": [
             {
-              "type": "rect",
-              "box": {
-                "x": 0.188889,
-                "y": 0.165926,
-                "w": 0.622222,
-                "h": 0.497778
-              },
-              "abs": true,
-              "color": "surface",
-              "radius": "xl"
-            },
-            {
               "type": "object",
               "field": "scheme",
               "box": {
@@ -619,18 +523,6 @@
         },
         "tall": {
           "elements": [
-            {
-              "type": "rect",
-              "box": {
-                "x": 0.188889,
-                "y": 0.416667,
-                "w": 0.622222,
-                "h": 0.608333
-              },
-              "abs": true,
-              "color": "surface",
-              "radius": "xl"
-            },
             {
               "type": "object",
               "field": "scheme",
