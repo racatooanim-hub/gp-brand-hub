@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ASSET_CATEGORIES, type AssetMeta } from "@gp/core";
-import { assetUrl, fetchAssets } from "../api";
+import { CLOUD, assetUrl, fetchAssets } from "../api";
 import { useLive } from "../live";
 import { useToast } from "../toast";
+import { useBrand } from "../context";
+import { processAssetUpload } from "../cloud/imageProcess";
 
 interface Props {
   title: string;
@@ -19,6 +21,7 @@ interface Props {
 /** Выбор ассета из библиотеки. Архив не показываем. */
 export function AssetPicker({ title, category, formatIds, value, onPick, onClose }: Props) {
   const { data: assets, error } = useLive("assets", fetchAssets);
+  const { formats } = useBrand();
   const [onlyFit, setOnlyFit] = useState(true);
   const [q, setQ] = useState("");
 
@@ -51,9 +54,14 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
     if (!category) return;
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append("files", file);
-      fd.append("category", category);
+      const fd = CLOUD
+        ? (await processAssetUpload(file, category as never, formats.items)).fd
+        : (() => {
+            const d = new FormData();
+            d.append("files", file);
+            d.append("category", category);
+            return d;
+          })();
       const res = await fetch("/api/assets", { method: "POST", body: fd });
       const body = await res.json().catch(() => ({}));
       const made = body.created?.[0];

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { CLOUD } from "./api";
 
 interface LiveState {
   connected: boolean;
@@ -13,6 +14,23 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   const wasConnected = useRef(false);
 
   useEffect(() => {
+    // В облачной версии нет SSE: данные перечитываются при возврате во вкладку и раз в минуту
+    if (CLOUD) {
+      const bump = () =>
+        setState((s) => {
+          const versions = { ...s.versions };
+          for (const t of ["brand", "assets", "templates", "prompts", "drafts", "exports"]) versions[t] = (versions[t] ?? 0) + 1;
+          return { ...s, versions, connected: true };
+        });
+      const onFocus = () => bump();
+      const poll = window.setInterval(bump, 60000);
+      window.addEventListener("focus", onFocus);
+      setState((s) => ({ ...s, connected: true }));
+      return () => {
+        window.clearInterval(poll);
+        window.removeEventListener("focus", onFocus);
+      };
+    }
     let es: EventSource | null = null;
     let retry: number | undefined;
     let watchdog: number | undefined;

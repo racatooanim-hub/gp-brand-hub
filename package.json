@@ -15,9 +15,10 @@
     "build:static": "node scripts/build-static.mjs",
     "start": "npm run build && npm run start -w @gp/server",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p apps/server && tsc --noEmit -p apps/web",
+    "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p apps/server && tsc --noEmit -p apps/web && tsc --noEmit -p apps/worker",
     "import:legacy": "tsx scripts/import-legacy.ts",
-    "build:cf": "node scripts/build-static.mjs --no-zip"
+    "build:cf": "node scripts/build-static.mjs --no-zip",
+    "build:cloud": "node scripts/build-cloud.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

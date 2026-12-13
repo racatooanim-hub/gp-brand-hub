@@ -143,6 +143,30 @@ npm run dev
 - **Cloudflare Pages:** Build command `npm ci && npm run build:static -- --no-zip` (или `npm ci && npm run build:cf`), Output directory `build/web-static`, Root directory — корень репозитория (он же корень проекта). Переменные окружения: `STATIC_USERS` и `NODE_VERSION=22`. Файл `_headers` (нет `X-Robots-Tag: noindex`, immutable-кэш для `/assets/*`, `no-cache` для `data.bin`, `auth.json`, `sw.js`) кладётся в вывод автоматически из `scripts/static-headers`. `_redirects` не нужен: маршрутизация через хэш.
 - **Сброс:** кнопка «Сбросить демо» в веб-версии стирает все правки и загрузки этого браузера.
 
+## Версия на Cloudflare (с сервером)
+
+Полный хаб как один Worker + статика: `npm run build:cloud` собирает интерфейс и сид-данные в `build/cloud/`, `wrangler.jsonc` в корне описывает воркер `apps/worker` (Hono, TypeScript). Данные — в **D1** (таблица `docs(kind,id,data)`, создаётся сама при первом запросе), файлы новых загрузок — в **R2** (`library/<id>/…`, `brand/logos/…`). При первом запросе воркер импортирует сид `seed/snapshot.json` (один раз, метка `meta/seeded`), дальше источник правды — D1. В отличие от статической сборки, правки всех пользователей хранятся на сервере и общие для команды.
+
+**Деплой через Cloudflare Workers Builds** (репозиторий подключён к Workers): Build command `npm ci && npm run build:cloud`, Deploy command `npx wrangler deploy`, Root directory — корень репозитория. При первом деплое Wrangler (≥ 4.45) сам создаёт базу D1 `gp-brand-hub` и бакет R2 `gp-brand-hub-files` — в `wrangler.jsonc` специально нет их id.
+
+**Секреты** задаются в панели: Cloudflare → Workers → gp-brand-hub → Settings → Variables and Secrets → Add:
+
+| Секрет | Значение |
+| --- | --- |
+| `HUB_LOGIN` | логин, например `admin` |
+| `HUB_PASSWORD` | пароль |
+| `SESSION_SECRET` | любая длинная случайная строка (смена разлогинит всех) |
+| `HUB_USERS` | необязательно: JSON `[{"login":"...","password":"..."}]` — список пользователей, имеет приоритет над парой выше |
+| `OPENAI_API_KEY`, `OPENAI_TEXT_MODEL` | необязательно: включают кнопку перевода в студии |
+
+Первый вход: открыть адрес воркера, ввести логин и пароль — появится экран входа, сессия живёт 30 дней (cookie `gpbh_session`, HttpOnly, Secure, SameSite=Strict). Кнопка «Выйти» в подвале сайдбара. Все `/api/*`, `/files/*` и `/seed/*` требуют входа (в `wrangler.jsonc` это `run_worker_first`).
+
+**Обновление данных из git:** когда в репозитории меняются шаблоны/бренд/промпты/библиотека, после деплоя в D1 остаются старые данные (в них же правки пользователей). Обновить выборочно можно запросом `POST /api/admin/reseed` с телом `{"kinds":["templates"|"brand"|"prompts"|"assets"]}` — раздел переимпортируется из снимка сборки и **затирает правки этого раздела**.
+
+**Локальная проверка:** `cp .dev.vars.example .dev.vars` (в .gitignore), `npm run build:cloud`, `npx wrangler dev --local` — D1 и R2 эмулируются, состояние сохраняется в `.wrangler/state`.
+
+**Ограничения облачной версии:** нет экспорта видео/анимации и SSE — страницы сами перечитывают данные при возврате во вкладку и раз в минуту; загруженные картинки перекодируются в WebP в браузере (sharp в воркере нет); кнопка перевода появляется только с заданным `OPENAI_API_KEY`. Локальный `npm run dev` и статическая сборка работают как раньше и никак не связаны с воркером.
+
 ## Известные ограничения
 
 - Анимация фона «Лучи» (диагональные лучи) пока не двигается: плывут только пятна и картинка-фон. Вращающиеся 3D-плиты для объектов в анимации не сделаны, 3D-объект только парит.

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { zipSync } from "fflate";
 import { applicablePresets, checkPost, DEFAULT_MOTION, exportFileName, slugify, type FormatItem, type Issue, type Lang, type PostData, type Template } from "@gp/core";
-import { STATIC, uploadExport } from "../api";
+import { CLOUD, STATIC, uploadExport } from "../api";
 import { useToast } from "../toast";
 import { canvasBlob, downloadBlob, drawPost, type DrawArgs } from "./browser";
 import { renderVideos, videoStatus, VIDEO_TYPES, type VideoKind } from "./video";
@@ -45,7 +45,7 @@ export function ExportDialog(p: Props) {
   const motionCfg = brandCtx.motion ?? DEFAULT_MOTION;
   const motionIds = applicablePresets(p.template, motionCfg).map((m) => m.id) as string[];
   // В веб-версии видео не собрать (нужен ffmpeg на сервере): экспортируем только картинки
-  const hasMotion = !STATIC && (p.data.motion?.presets ?? []).some((id) => motionIds.includes(id));
+  const hasMotion = !STATIC && !CLOUD && (p.data.motion?.presets ?? []).some((id) => motionIds.includes(id));
   const [videoKinds, setVideoKinds] = useState<VideoKind[]>([]);
   const [ffmpeg, setFfmpeg] = useState<boolean | null>(null);
   useEffect(() => {

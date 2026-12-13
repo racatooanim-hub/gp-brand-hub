@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ASSET_CATEGORIES, colorFamily, type AssetMeta, type AssetStatus } from "@gp/core";
-import { STATIC, assetUrl, fetchAssets, patchAsset } from "../api";
+import { CLOUD, STATIC, assetUrl, fetchAssets, patchAsset } from "../api";
 import { useBrand, useDesigner } from "../context";
 import { useLive } from "../live";
 import { useToast } from "../toast";
+import { processAssetUpload } from "../cloud/imageProcess";
 import { useConfirm } from "../confirm";
 
 const FAMILIES: [string, string, string][] = [
@@ -43,6 +44,26 @@ export function AssetsPage() {
       const images = files.filter((f) => f.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
       if (!images.length) return toast("Нужны картинки: PNG, JPG, WebP, GIF или SVG", "error");
       setBusy(`Загружаю ${images.length} ${images.length === 1 ? "файл" : "файла"}…`);
+      if (CLOUD) {
+        // В облаке картинки перекодирует браузер, сервер только сохраняет готовые файлы
+        let created = 0;
+        for (const f of images) {
+          try {
+            const { fd } = await processAssetUpload(f, (category || uploadCat) as never, formats.items);
+            const res = await fetch("/api/assets", { method: "POST", body: fd });
+            if (res.ok) created++;
+            else toast(`${f.name}: ${(await res.json().catch(() => ({}))).error ?? "не загрузилась"}`, "error");
+          } catch {
+            toast(`${f.name}: не получилось обработать`, "error");
+          }
+        }
+        if (created) {
+          toast(`Загружено: ${created}`);
+          setTab("active");
+        }
+        setBusy("");
+        return;
+      }
       const fd = new FormData();
       for (const f of images) fd.append("files", f);
       fd.append("category", category || uploadCat);

@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoPos, type PostData, type Template, type TextValue } from "@gp/core";
-import { STATIC, assetUrl, translateTexts } from "../api";
+import { CLOUD, STATIC, assetUrl, translateReady, translateTexts } from "../api";
 import { useBrand } from "../context";
 import { useToast } from "../toast";
 import { AssetPicker } from "./AssetPicker";
@@ -29,6 +29,10 @@ export function FieldsForm({ template, data, update, formatIds, assetNames }: Pr
   const toast = useToast();
   const [picker, setPicker] = useState<{ title: string; category: string; value: string | null; onPick: (id: string | null) => void } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [canTranslate, setCanTranslate] = useState(!STATIC && !CLOUD);
+  useEffect(() => {
+    if (CLOUD) void translateReady.then(setCanTranslate);
+  }, []);
 
   const setField = (id: string, value: PostData["fields"][string]) =>
     update((d) => ({ ...d, fields: { ...d.fields, [id]: value } }));
@@ -189,7 +193,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames }: Pr
   return (
     <div className="fields">
       <Section id="content" title="Содержание">
-        {!STATIC && translatable.length > 0 && (
+        {canTranslate && translatable.length > 0 && (
           <div className="ff ff-inline">
             <span className="ff-label">{busy ? "Перевожу…" : "Перевод"}</span>
             <div className="segs fixed">
@@ -475,7 +479,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames }: Pr
         </Section>
       )}
 
-      {!STATIC && motionDefs.length > 0 && (
+      {!STATIC && !CLOUD && motionDefs.length > 0 && (
         <Section id="motion" title="Анимация" defaultOpen={false} meta={motionOn.length ? `${motionOn.length} вкл.` : "выкл."}>
           <div className="fx-tiles">
             {motionDefs.map((p) => (

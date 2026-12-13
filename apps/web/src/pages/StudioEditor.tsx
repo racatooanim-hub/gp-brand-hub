@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PostData, type Template } from "@gp/core";
-import { FILES, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchAssets, fetchDraft, localAssetUrl, saveDraft } from "../api";
+import { CLOUD, FILES, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchAssets, fetchDraft, localAssetUrl, saveDraft } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
 import { useToast } from "../toast";
@@ -293,7 +293,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
             )}
           </div>
 
-          {!STATIC && (value.data.motion?.presets ?? []).some((id) => !template.motion || template.motion.includes(id)) && shownFormats.length > 0 && (
+          {!STATIC && !CLOUD && (value.data.motion?.presets ?? []).some((id) => !template.motion || template.motion.includes(id)) && shownFormats.length > 0 && (
             <MotionPlayer base={base} formats={shownFormats} lang={langs[0]} config={brand.motion ?? DEFAULT_MOTION} ready={fontsReady} />
           )}
 

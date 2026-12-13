@@ -1,5 +1,17 @@
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gp-brand-hub",
-  "compatibility_date": "2025-01-01",
-  "assets": { "directory": "./build/web-static" }
+  "main": "apps/worker/src/index.ts",
+  "compatibility_date": "2026-07-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./build/cloud",
+    "binding": "ASSETS",
+    // воркер отвечает за API, файлы библиотеки/бренда и сид-данные; остальное — статика
+    "run_worker_first": ["/api/*", "/files/*", "/seed/*"]
+  },
+  // Wrangler >= 4.45 сам создаёт базу и бакет при первом deploy, id не нужны
+  "d1_databases": [{ "binding": "DB", "database_name": "gp-brand-hub" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "gp-brand-hub-files" }]
 }

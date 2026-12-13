@@ -1,0 +1,112 @@
+// Облачная версия хаба: один Worker перед статикой (assets), D1 для данных, R2 для файлов.
+// Всё /api/*, /files/* и /seed/* проходит через воркер (run_worker_first в wrangler.jsonc):
+// сначала вход (cookie gpbh_session), потом роуты. Остальное отдаёт статика.
+import { Hono } from "hono";
+import { sessionUser, signSession, sessionCookie, clearCookie, sameSecret, users, type AuthEnv } from "./auth";
+import { ensureSchema, ensureSeed, getDoc, delDoc, fetchSeed, importSeed, type Env } from "./store";
+import { serveFile } from "./files";
+import { readChanges, logChange } from "./changelog";
+import { brand } from "./routes-brand";
+import { templatesApi } from "./routes-templates";
+import { prompts } from "./routes-prompts";
+import { assetsApi } from "./routes-assets";
+import { studio, sendExportFile } from "./routes-studio";
+
+export interface CloudEnv extends Env, AuthEnv {
+  OPENAI_API_KEY?: string;
+  OPENAI_TEXT_MODEL?: string;
+}
+
+type Ctx = { Bindings: CloudEnv; Variables: { user: string } };
+
+const app = new Hono<Ctx>();
+const json = (c: any, obj: unknown, status = 200) => c.json(obj, status);
+const NO_SERVER = "В облачной версии это недоступно";
+
+// ── Вход ──────────────────────────────────────────────────────────────────────
+app.post("/api/login", async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const list = users(c.env);
+  let ok = list.length === 0; // без секретов вход невозможен
+  let login = "";
+  for (const u of list) {
+    const match = (await sameSecret(String(body.login ?? "").trim(), u.login)) === (await sameSecret(String(body.password ?? ""), u.password)) && (await sameSecret(String(body.login ?? "").trim(), u.login));
+    if (match) {
+      ok = true;
+      login = u.login;
+    }
+  }
+  if (!ok || !c.env.SESSION_SECRET) {
+    await new Promise((r) => setTimeout(r, 1000));
+    return json(c, { error: "Неверный логин или пароль" }, 401);
+  }
+  const token = await signSession(c.env, login, Date.now() + 30 * 864e5);
+  return c.json({ ok: true, login }, 200, { "Set-Cookie": sessionCookie(token) });
+});
+
+app.post("/api/logout", (c) => c.json({ ok: true }, 200, { "Set-Cookie": clearCookie }));
+
+app.get("/api/me", async (c) => {
+  const user = await sessionUser(c.req.raw, c.env);
+  return user ? c.json({ login: user }) : c.json({ error: "unauthorized" }, 401);
+});
+
+// ── Всё остальное под сессией ─────────────────────────────────────────────────
+app.use("*", async (c, next) => {
+  const path = new URL(c.req.url).pathname;
+  if (!path.startsWith("/api/") && !path.startsWith("/files/") && !path.startsWith("/seed/")) return next();
+  const user = await sessionUser(c.req.raw, c.env);
+  if (!user) return c.json({ error: "Нужно войти" }, 401);
+  c.set("user", user);
+  // Ленивая схема и сид — только для API, файлам база не нужна
+  if (path.startsWith("/api/") || path.startsWith("/seed/")) {
+    await ensureSchema(c.env);
+    await ensureSeed(c.env);
+  }
+  return next();
+});
+
+app.get("/api/health", (c) => c.json({ ok: true }));
+app.get("/api/formats", async (c) => c.json((await getDoc<{ items: unknown[] }>(c.env, "brand", "formats"))?.items ?? []));
+app.get("/api/changelog", async (c) => c.json(await readChanges(c.env, Number(c.req.query("limit")) || 50)));
+
+// Событий и видео в облаке нет
+app.get("/api/events", (c) => c.json({ error: NO_SERVER }, 404));
+app.all("/api/video/*", (c) => c.json({ error: NO_SERVER }, 503));
+app.all("/api/video", (c) => c.json({ error: NO_SERVER }, 503));
+
+/** Переимпорт выбранных разделов из снимка сборки (для обновления шаблонов/бренда из git). */
+app.post("/api/admin/reseed", async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const allowed = new Set(["templates", "brand", "prompts", "assets"]);
+  const kinds = (Array.isArray(body.kinds) ? body.kinds : []).filter((k: string) => allowed.has(k));
+  if (!kinds.length) return c.json({ error: "Укажите kinds: templates, brand, prompts, assets" }, 400);
+  const snap = await fetchSeed(c.env);
+  const kindOf: Record<string, string[]> = {
+    templates: ["template"],
+    brand: ["brand"],
+    prompts: ["prompt", "phist"],
+    assets: ["asset"],
+  };
+  for (const k of kinds) for (const kind of kindOf[k]) await c.env.DB.prepare("DELETE FROM docs WHERE kind = ?").bind(kind).run();
+  await importSeed(c.env, snap, new Set(kinds));
+  await logChange(c.env, "admin", `Переимпорт из сборки: ${kinds.join(", ")}`, c.get("user"));
+  return c.json({ ok: true, kinds });
+});
+
+app.route("/api/brand", brand);
+app.route("/api", templatesApi);
+app.route("/api", prompts);
+app.route("/api", assetsApi);
+app.route("/api", studio);
+
+app.get("/files/exports/*", (c) => sendExportFile(c.env, c.req.path.replace(/^\/files\/exports\//, "")));
+app.get("/files/*", (c) => serveFile(c.req.raw, c.env));
+
+// Сид-файлы по прямому пути (после входа): /seed/* → статика
+app.get("/seed/*", (c) => c.env.ASSETS.fetch(c.req.raw));
+
+// Остальное — статическая сборка
+app.all("*", (c) => c.env.ASSETS.fetch(c.req.raw));
+
+export default app;

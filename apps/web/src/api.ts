@@ -1,6 +1,9 @@
 import type { AssetMeta, BrandTokens, DecorItem, FormatItem, MotionConfig } from "@gp/core";
 import { STATIC, staticAssetFile } from "./static/mock";
 
+/** Облачная сборка (Cloudflare Workers): вход по cookie, нет SSE/видео. */
+export const CLOUD = import.meta.env.MODE === "cloud";
+
 export async function api<T = unknown>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
@@ -8,6 +11,7 @@ export async function api<T = unknown>(path: string, init?: RequestInit): Promis
   } catch {
     throw new Error("Нет связи с сервером. Проверьте, что он запущен (npm run dev).");
   }
+  if (CLOUD && res.status === 401) window.dispatchEvent(new Event("gpbh:unauthorized"));
   if (!res.ok) {
     let msg = `Ошибка ${res.status}`;
     try {
@@ -163,3 +167,23 @@ export const setPromptVersionImage = (id: string, version: number, image: string
   api<{ ok: true }>(`/api/prompts/${id}/versions/${version}/image`, json("PUT", { image }));
 export const setPromptVersionMeta = (id: string, version: number, patch: { name?: string | null; rating?: number | null }) =>
   api<{ ok: true }>(`/api/prompts/${id}/versions/${version}/meta`, json("PUT", patch));
+
+// ── Сессия (только облачная сборка) ──────────────────────────────────────────
+export const checkSession = async (): Promise<{ login: string } | null> => {
+  const res = await fetch("/api/me");
+  return res.ok ? res.json() : null;
+};
+export const sessionLogin = async (login: string, password: string) => {
+  const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login, password }) });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error ?? "Не удалось войти");
+  return body as { login: string };
+};
+export const sessionLogout = async () => {
+  await fetch("/api/logout", { method: "POST" }).catch(() => {});
+};
+
+/** В облаке перевод есть только при заданном секрете OPENAI_API_KEY. */
+export const translateReady = CLOUD
+  ? fetch("/api/health").then((r) => r.json()).then((h) => !!h.translate).catch(() => false)
+  : Promise.resolve(!STATIC);

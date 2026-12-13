@@ -1,0 +1,10 @@
+# Локальные секреты для `npx wrangler dev` (скопируйте в .dev.vars — он в .gitignore).
+# На проде то же самое задаётся в Cloudflare → Workers → gp-brand-hub → Variables and Secrets.
+HUB_LOGIN=admin
+HUB_PASSWORD=change-me-please
+SESSION_SECRET=any-long-random-string-for-local-dev
+# Необязательно: список пользователей вместо пары выше (имеет приоритет)
+# HUB_USERS=[{"login":"admin","password":"change-me-please"},{"login":"maria","password":"other-pass"}]
+# Необязательно: кнопка «Перевести RU → EN» в студии
+# OPENAI_API_KEY=
+# OPENAI_TEXT_MODEL=

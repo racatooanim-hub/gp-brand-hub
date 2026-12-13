@@ -7,6 +7,8 @@ import { LiveProvider } from "./live";
 import { ToastProvider } from "./toast";
 import { ConfirmProvider } from "./confirm";
 import { StaticGate } from "./static/Login";
+import { CloudGate } from "./cloud/Gate";
+import { CLOUD } from "./api";
 import "./styles.css";
 
 const app = (
@@ -19,4 +21,4 @@ const app = (
   </LiveProvider>
 );
 
-createRoot(document.getElementById("root")!).render(<StrictMode>{STATIC ? <StaticGate>{app}</StaticGate> : app}</StrictMode>);
+createRoot(document.getElementById("root")!).render(<StrictMode>{STATIC ? <StaticGate>{app}</StaticGate> : CLOUD ? <CloudGate>{app}</CloudGate> : app}</StrictMode>);

@@ -11,3 +11,5 @@ exports/*
 library/.trash/
 .DS_Store
 *.log
+.dev.vars
+.wrangler/
