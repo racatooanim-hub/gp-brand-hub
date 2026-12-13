@@ -13,3 +13,5 @@ library/.trash/
 *.log
 .dev.vars
 .wrangler/
+
+.cf-token

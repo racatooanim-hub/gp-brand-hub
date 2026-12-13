@@ -4,6 +4,8 @@
   "main": "apps/worker/src/index.ts",
   "compatibility_date": "2026-07-15",
   "compatibility_flags": ["nodejs_compat"],
+  // деплой из git не должен стирать значения, добавленные в панели Cloudflare
+  "keep_vars": true,
   "observability": { "enabled": true },
   "assets": {
     "directory": "./build/cloud",
