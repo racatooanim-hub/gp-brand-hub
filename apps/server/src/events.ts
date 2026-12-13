@@ -2,12 +2,12 @@ import path from "node:path";
 import chokidar from "chokidar";
 import { DIRS, ROOT } from "./config";
 
-export type Topic = "brand" | "assets" | "templates" | "prompts" | "motion" | "generations";
+export type Topic = "brand" | "assets" | "templates" | "prompts" | "motion";
 
 type Listener = (topic: Topic, file: string) => void;
 const listeners = new Set<Listener>();
 
-/** Сообщить подписчикам об изменении, которое не видно по файлам (например, журнал генераций в базе). */
+/** Сообщить подписчикам об изменении, которое не видно по файлам (например, правки в базе). */
 export function emit(topic: Topic, file = ""): void {
   for (const fn of listeners) fn(topic, file);
 }

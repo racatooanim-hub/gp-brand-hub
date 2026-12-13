@@ -42,7 +42,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       es.addEventListener("hello", () => {
         setState((s) => ({ ...s, connected: true }));
         // После обрыва связи могли пропустить изменения
-        if (wasConnected.current) bump(["brand", "assets", "templates", "prompts", "motion", "generations"]);
+        if (wasConnected.current) bump(["brand", "assets", "templates", "prompts", "motion"]);
         wasConnected.current = true;
         arm();
       });

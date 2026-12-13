@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ASSET_CATEGORIES, type BrandTokens, type GenSettings, type PromptCore, type PromptDef } from "@gp/core";
+import { ASSET_CATEGORIES, type BrandTokens, type PromptCore, type PromptDef } from "@gp/core";
 import { DIRS, prettyJson, readJson, writeFileAtomic } from "../config";
 
 const HISTORY = path.join(DIRS.prompts, ".history");
-export const PROVIDER_IDS = ["openai", "gemini", "demo"];
+/** Модели, которые бывают у промптов (исторически: провайдеры генерации). */
+export const MODEL_IDS = ["openai", "gemini", "demo"];
 
 export const readBrand = () => readJson<BrandTokens>(path.join(DIRS.brand, "brand.json"));
 
@@ -49,7 +50,7 @@ export function validatePrompt(p: any): string | null {
   if (typeof p.title !== "string" || !p.title.trim()) return "Укажите название";
   if (typeof p.text !== "string" || !p.text.trim()) return "Текст промпта пустой";
   if (!ASSET_CATEGORIES.some((c) => c.id === p.purpose)) return "Неизвестное назначение (категория библиотеки)";
-  if (!Array.isArray(p.models) || p.models.some((m: unknown) => !PROVIDER_IDS.includes(String(m)))) return "Неизвестная модель в списке";
+  if (!Array.isArray(p.models) || p.models.some((m: unknown) => !MODEL_IDS.includes(String(m)))) return "Неизвестная модель в списке";
   return null;
 }
 
@@ -172,47 +173,4 @@ export async function removePrompt(id: string): Promise<boolean> {
   await archive(id, prev, `deleted-${Date.now()}`);
   await fs.promises.rm(path.join(DIRS.prompts, `${id}.json`));
   return true;
-}
-
-// ── Настройки генерации ───────────────────────────────────────────────────────
-const SETTINGS_FILE = path.join(DIRS.data, "generation-settings.json");
-
-export const DEFAULT_SETTINGS: GenSettings = {
-  defaultProvider: "openai",
-  defaultMode: "draft",
-  dailyLimit: 30,
-  monthlyBudgetUsd: 20,
-  prices: {
-    openai: { draft: 0.02, final: 0.17 },
-    gemini: { draft: 0.04, final: 0.04 },
-    demo: { draft: 0, final: 0 },
-  },
-};
-
-export async function readSettings(): Promise<GenSettings> {
-  try {
-    const s = await readJson<Partial<GenSettings>>(SETTINGS_FILE);
-    return { ...DEFAULT_SETTINGS, ...s, prices: { ...DEFAULT_SETTINGS.prices, ...(s.prices ?? {}) } };
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
-}
-
-export async function saveSettings(input: any): Promise<GenSettings> {
-  const cur = await readSettings();
-  const num = (v: unknown, d: number) => (typeof v === "number" && isFinite(v) && v >= 0 ? v : d);
-  const prices = { ...cur.prices };
-  for (const id of PROVIDER_IDS) {
-    const p = input.prices?.[id];
-    if (p) prices[id] = { draft: num(p.draft, cur.prices[id]?.draft ?? 0), final: num(p.final, cur.prices[id]?.final ?? 0) };
-  }
-  const next: GenSettings = {
-    defaultProvider: PROVIDER_IDS.includes(input.defaultProvider) ? input.defaultProvider : cur.defaultProvider,
-    defaultMode: input.defaultMode === "final" ? "final" : input.defaultMode === "draft" ? "draft" : cur.defaultMode,
-    dailyLimit: Math.round(num(input.dailyLimit, cur.dailyLimit)),
-    monthlyBudgetUsd: num(input.monthlyBudgetUsd, cur.monthlyBudgetUsd),
-    prices,
-  };
-  await writeFileAtomic(SETTINGS_FILE, prettyJson(next) + "\n");
-  return next;
 }

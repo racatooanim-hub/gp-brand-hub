@@ -1,23 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ASSET_CATEGORIES, brandVars, buildPrompt, type GenSettings, type PromptCore, type PromptDef } from "@gp/core";
+import { ASSET_CATEGORIES, brandVars, buildPrompt, type PromptCore, type PromptDef } from "@gp/core";
 import {
-  STATIC, assetUrl, deletePromptApi, fetchGenerations, fetchPromptVersions, fetchProviders, fetchPrompts,
-  saveCoreApi, saveGenSettings, savePromptApi, setPromptVersionImage, setPromptVersionMeta, type PromptVersion,
+  assetUrl, deletePromptApi, fetchPromptVersions, fetchPrompts,
+  saveCoreApi, savePromptApi, setPromptVersionImage, setPromptVersionMeta, type PromptVersion,
 } from "../api";
-import { GenerateModal } from "../components/GenerateModal";
 import { AssetPicker } from "../studio/AssetPicker";
 import { useBrand, useDesigner } from "../context";
 import { useLive } from "../live";
 import { useToast } from "../toast";
 import { useConfirm } from "../confirm";
 
-type Tab = "prompts" | "journal" | "limits";
 const NEW = "__new__";
-const PROVIDER_LABEL: Record<string, string> = { openai: "OpenAI", gemini: "Nano Banana (Gemini)", demo: "Демо" };
 const fmtDate = (iso?: string) => (iso ? new Date(iso).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
 
 export function PromptsPage() {
-  const [tab, setTab] = useState<Tab>("prompts");
   return (
     <div className="page">
       <div className="page-head">
@@ -26,16 +22,7 @@ export function PromptsPage() {
           <p className="muted">Стилевое ядро бренда и промпты под задачи. Соберите запрос, скопируйте его в генератор, а лучший результат прикрепите к версии промпта.</p>
         </div>
       </div>
-      {!STATIC && (
-        <div className="tabs">
-          {([["prompts", "Промпты"], ["journal", "Журнал генераций"], ["limits", "Лимиты и ключи"]] as [Tab, string][]).map(([id, label]) => (
-            <button key={id} className={`tab ${tab === id ? "active" : ""}`} onClick={() => setTab(id)}>{label}</button>
-          ))}
-        </div>
-      )}
-      {tab === "prompts" && <PromptsTab />}
-      {tab === "journal" && <JournalTab />}
-      {tab === "limits" && <LimitsTab />}
+      <PromptsTab />
     </div>
   );
 }
@@ -194,7 +181,6 @@ function PromptEditor({ core, prompt, designer, onSaved, onGone }: { core: Promp
   const base = useMemo(() => ({ ...original, text: toPlain(original.text, vars) }), [prompt, vars]);
   const [d, setD] = useState<PromptDef>(base);
   const [subject, setSubject] = useState("");
-  const [gen, setGen] = useState(false);
   const { list, reload } = useVersions(prompt?.id ?? null, prompt?.version);
   const ro = !designer;
 
@@ -264,7 +250,6 @@ function PromptEditor({ core, prompt, designer, onSaved, onGone }: { core: Promp
         <pre className="prompt-preview">{built.text}</pre>
         <div className="row wrap">
           <button className="btn primary" onClick={copy}>Скопировать</button>
-          {prompt && !STATIC && <button className="btn" onClick={() => setGen(true)}>Сгенерировать здесь</button>}
         </div>
       </div>
 
@@ -279,7 +264,6 @@ function PromptEditor({ core, prompt, designer, onSaved, onGone }: { core: Promp
           onRestore={(v) => { setD({ ...d, text: toPlain(v.text, vars), title: v.title ?? d.title }); toast(`Текст версии ${v.version} подставлен. Сохраните, чтобы он стал новой версией.`); }}
         />
       )}
-      {gen && prompt && <GenerateModal category={prompt.purpose} promptId={prompt.id} subject={subject} onClose={() => setGen(false)} />}
     </div>
   );
 }
@@ -412,116 +396,5 @@ function VersionName({ version, name, editable, onSave }: { version: number; nam
     <button type="button" className="version-name" title="Назвать версию" onClick={() => setEdit(true)}>{label}{!name && <span className="muted version-hint">назвать</span>}</button>
   ) : (
     <span className="version-name static">{label}</span>
-  );
-}
-
-// ── Журнал (только полная версия) ────────────────────────────────────────────
-
-function JournalTab() {
-  const { data } = useLive("generations", fetchGenerations);
-  const [open, setOpen] = useState<string | null>(null);
-  if (!data) return <p className="placeholder">Загрузка…</p>;
-  if (!data.length) return <p className="placeholder">Генераций пока не было.</p>;
-  return (
-    <table className="table journal">
-      <thead><tr><th>Когда</th><th>Модель</th><th>Промпт</th><th>Форматы</th><th>Статус</th><th>Цена</th><th>Результат</th></tr></thead>
-      <tbody>
-        {data.map((g) => (
-          <tr key={g.id}>
-            <td>{new Date(g.createdAt).toLocaleString("ru-RU")}<br /><span className="muted">{g.author}</span></td>
-            <td>{PROVIDER_LABEL[g.provider] ?? g.provider}<br /><span className="muted">{g.model}, {g.mode === "final" ? "финал" : "черновик"}</span></td>
-            <td>{g.promptId} <span className="muted">v{g.promptVersion}</span><br /><span className="muted">{g.subject || "без описания"}</span></td>
-            <td>{g.formatIds.join(", ")}</td>
-            <td>
-              <span className={`status-badge static ${g.status === "ok" ? "approved" : g.status === "error" ? "bad" : "inbox"}`}>{g.status === "ok" ? "Готово" : g.status === "error" ? "Ошибка" : "Идёт"}</span>
-              {g.error && <p className="form-error">{g.error}</p>}
-            </td>
-            <td>{g.costUsd ? `${g.costUsd.toFixed(2)} $` : "0"}</td>
-            <td>
-              <div className="mini-thumbs">{g.assetIds.map((id) => <img key={id} src={assetUrl(id)} alt="" />)}</div>
-              <button className="btn small ghost" onClick={() => setOpen(open === g.id ? null : g.id)}>{open === g.id ? "Скрыть промпт" : "Показать промпт"}</button>
-              {open === g.id && <pre className="prompt-preview">{g.prompt}</pre>}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-// ── Лимиты и ключи (только полная версия) ────────────────────────────────────
-
-function LimitsTab() {
-  const { data } = useLive("generations", fetchProviders);
-  const designer = useDesigner();
-  const toast = useToast();
-  const [s, setS] = useState<GenSettings | null>(null);
-  useEffect(() => { if (data) setS(data.settings); }, [data?.settings]);
-  if (!data || !s) return <p className="placeholder">Загрузка…</p>;
-  const u = data.usage;
-  const dirty = JSON.stringify(s) !== JSON.stringify(data.settings);
-  const price = (id: string, mode: "draft" | "final", v: number) => setS({ ...s, prices: { ...s.prices, [id]: { ...(s.prices[id] ?? { draft: 0, final: 0 }), [mode]: v } } });
-  async function save() {
-    try { await saveGenSettings(s!); toast("Настройки сохранены"); } catch (e) { toast((e as Error).message, "error"); }
-  }
-  const meter = (label: string, v: number, max: number, fmt: (n: number) => string) => (
-    <div className="meter"><div className="row between"><span>{label}</span><b>{fmt(v)} из {fmt(max)}</b></div>
-      <div className="bar"><i style={{ width: `${Math.min(100, max ? (v / max) * 100 : 0)}%` }} /></div></div>
-  );
-  return (
-    <div className="stack-form">
-      <div className="card">
-        {meter("Картинок сегодня", u.today, u.dailyLimit, String)}
-        {meter("Потрачено за месяц (оценка)", u.spentMonth, u.monthlyBudgetUsd, (n) => `${n.toFixed(2)} $`)}
-        <p className="muted">Цены ориентировочные: реальные списания смотрите в кабинетах провайдеров. При достижении лимита сервер откажет в генерации.</p>
-      </div>
-
-      <h3>Провайдеры</h3>
-      <table className="table">
-        <thead><tr><th>Провайдер</th><th>Модель</th><th>Статус</th><th>Референсы</th><th>Прозрачность</th></tr></thead>
-        <tbody>
-          {data.providers.map((p) => (
-            <tr key={p.id}>
-              <td>{p.label}</td><td>{p.model}</td>
-              <td>{p.available ? <span className="status-badge static approved">Готов</span> : <span className="muted">{p.reason}</span>}</td>
-              <td>{p.supportsRefs ? "да" : "нет"}</td><td>{p.supportsTransparent ? "родная" : "через удаление фона"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="muted">Ключи лежат только на сервере, в файле <code>.env</code> (OPENAI_API_KEY, GEMINI_API_KEY), и в браузер не попадают. Шаблон: <code>.env.example</code>. После правки перезапустите сервер.</p>
-
-      <h3>Настройки</h3>
-      <div className="row wrap">
-        <label className="field"><span>Провайдер по умолчанию</span>
-          <select value={s.defaultProvider} disabled={!designer} onChange={(e) => setS({ ...s, defaultProvider: e.target.value })}>
-            {data.providers.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-          </select>
-        </label>
-        <label className="field"><span>Качество по умолчанию</span>
-          <select value={s.defaultMode} disabled={!designer} onChange={(e) => setS({ ...s, defaultMode: e.target.value as GenSettings["defaultMode"] })}>
-            <option value="draft">Черновик</option><option value="final">Финал</option>
-          </select>
-        </label>
-        <label className="field"><span>Лимит картинок в день</span><input type="number" min={0} value={s.dailyLimit} readOnly={!designer} onChange={(e) => setS({ ...s, dailyLimit: Number(e.target.value) })} /></label>
-        <label className="field"><span>Бюджет на месяц, $</span><input type="number" min={0} step={1} value={s.monthlyBudgetUsd} readOnly={!designer} onChange={(e) => setS({ ...s, monthlyBudgetUsd: Number(e.target.value) })} /></label>
-      </div>
-      <div className="field"><span>Цена одной картинки, $ (для оценки)</span>
-        <table className="table">
-          <thead><tr><th>Провайдер</th><th>Черновик</th><th>Финал</th></tr></thead>
-          <tbody>
-            {data.providers.map((p) => (
-              <tr key={p.id}><td>{p.label}</td>
-                {(["draft", "final"] as const).map((m) => (
-                  <td key={m}><input type="number" step={0.005} min={0} value={s.prices[p.id]?.[m] ?? 0} readOnly={!designer} onChange={(e) => price(p.id, m, Number(e.target.value))} /></td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {designer ? <div className="row"><button className="btn primary" disabled={!dirty} onClick={save}>Сохранить</button></div>
-        : <p className="muted">Менять лимиты может дизайнер.</p>}
-    </div>
   );
 }

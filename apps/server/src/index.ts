@@ -10,9 +10,8 @@ import { DIRS, HOST, MIME, PORT, safeJoin } from "./config";
 import { startWatcher, subscribe } from "./events";
 import { sendExportFile, studio } from "./studio";
 import { templatesApi } from "./templates";
-import { generate } from "./generate";
+import { prompts } from "./prompts";
 import { cleanVideoTmp, video } from "./video";
-import { generations } from "./db";
 
 const app = new Hono();
 
@@ -46,7 +45,7 @@ app.get("/api/changelog", async (c) => c.json(await readChanges(Number(c.req.que
 app.route("/api", templatesApi);
 app.route("/api", studio);
 app.route("/api/video", video);
-app.route("/api", generate);
+app.route("/api", prompts);
 
 // ── Ассеты ────────────────────────────────────────────────────────────────────
 app.get("/api/assets", async (c) => c.json(await listAssets()));
@@ -135,7 +134,6 @@ if (fs.existsSync(path.join(DIRS.webDist, "index.html"))) {
   });
 }
 
-generations.failRunning("Сервер перезапустили во время генерации. Запустите ещё раз.");
 void migrateInbox().then((n) => n && console.log(`Ассетов без статуса «Входящие»: ${n}`));
 void cleanVideoTmp();
 startWatcher();

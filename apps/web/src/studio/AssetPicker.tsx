@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ASSET_CATEGORIES, type AssetMeta } from "@gp/core";
-import { STATIC, assetUrl, fetchAssets } from "../api";
+import { assetUrl, fetchAssets } from "../api";
 import { useLive } from "../live";
-import { GenerateModal } from "../components/GenerateModal";
 import { useToast } from "../toast";
 
 interface Props {
@@ -43,7 +42,6 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
   }, [assets, category, formatIds, onlyFit, q]);
 
   const catLabel = category ? ASSET_CATEGORIES.find((c) => c.id === category)?.label ?? category : "все категории";
-  const [generating, setGenerating] = useState(false);
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -89,7 +87,6 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
             <>
               <button className="btn" disabled={uploading} onClick={() => fileRef.current?.click()}>{uploading ? "Загружаю…" : "Загрузить свой файл"}</button>
               <input ref={fileRef} type="file" hidden accept="image/*,.svg" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadOwn(f); e.target.value = ""; }} />
-              {!STATIC && <button className="btn" onClick={() => setGenerating(true)}>Сгенерировать новый</button>}
             </>
           )}
         </div>
@@ -117,9 +114,6 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
           </div>
         )}
       </div>
-      {generating && category && (
-        <GenerateModal category={category} formatIds={formatIds} onClose={() => setGenerating(false)} onPick={(id) => { setGenerating(false); onPick(id); }} />
-      )}
     </div>,
     document.body,
   );

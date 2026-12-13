@@ -16,7 +16,8 @@
     "start": "npm run build && npm run start -w @gp/server",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p apps/server && tsc --noEmit -p apps/web",
-    "import:legacy": "tsx scripts/import-legacy.ts"
+    "import:legacy": "tsx scripts/import-legacy.ts",
+    "build:cf": "node scripts/build-static.mjs --no-zip"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

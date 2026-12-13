@@ -139,8 +139,8 @@ export async function uploadExport(
   return api<ExportDto>("/api/exports", { method: "POST", body: fd });
 }
 
-// ── Промпты и генерация ───────────────────────────────────────────────────────
-import type { GenSettings, GenUsage, GenerationDto, PromptCore, PromptDef, ProviderInfo } from "@gp/core";
+// ── Промпты ───────────────────────────────────────────────────────
+import type { PromptCore, PromptDef } from "@gp/core";
 
 export interface PromptVersion {
   version: number;
@@ -154,12 +154,6 @@ export interface PromptVersion {
   name?: string | null;
   rating?: number | null;
 }
-export interface ProvidersBundle {
-  providers: ProviderInfo[];
-  settings: GenSettings;
-  usage: GenUsage;
-}
-
 export const fetchPrompts = () => api<{ core: PromptCore; items: PromptDef[] }>("/api/prompts");
 export const savePromptApi = (id: string, p: Partial<PromptDef>) => api<PromptDef>(`/api/prompts/${id}`, json("PUT", p));
 export const saveCoreApi = (c: Partial<PromptCore>) => api<PromptCore>("/api/prompts/core", json("PUT", c));
@@ -169,17 +163,3 @@ export const setPromptVersionImage = (id: string, version: number, image: string
   api<{ ok: true }>(`/api/prompts/${id}/versions/${version}/image`, json("PUT", { image }));
 export const setPromptVersionMeta = (id: string, version: number, patch: { name?: string | null; rating?: number | null }) =>
   api<{ ok: true }>(`/api/prompts/${id}/versions/${version}/meta`, json("PUT", patch));
-export const fetchProviders = () => api<ProvidersBundle>("/api/generate/providers");
-export const saveGenSettings = (s: Partial<GenSettings>) => api<GenSettings>("/api/settings/generation", json("PUT", s));
-export const fetchGenerations = () => api<GenerationDto[]>("/api/generations?limit=100");
-export const fetchGeneration = (id: string) => api<GenerationDto>(`/api/generations/${id}`);
-export const startGenerate = (body: {
-  provider: string;
-  promptId: string;
-  subject: string;
-  formatIds: string[];
-  mode: "draft" | "final";
-  n: number;
-  refAssetIds: string[];
-}) => api<GenerationDto>("/api/generate", json("POST", body));
-export const removeBg = (id: string) => api<{ id: string }>(`/api/assets/${id}/remove-bg`, { method: "POST" });

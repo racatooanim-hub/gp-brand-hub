@@ -16,7 +16,6 @@ interface Snapshot {
   templates: Json[];
   prompts: { core: Json; items: Json[] };
   versions: Record<string, Json[]>;
-  providers: Json;
   builtAt: string;
 }
 
@@ -34,7 +33,6 @@ const state: {
   drafts: Json[];
   exports: Json[];
   changes: Json[];
-  settings: Json;
 } = {} as never;
 
 /** Картинки, загруженные пользователем в этом браузере: id ассета → { файл → objectURL } */
@@ -209,10 +207,6 @@ async function route(method: string, url: URL, init: RequestInit | undefined): P
       if (cur && !list.some((v) => v.version === cur.version)) list.push({ version: cur.version, updatedAt: cur.updatedAt, text: cur.text, title: cur.title, negative: cur.negative, image: cur.image ?? null, name: cur.versionName ?? null, rating: cur.rating ?? null });
       return ok(list.sort((a, b) => b.version - a.version));
     }
-    if (p === "/api/generate/providers") return ok({ ...snap.providers, settings: state.settings });
-    if (p === "/api/settings/generation") return ok(state.settings);
-    if (p === "/api/generations") return ok([]);
-    if (p.startsWith("/api/generations/")) return fail("Запись не найдена", 404);
     if (p === "/api/video/status") return ok({ ffmpeg: false });
     return fail("Не найдено", 404);
   }
@@ -465,13 +459,8 @@ async function route(method: string, url: URL, init: RequestInit | undefined): P
     emit("prompts");
     return ok({ ok: true });
   }
-  if (method === "PUT" && p === "/api/settings/generation") {
-    state.settings = { ...state.settings, ...(await body()) };
-    save("settings");
-    return ok(state.settings);
-  }
 
-  // Генерация, удаление фона, перевод, видео, загрузка логотипа: только с сервером
+  // Перевод, видео, загрузка логотипа: только с сервером
   return fail(NO_SERVER, 503);
 }
 
@@ -488,27 +477,41 @@ async function init(key: CryptoKey) {
     throw new Error("Хаб обновился, войдите заново.");
   });
   snap = JSON.parse(new TextDecoder().decode(plain)) as Snapshot;
-  // Новая сборка с другими данными: старые правки сбрасываем, иначе они перекроют свежий бренд
-  if (localStorage.getItem(LS + "built") !== snap.builtAt) {
-    for (const k of Object.keys(localStorage)) if (k.startsWith(LS)) localStorage.removeItem(k);
+  // Файлы, загруженные пользователем в этом браузере (IndexedDB): их ассеты живут
+  // рядом со снимком и переживают новую сборку — на них могут ссылаться черновики.
+  let uploadedIds = new Set<string>();
+  try {
+    for (const [key, blob] of await idbAll()) {
+      const [id, file] = key.split("/");
+      uploadedIds.add(id);
+      (localFiles[id] ??= {})[file] = URL.createObjectURL(blob);
+    }
+  } catch {
+    /* IndexedDB недоступен (приватный режим): загруженные картинки не переживут перезагрузку */
+  }
+  // Новая сборка: сбрасываем данные, которые берутся из снимка и могут устареть
+  // (бренд, шаблоны, промпты, версии, журнал), но сохраняем то, что создал
+  // пользователь: черновики, историю экспорта и свои загруженные картинки.
+  const rebuilt = localStorage.getItem(LS + "built") !== snap.builtAt;
+  let uploaded: AssetMeta[] = [];
+  if (rebuilt) {
+    uploaded = load<AssetMeta[]>("assets", []).filter((a) => uploadedIds.has(a.id));
+    for (const k of ["brand", "templates", "prompts", "versions", "changes", "assets"]) localStorage.removeItem(LS + k);
     localStorage.setItem(LS + "built", snap.builtAt);
   }
   state.brand = load("brand", snap.brand);
-  state.assets = load("assets", snap.assets);
   state.templates = load("templates", snap.templates);
   state.prompts = load("prompts", snap.prompts);
   state.versions = load("versions", snap.versions);
   state.drafts = load("drafts", []);
   state.exports = load("exports", []);
   state.changes = load("changes", []);
-  state.settings = load("settings", snap.providers?.settings ?? {});
-  try {
-    for (const [key, blob] of await idbAll()) {
-      const [id, file] = key.split("/");
-      (localFiles[id] ??= {})[file] = URL.createObjectURL(blob);
-    }
-  } catch {
-    /* IndexedDB недоступен (приватный режим): загруженные картинки не переживут перезагрузку */
+  if (rebuilt) {
+    // Снимок обновился: правки к ассетам снимка устарели вместе с ним, свои файлы оставляем
+    state.assets = [...uploaded, ...snap.assets];
+    localStorage.setItem(LS + "assets", JSON.stringify(state.assets));
+  } else {
+    state.assets = load("assets", snap.assets);
   }
 }
 

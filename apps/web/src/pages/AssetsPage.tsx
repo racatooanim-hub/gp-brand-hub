@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ASSET_CATEGORIES, colorFamily, type AssetMeta, type AssetStatus } from "@gp/core";
-import { STATIC, assetUrl, fetchAssets, patchAsset, removeBg } from "../api";
-import { GenerateModal } from "../components/GenerateModal";
+import { STATIC, assetUrl, fetchAssets, patchAsset } from "../api";
 import { useBrand, useDesigner } from "../context";
 import { useLive } from "../live";
 import { useToast } from "../toast";
@@ -37,7 +36,6 @@ export function AssetsPage() {
   const [busy, setBusy] = useState("");
   const [dragging, setDragging] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [generating, setGenerating] = useState(false);
 
   // ── Загрузка: кнопка, перетаскивание, вставка из буфера ──
   const upload = useCallback(
@@ -150,7 +148,6 @@ export function AssetsPage() {
               {ASSET_CATEGORIES.map((c) => <option key={c.id} value={c.id}>В «{c.label}»</option>)}
             </select>
           )}
-          {!STATIC && <button className="btn" onClick={() => setGenerating(true)}>Сгенерировать</button>}
           <label className="btn primary">
             {busy || "Загрузить файлы"}
             <input type="file" hidden multiple accept="image/*,.svg" onChange={(e) => { if (e.target.files) void upload([...e.target.files]); e.target.value = ""; }} />
@@ -220,7 +217,6 @@ export function AssetsPage() {
       )}
 
       {open && <AssetDrawer key={open.id} asset={open} designer={designer} onClose={() => setOpenId(null)} />}
-      {generating && <GenerateModal onClose={() => setGenerating(false)} />}
       {dragging && <div className="drop-overlay"><div>Отпустите файлы, чтобы загрузить</div></div>}
     </div>
   );
@@ -255,18 +251,6 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
     if (res.ok) { toast("Удалено"); onClose(); } else toast("Не удалось удалить", "error");
   }
 
-  const [bgBusy, setBgBusy] = useState(false);
-  async function cutBackground() {
-    setBgBusy(true);
-    try {
-      await removeBg(asset.id);
-      toast("Готово: версия без фона добавлена в библиотеку");
-    } catch (e) {
-      toast((e as Error).message, "error");
-    } finally {
-      setBgBusy(false);
-    }
-  }
 
   const toggleFormat = (id: string) =>
     save({ formats: asset.formats.includes(id) ? asset.formats.filter((f) => f !== id) : [...asset.formats, id] });
@@ -324,7 +308,6 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
         <div className="row wrap">
           <a className="btn" href={assetUrl(asset.id, asset.original)} download>Скачать исходник</a>
           <a className="btn" href={assetUrl(asset.id, "image.webp")} download>Скачать WebP</a>
-          {!STATIC && !asset.hasAlpha && <button className="btn" disabled={bgBusy} onClick={cutBackground} title="Создаст копию с прозрачным фоном">{bgBusy ? "Убираю фон…" : "Убрать фон"}</button>}
           <button className="btn danger" onClick={remove}>Удалить</button>
         </div>
       </aside>

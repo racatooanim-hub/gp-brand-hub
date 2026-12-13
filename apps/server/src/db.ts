@@ -27,24 +27,6 @@ db.exec(`
     author TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
   );
-  CREATE TABLE IF NOT EXISTS generations (
-    id TEXT PRIMARY KEY,
-    created_at TEXT NOT NULL,
-    author TEXT NOT NULL DEFAULT '',
-    provider TEXT NOT NULL,
-    model TEXT NOT NULL DEFAULT '',
-    prompt_id TEXT NOT NULL,
-    prompt_version INTEGER NOT NULL DEFAULT 1,
-    mode TEXT NOT NULL,
-    subject TEXT NOT NULL DEFAULT '',
-    format_ids TEXT NOT NULL DEFAULT '[]',
-    prompt TEXT NOT NULL DEFAULT '',
-    refs TEXT NOT NULL DEFAULT '[]',
-    status TEXT NOT NULL,
-    error TEXT NOT NULL DEFAULT '',
-    cost_usd REAL NOT NULL DEFAULT 0,
-    asset_ids TEXT NOT NULL DEFAULT '[]'
-  );
 `);
 
 export function newId(prefix: string): string {
@@ -162,73 +144,5 @@ export const exportsTable = {
       new Date().toISOString(),
     );
     return exportsTable.get(id)!;
-  },
-};
-
-// ── Журнал генераций ──────────────────────────────────────────────────────────
-import type { GenerationDto } from "@gp/core";
-
-function toGeneration(r: any): GenerationDto {
-  return {
-    id: r.id,
-    createdAt: r.created_at,
-    author: r.author,
-    provider: r.provider,
-    model: r.model,
-    promptId: r.prompt_id,
-    promptVersion: r.prompt_version,
-    mode: r.mode,
-    subject: r.subject,
-    formatIds: JSON.parse(r.format_ids),
-    prompt: r.prompt,
-    refs: JSON.parse(r.refs),
-    status: r.status,
-    error: r.error,
-    costUsd: r.cost_usd,
-    assetIds: JSON.parse(r.asset_ids),
-  };
-}
-
-export const generations = {
-  list(limit = 100): GenerationDto[] {
-    return db.prepare("SELECT * FROM generations ORDER BY created_at DESC LIMIT ?").all(limit).map(toGeneration);
-  },
-  get(id: string): GenerationDto | null {
-    const r = db.prepare("SELECT * FROM generations WHERE id = ?").get(id);
-    return r ? toGeneration(r) : null;
-  },
-  create(g: Omit<GenerationDto, "id" | "createdAt" | "error" | "costUsd" | "assetIds" | "status">): GenerationDto {
-    const id = newId("g");
-    db.prepare(
-      `INSERT INTO generations (id, created_at, author, provider, model, prompt_id, prompt_version, mode, subject, format_ids, prompt, refs, status)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'running')`,
-    ).run(id, new Date().toISOString(), g.author, g.provider, g.model, g.promptId, g.promptVersion, g.mode, g.subject, JSON.stringify(g.formatIds), g.prompt, JSON.stringify(g.refs));
-    return generations.get(id)!;
-  },
-  finish(id: string, patch: { status: "ok" | "error"; error?: string; costUsd?: number; assetIds?: string[]; model?: string }) {
-    db.prepare("UPDATE generations SET status = ?, error = ?, cost_usd = ?, asset_ids = ?, model = COALESCE(?, model) WHERE id = ?").run(
-      patch.status,
-      patch.error ?? "",
-      patch.costUsd ?? 0,
-      JSON.stringify(patch.assetIds ?? []),
-      patch.model ?? null,
-      id,
-    );
-  },
-  /** Сколько картинок и денег ушло с начала периода (ISO-дата). Считаем успешные и идущие сейчас. */
-  usageSince(iso: string): { images: number; spent: number } {
-    const rows = db
-      .prepare("SELECT asset_ids, format_ids, status, cost_usd FROM generations WHERE created_at >= ? AND status IN ('ok','running')")
-      .all(iso) as any[];
-    let images = 0;
-    let spent = 0;
-    for (const r of rows) {
-      images += r.status === "ok" ? JSON.parse(r.asset_ids).length : 1;
-      spent += r.cost_usd;
-    }
-    return { images, spent };
-  },
-  failRunning(reason: string) {
-    db.prepare("UPDATE generations SET status = 'error', error = ? WHERE status = 'running'").run(reason);
   },
 };
