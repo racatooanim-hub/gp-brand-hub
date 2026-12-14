@@ -36,6 +36,7 @@ export function TemplateEditor({ id }: { id: string }) {
   const [sample, setSample] = useState<Sample>("short");
   const [lang, setLang] = useState<Lang>("ru");
   const [layoutKey, setLayoutKey] = useState<string>("square");
+  const [comp, setComp] = useState<string | null>(null);
   const [stageFmt, setStageFmt] = useState<string | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [tileIssues, setTileIssues] = useState<Record<string, Issue[]>>({});
@@ -44,6 +45,14 @@ export function TemplateEditor({ id }: { id: string }) {
   const draft = hist.value;
   const dirty = !!draft && !!saved && JSON.stringify(draft) !== JSON.stringify(saved);
   const allFormats = brand.formats.items.filter((f) => f.width && f.height);
+  // Выбранная композиция: первая из списка, если шаблон с композициями; null = основные layouts
+  const compId = draft?.compositions?.length ? (draft.compositions.find((c) => c.id === comp)?.id ?? draft.compositions[0].id) : null;
+  // Раскладки, которые сейчас правим: выбранной композиции или основные
+  const layoutMapOf = useCallback(
+    (t: Template): Template["layouts"] => (compId ? t.compositions?.find((c) => c.id === compId)?.layouts : null) ?? t.layouts,
+    [compId],
+  );
+  const layoutsMap = draft ? layoutMapOf(draft) : null;
 
   // Пришла версия с сервера: берём её, если своих несохранённых правок нет
   useEffect(() => {
@@ -54,7 +63,8 @@ export function TemplateEditor({ id }: { id: string }) {
       setRemoteChanged(false);
       if (!saved) {
         const first = allFormats.find((f) => remote.formats.includes(f.id));
-        setLayoutKey((first && layoutKeyFor(remote, first)) ?? Object.keys(remote.layouts)[0] ?? "square");
+        const map = remote.compositions?.[0]?.layouts ?? remote.layouts;
+        setLayoutKey((first && layoutKeyFor({ ...remote, layouts: map }, first)) ?? Object.keys(map)[0] ?? "square");
       }
     } else if (JSON.stringify(remote) !== JSON.stringify(saved)) setRemoteChanged(true);
   }, [remote]);
@@ -101,14 +111,14 @@ export function TemplateEditor({ id }: { id: string }) {
         const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
         const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
         mut((n) => {
-          const el = n.layouts[layoutKey]?.elements[selected];
+          const el = layoutMapOf(n)[layoutKey]?.elements[selected];
           if (!el) return;
           el.box = { ...el.box, x: Math.round((el.box.x + dx) * 1000) / 1000, y: Math.round((el.box.y + dy) * 1000) / 1000 };
         });
       }
       if (tab === "layout" && selected != null && (e.key === "Delete" || e.key === "Backspace")) {
         e.preventDefault();
-        mut((n) => void n.layouts[layoutKey]?.elements.splice(selected, 1), { separate: true });
+        mut((n) => void layoutMapOf(n)[layoutKey]?.elements.splice(selected, 1), { separate: true });
         setSelected(null);
       }
       if (e.key === "Escape") setSelected(null);
@@ -119,21 +129,25 @@ export function TemplateEditor({ id }: { id: string }) {
 
   const formats = useMemo(() => (draft ? allFormats.filter((f) => draft.formats.includes(f.id)) : []), [draft?.formats, allFormats]);
   const problems = useMemo(() => (draft ? validateTemplate(draft, brand.formats.items) : []), [draft, brand.formats]);
-  const data = useMemo(() => (draft ? (sample === "long" ? longPostData(draft) : defaultPostData(draft)) : null), [draft, sample]);
+  const data = useMemo(() => {
+    if (!draft) return null;
+    const base = sample === "long" ? longPostData(draft) : defaultPostData(draft);
+    return compId ? { ...base, composition: compId } : base;
+  }, [draft, sample, compId]);
   // На сцене раскладка без зеркала, чтобы рамки совпадали с тем, что правится
   const stageData = useMemo(() => (data ? { ...data, mirror: false } : null), [data]);
 
   // Формат для сцены: выбранный, иначе первый формат шаблона с этой раскладкой, иначе любой подходящего класса
   const stageFormat: FormatItem | null = useMemo(() => {
-    if (!draft) return null;
-    const pick = allFormats.find((f) => f.id === stageFmt && (layoutKey === f.id || (!draft.layouts[f.id] && layoutClassOf(f) === layoutKey)));
+    if (!draft || !layoutsMap) return null;
+    const pick = allFormats.find((f) => f.id === stageFmt && (layoutKey === f.id || (!layoutsMap[f.id] && layoutClassOf(f) === layoutKey)));
     return (
       pick ??
-      formats.find((f) => (draft.layouts[f.id] ? f.id === layoutKey : layoutClassOf(f) === layoutKey)) ??
+      formats.find((f) => (layoutsMap[f.id] ? f.id === layoutKey : layoutClassOf(f) === layoutKey)) ??
       allFormats.find((f) => f.id === layoutKey || layoutClassOf(f) === layoutKey) ??
       null
     );
-  }, [draft, stageFmt, layoutKey, formats]);
+  }, [draft, layoutsMap, stageFmt, layoutKey, formats]);
 
   const onTileIssues = useCallback((key: string, issues: Issue[]) => {
     setTileIssues((m) => (JSON.stringify(m[key]) === JSON.stringify(issues) ? m : { ...m, [key]: issues }));
@@ -188,7 +202,7 @@ export function TemplateEditor({ id }: { id: string }) {
     }
   }
 
-  const onBox = useCallback((i: number, box: Box) => mut((n) => void (n.layouts[layoutKey]!.elements[i].box = box), { separate: true }), [mut, layoutKey]);
+  const onBox = useCallback((i: number, box: Box) => mut((n) => void (layoutMapOf(n)[layoutKey]!.elements[i].box = box), { separate: true }), [mut, layoutMapOf, layoutKey]);
 
   if (error && !remote) {
     return (
@@ -201,8 +215,8 @@ export function TemplateEditor({ id }: { id: string }) {
   }
   if (!draft || !data || !stageData) return <div className="boot">Загрузка…</div>;
 
-  const layout = draft.layouts[layoutKey];
-  const stageFormats = allFormats.filter((f) => f.id === layoutKey || (!draft.layouts[f.id] && layoutClassOf(f) === layoutKey));
+  const layout = layoutsMap?.[layoutKey];
+  const stageFormats = allFormats.filter((f) => f.id === layoutKey || (!layoutsMap?.[f.id] && layoutClassOf(f) === layoutKey));
   const hasErrors = summary.some((s) => s.issue.severity === "error");
 
   return (
@@ -235,7 +249,7 @@ export function TemplateEditor({ id }: { id: string }) {
             {tab === "main" && <MainPanel t={draft} mut={mut} formats={allFormats} />}
             {tab === "fields" && <FieldsPanel t={draft} mut={mut} ask={(text) => ask(text)} />}
             {tab === "layout" && stageFormat && (
-              <LayoutPanel t={draft} mut={mut} layoutKey={layoutKey} setLayoutKey={(k) => { setLayoutKey(k); setStageFmt(null); }} selected={selected} setSelected={setSelected} format={stageFormat} formats={allFormats} toast={toast} ask={(text) => ask(text)} />
+              <LayoutPanel t={draft} mut={mut} layoutKey={layoutKey} setLayoutKey={(k) => { setLayoutKey(k); setStageFmt(null); }} selected={selected} setSelected={setSelected} format={stageFormat} formats={allFormats} toast={toast} ask={(text) => ask(text)} compId={compId} setCompId={(id) => { setComp(id); setSelected(null); const map = draft.compositions?.find((c) => c.id === id)?.layouts; const f = allFormats.find((x) => x.id === stageFormat.id); if (map) setLayoutKey((f && layoutKeyFor({ ...draft, layouts: map }, f)) ?? Object.keys(map)[0] ?? "square"); }} />
             )}
             {tab === "json" && (
               <JsonPanel
@@ -325,7 +339,7 @@ export function TemplateEditor({ id }: { id: string }) {
               const bad = tileIssues[key]?.some((i) => i.severity === "error" && i.code !== "required");
               return (
                 <figure key={f.id} className={`tile ${bad ? "bad" : n ? "warn" : ""}`} style={{ flexBasis: f.width! > f.height! ? "100%" : undefined }}>
-                  <button className="tile-canvas" onClick={() => { const k = layoutKeyFor(draft, f); if (k) { setLayoutKey(k); setStageFmt(f.id); setTab("layout"); setSelected(null); } }} title="Открыть раскладку этого формата">
+                  <button className="tile-canvas" onClick={() => { const k = layoutsMap && layoutKeyFor({ ...draft, layouts: layoutsMap }, f); if (k) { setLayoutKey(k); setStageFmt(f.id); setTab("layout"); setSelected(null); } }} title="Открыть раскладку этого формата">
                     <PostCanvas
                       ready={ready}
                       label={`${f.title} ${lang.toUpperCase()}`}
@@ -334,7 +348,7 @@ export function TemplateEditor({ id }: { id: string }) {
                     />
                   </button>
                   <figcaption>
-                    <strong>{f.title}</strong> <small className="muted">{f.width}×{f.height} · {layoutKeyFor(draft, f) ?? "нет раскладки"}</small>
+                    <strong>{f.title}</strong> <small className="muted">{f.width}×{f.height} · {(layoutsMap && layoutKeyFor({ ...draft, layouts: layoutsMap }, f)) ?? "нет раскладки"}</small>
                     {n > 0 && <span className={`badge ${bad ? "bad" : "warn"}`}>{n}</span>}
                   </figcaption>
                 </figure>

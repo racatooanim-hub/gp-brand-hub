@@ -158,10 +158,13 @@ export function MainPanel({ t, mut, formats }: { t: Template; mut: Mut; formats:
 }
 
 // ── Поля ──────────────────────────────────────────────────────────────────────
+/** Раскладки шаблона: основная и все композиции. */
+const layoutMaps = (t: Template): Template["layouts"][] => [t.layouts, ...(t.compositions ?? []).map((c) => c.layouts)];
+
 /** Сколько раз поле упоминается в раскладках */
 function fieldUses(t: Template, id: string): number {
   let n = 0;
-  for (const l of Object.values(t.layouts)) {
+  for (const l of layoutMaps(t).flatMap((m) => Object.values(m))) {
     for (const el of l?.elements ?? []) {
       if ("field" in el && el.field === id) n++;
       if (el.type === "stack") n += el.items.filter((i) => i.field === id).length;
@@ -171,7 +174,7 @@ function fieldUses(t: Template, id: string): number {
 }
 
 function renameField(t: Template, from: string, to: string) {
-  for (const l of Object.values(t.layouts)) {
+  for (const l of layoutMaps(t).flatMap((m) => Object.values(m))) {
     for (const el of l?.elements ?? []) {
       if ("field" in el && el.field === from) (el as { field: string }).field = to;
       if (el.type === "stack") for (const i of el.items) if (i.field === from) i.field = to;
@@ -181,13 +184,15 @@ function renameField(t: Template, from: string, to: string) {
 
 function dropField(t: Template, id: string) {
   t.fields = t.fields.filter((f) => f.id !== id);
-  for (const [k, l] of Object.entries(t.layouts)) {
-    if (!l) continue;
-    const elements = l.elements
-      .filter((el) => !("field" in el && el.field === id))
-      .map((el) => (el.type === "stack" ? { ...el, items: el.items.filter((i) => i.field !== id) } : el))
-      .filter((el) => el.type !== "stack" || el.items.length > 0);
-    t.layouts[k] = { ...l, elements };
+  for (const map of layoutMaps(t)) {
+    for (const [k, l] of Object.entries(map)) {
+      if (!l) continue;
+      const elements = l.elements
+        .filter((el) => !("field" in el && el.field === id))
+        .map((el) => (el.type === "stack" ? { ...el, items: el.items.filter((i) => i.field !== id) } : el))
+        .filter((el) => el.type !== "stack" || el.items.length > 0);
+      map[k] = { ...l, elements };
+    }
   }
 }
 
@@ -390,19 +395,26 @@ interface LayoutPanelProps {
   formats: FormatItem[];
   toast: (text: string, kind?: "ok" | "error") => void;
   ask: (text: string) => Promise<boolean>;
+  /** id выбранной композиции или null: правятся основные layouts */
+  compId: string | null;
+  setCompId: (id: string) => void;
 }
 
-export function LayoutPanel({ t, mut, layoutKey, setLayoutKey, selected, setSelected, format, formats, toast, ask }: LayoutPanelProps) {
-  const layout = t.layouts[layoutKey];
-  const keys = Object.keys(t.layouts);
-  const missing = LAYOUT_CLASSES.filter((c) => !t.layouts[c.id]);
-  const usedBy = (key: string) => formats.filter((f) => t.formats.includes(f.id) && (t.layouts[f.id] ? f.id === key : layoutClassOf(f) === key));
+export function LayoutPanel({ t, mut, layoutKey, setLayoutKey, selected, setSelected, format, formats, toast, ask, compId, setCompId }: LayoutPanelProps) {
+  const comps = t.compositions ?? [];
+  // Раскладки, которые сейчас правим: выбранной композиции или основные
+  const layoutsOf = (n: Template): Template["layouts"] => (compId ? n.compositions?.find((c) => c.id === compId)?.layouts : null) ?? n.layouts;
+  const maps = layoutsOf(t);
+  const layout = maps[layoutKey];
+  const keys = Object.keys(maps);
+  const missing = LAYOUT_CLASSES.filter((c) => !maps[c.id]);
+  const usedBy = (key: string) => formats.filter((f) => t.formats.includes(f.id) && (maps[f.id] ? f.id === key : layoutClassOf(f) === key));
   const titleOf = (key: string) => LAYOUT_CLASSES.find((c) => c.id === key)?.title ?? `Свой: ${formats.find((f) => f.id === key)?.title ?? key}`;
-  const L = (fn: (l: Layout) => void, separate = true) => mut((n) => fn(n.layouts[layoutKey]!), { separate });
+  const L = (fn: (l: Layout) => void, separate = true) => mut((n) => fn(layoutsOf(n)[layoutKey]!), { separate });
 
   function addLayout(key: string) {
-    const src = t.layouts[layoutKey] ?? t.layouts.square ?? Object.values(t.layouts)[0];
-    mut((n) => void (n.layouts[key] = src ? structuredClone(src) : { elements: [] }), { separate: true });
+    const src = maps[layoutKey] ?? maps.square ?? Object.values(maps)[0];
+    mut((n) => void (layoutsOf(n)[key] = src ? structuredClone(src) : { elements: [] }), { separate: true });
     setLayoutKey(key);
     setSelected(null);
   }
@@ -410,7 +422,7 @@ export function LayoutPanel({ t, mut, layoutKey, setLayoutKey, selected, setSele
   async function removeLayout() {
     const users = usedBy(layoutKey);
     if (!(await ask(`Удалить раскладку «${titleOf(layoutKey)}»?${users.length ? ` Ею пользуются: ${users.map((f) => f.title).join(", ")}.` : ""}`))) return;
-    mut((n) => void delete n.layouts[layoutKey], { separate: true });
+    mut((n) => void delete layoutsOf(n)[layoutKey], { separate: true });
     setLayoutKey(keys.find((k) => k !== layoutKey) ?? "square");
     setSelected(null);
   }
@@ -431,6 +443,21 @@ export function LayoutPanel({ t, mut, layoutKey, setLayoutKey, selected, setSele
 
   return (
     <div className="tpanel">
+      <Row label="Композиция" hint={comps.length ? "У шаблона несколько вариантов раскладки: маркетолог выбирает их в студии." : "У шаблона одна композиция."}>
+        <div className="chips wrap">
+          {comps.length === 0 ? (
+            <button className="chip on" disabled>Основная</button>
+          ) : (
+            comps.map((c) => (
+              <button key={c.id} className={`chip ${c.id === compId ? "on" : ""}`} onClick={() => { setCompId(c.id); setSelected(null); }}>
+                {c.title}
+                <small>{Object.keys(c.layouts).length ? Object.keys(c.layouts).join(", ") : "использует основные"}</small>
+              </button>
+            ))
+          )}
+        </div>
+      </Row>
+
       <Row label="Раскладка" hint="Общая раскладка рисует все форматы своего класса. Своя раскладка нужна, когда один формат требует точной подгонки.">
         <div className="chips wrap">
           {keys.map((k) => (
@@ -442,7 +469,7 @@ export function LayoutPanel({ t, mut, layoutKey, setLayoutKey, selected, setSele
         </div>
         <div className="row wrap">
           {missing.map((c) => <button key={c.id} className="btn ghost" onClick={() => addLayout(c.id)}>+ {c.title}</button>)}
-          {!t.layouts[format.id] && layoutKey !== format.id && <button className="btn ghost" onClick={() => addLayout(format.id)} title="Скопировать текущую раскладку только для этого формата">+ Своя для «{format.title}»</button>}
+          {!maps[format.id] && layoutKey !== format.id && <button className="btn ghost" onClick={() => addLayout(format.id)} title="Скопировать текущую раскладку только для этого формата">+ Своя для «{format.title}»</button>}
           {layout && <button className="btn ghost danger" onClick={removeLayout}>Удалить раскладку</button>}
         </div>
       </Row>
@@ -455,9 +482,9 @@ export function LayoutPanel({ t, mut, layoutKey, setLayoutKey, selected, setSele
             <Num value={layout.pad} placeholder="0.045" step={0.005} min={0} max={0.2} onChange={(v) => L((l) => void (l.pad = v), false)} suffix={`≈ ${Math.round((layout.pad ?? 0.045) * (format.width ?? 1080))} px`} />
           </Row>
 
-          <Row label="Слои" hint="Сверху вниз в порядке отрисовки: нижние в списке рисуются поверх. Слой «в карточке» берёт размеры от последней карточки над ним.">
+          <Row label="Слои" hint="Верхняя строка лежит выше всех, нижняя — на дне. Слой «в карточке» берёт размеры от ближайшей карточки ниже него в списке.">
             <ol className="layers">
-              {layout.elements.map((el, i) => (
+              {layout.elements.map((el, i) => [el, i] as const).reverse().map(([el, i]) => (
                 <li key={i} {...dnd.item(i)} className={`${selected === i ? "on" : ""} ${dnd.item(i).className}`} title="Потяните, чтобы изменить порядок слоёв">
                   <button className="layer-name" onClick={() => setSelected(i)}>
                     <span className={`layer-dot t-${el.type}`} />
@@ -478,7 +505,7 @@ export function LayoutPanel({ t, mut, layoutKey, setLayoutKey, selected, setSele
           </Row>
 
           {selected != null && layout.elements[selected] && (
-            <ElementProps key={`${layoutKey}-${selected}`} t={t} el={layout.elements[selected]} format={format} hasCardAbove={layout.elements.slice(0, selected).some((e) => e.type === "card")} upd={(fn, separate) => mut((n) => fn(n.layouts[layoutKey]!.elements[selected]), { separate })} />
+            <ElementProps key={`${compId ?? ""}-${layoutKey}-${selected}`} t={t} el={layout.elements[selected]} format={format} hasCardAbove={layout.elements.slice(0, selected).some((e) => e.type === "card")} upd={(fn, separate) => mut((n) => fn(layoutsOf(n)[layoutKey]!.elements[selected]), { separate })} />
           )}
         </>
       )}
@@ -501,7 +528,7 @@ function ElementProps({ t, el, format, hasCardAbove, upd }: { t: Template; el: E
   const parentToggle = el.type !== "card" && (
     <Toggle
       label="Внутри карточки"
-      hint={hasCardAbove ? "Рамка считается от внутренней части карточки над слоем." : "Выше нет карточки."}
+      hint={hasCardAbove ? "Рамка считается от внутренней части карточки ниже слоя в списке." : "Ниже слоя нет карточки."}
       checked={"parent" in el && el.parent === "card"}
       onChange={(v) => upd((x) => { if (v) (x as { parent?: "card" }).parent = "card"; else delete (x as { parent?: "card" }).parent; }, true)}
     />

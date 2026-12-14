@@ -729,6 +729,9 @@ input:focus, select:focus, textarea:focus { border-color: color-mix(in srgb, var
 .stage-over { position: absolute; inset: 0; }
 .stage-safe { position: absolute; border: 1px dashed rgba(255,255,255,.35); pointer-events: none; }
 .stage-base { position: absolute; outline: 1px dashed color-mix(in srgb, var(--lime) 70%, transparent); background: rgba(4,188,4,.06); pointer-events: none; }
+.stage-guide { position: absolute; background: var(--lime); pointer-events: none; z-index: 3; }
+.stage-guide.v { top: 0; bottom: 0; width: 1px; }
+.stage-guide.h { left: 0; right: 0; height: 1px; }
 .stage-box { position: absolute; border: 1px solid color-mix(in srgb, var(--stage-c) 55%, transparent); cursor: pointer; box-sizing: border-box; }
 .stage-box:hover { background: color-mix(in srgb, var(--stage-c) 10%, transparent); border-color: var(--stage-c); }
 .stage-box.on { border: 2px solid var(--stage-c); background: color-mix(in srgb, var(--stage-c) 8%, transparent); cursor: move; z-index: 2; }

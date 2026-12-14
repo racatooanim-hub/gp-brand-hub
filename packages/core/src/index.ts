@@ -7,6 +7,7 @@ export * from "./render/engine";
 export * from "./render/post";
 export * from "./render/theme";
 export * from "./render/template";
+export * from "./render/snap";
 export * from "./generation";
 export * from "./render/shape";
 export * from "./render/motion";
