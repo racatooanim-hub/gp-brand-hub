@@ -182,12 +182,16 @@ export const DECOR_SLOT_TITLES: Record<DecorSlot, string> = {
   tl: "Верх слева", tc: "Верх по центру", tr: "Верх справа", ml: "Слева", c: "Центр", mr: "Справа", bl: "Низ слева", bc: "Низ по центру", br: "Низ справа",
 };
 
+/** Перекраска одноцветной абстракции при отрисовке. Без цвета рисуется как есть. */
+export type DecorColor = "green" | "white" | "dark";
+
 /** Абстрактный элемент общего набора бренда (brand/decor.json): одинаково размещается во всех постах */
 export interface DecorItem {
   id: string;
   title?: string;
   assetId: string;
   slot: DecorSlot;
+  color?: DecorColor;
   /** Ширина в долях ширины холста */
   size: number;
   opacity?: number;
@@ -204,6 +208,7 @@ export interface DecorOverride {
   on?: boolean;
   slot?: DecorSlot;
   size?: number;
+  color?: DecorColor;
 }
 
 /** Дополнительная картинка поста: модель, абстракция, фото. Встаёт в слот или свободно (x, y) */
@@ -220,6 +225,8 @@ export interface ExtraImage {
   rotate?: number;
   flip?: boolean;
   opacity?: number;
+  /** Перекраска (для ассетов категории abstract) */
+  color?: DecorColor;
   /** Поверх текста (по умолчанию под текстом) */
   front?: boolean;
 }

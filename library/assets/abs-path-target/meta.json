@@ -1,0 +1,24 @@
+{
+  "id": "abs-path-target",
+  "name": "Путь с мишенью",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "абстракция"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-14T13:29:41.325Z",
+  "updatedAt": "2026-12-14T13:29:41.325Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "path-target.svg"
+  },
+  "original": "original.png",
+  "width": 1992,
+  "height": 1164,
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "bytes": 7740
+}

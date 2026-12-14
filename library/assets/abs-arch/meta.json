@@ -1,0 +1,24 @@
+{
+  "id": "abs-arch",
+  "name": "Арка",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "абстракция"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-14T13:29:41.325Z",
+  "updatedAt": "2026-12-14T13:29:41.325Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "arch.svg"
+  },
+  "original": "original.png",
+  "width": 1344,
+  "height": 1560,
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "bytes": 5840
+}

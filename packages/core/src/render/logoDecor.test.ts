@@ -8,7 +8,7 @@ import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 import { beforeAll, describe, expect, it } from "vitest";
 import { renderPost } from "./engine";
 import { defaultPostData } from "./post";
-import type { DecorItem, Issue, LogoPos, PostData, RenderEnv, Template } from "./types";
+import type { DecorItem, ExtraImage, Issue, LogoPos, PostData, RenderEnv, Template } from "./types";
 import type { BrandTokens } from "../tokens";
 import type { FormatItem } from "../library";
 
@@ -46,7 +46,12 @@ beforeAll(async () => {
   o.fill();
   o.fillStyle = "#0E110F";
   o.fillRect(300, 300, 200, 200);
-  images = { obj };
+  // Полупрозрачная форма с прозрачными углами: для проверки, что перекраска сохраняет альфу
+  const soft = createCanvas(200, 200);
+  const s = soft.getContext("2d");
+  s.fillStyle = "rgba(59,225,90,0.5)";
+  s.fillRect(50, 50, 100, 100);
+  images = { obj, soft };
   void logos;
 });
 
@@ -113,6 +118,50 @@ describe("абстракции и дополнительные картинки"
     expect(run(t, "square", { decor: { d1: { on: false }, d2: { on: false } } }, kit).shot()).toBe(base.shot());
     expect(badCodes(withKit.issues)).toEqual([]);
     expect(badCodes(withExtra.issues)).toEqual([]);
+  });
+
+  it("перекраска: цвета различаются, приоритет у правки поста", () => {
+    const kitW = kit.map((i) => ({ ...i, color: "white" as const }));
+    const kitD = kit.map((i) => ({ ...i, color: "dark" as const }));
+    const plain = run(t, "square", {}, kit);
+    expect(run(t, "square", {}, kitW).shot()).not.toBe(plain.shot());
+    expect(run(t, "square", {}, kitW).shot()).not.toBe(run(t, "square", {}, kitD).shot());
+    // правка поста важнее цвета набора
+    const mixed = kit.map((i) => ({ ...i, color: (i.id === "d1" ? "dark" : "white") as ExtraImage["color"] }));
+    expect(run(t, "square", { decor: { d1: { color: "dark" } } }, kitW).shot()).toBe(run(t, "square", {}, mixed).shot());
+  });
+
+  it("перекраска сохраняет альфу: полутона и прозрачные места", () => {
+    const px = (c: any, x: number, y: number) => Array.from(c.getContext("2d").getImageData(x, y, 1, 1).data) as number[];
+    const ex = (color?: ExtraImage["color"]): ExtraImage[] => [{ id: "e1", assetId: "soft", x: 0.5, y: 0.5, size: 0.5, color }];
+    const none = run(t, "square", { extras: ex() });
+    const dark = run(t, "square", { extras: ex("dark") });
+    const white = run(t, "square", { extras: ex("white") });
+    expect(dark.shot()).not.toBe(none.shot());
+    expect(white.shot()).not.toBe(none.shot());
+    expect(white.shot()).not.toBe(dark.shot());
+    // полупрозрачная часть фигуры (внутренний квадрат ~405–675 px): ищем пиксель, где цвета разошлись,
+    // и проверяем, что белая перекраска — смесь с подложкой, а не сплошная заливка
+    let wp: number[] | null = null;
+    let dp: number[] | null = null;
+    outer: for (let y = 420; y < 660; y += 20) {
+      for (let x = 420; x < 660; x += 20) {
+        const a = px(white.canvas, x, y);
+        const b = px(dark.canvas, x, y);
+        if (a[0] !== b[0] || a[1] !== b[1] || a[2] !== b[2]) {
+          wp = a;
+          dp = b;
+          break outer;
+        }
+      }
+    }
+    expect(wp, "не нашли пиксель, где перекраска отличается").not.toBeNull();
+    // смесь с подложкой: ни один канал не доходит до чистого цвета заливки
+    expect(Math.max(wp![0], wp![1], wp![2])).toBeLessThan(255);
+    expect(wp![1]).toBeGreaterThan(dp![1]);
+    // прозрачный угол фигуры остаётся фоном: совпадает с рендером без картинки (size 0.5 → фигура с 270 по 810 px, её левый верхний угол)
+    const base = run(t, "square", {});
+    expect(px(white.canvas, 271, 271)).toEqual(px(base.canvas, 271, 271));
   });
 });
 

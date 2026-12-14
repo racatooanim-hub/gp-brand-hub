@@ -121,6 +121,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   const logos = useImageMap(useMemo(() => logoUrls(brand), [brand]));
   const assets = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, { id: a.id, name: a.name, status: a.status }])), [assetList]);
   const assetNames = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, a.name])), [assetList]);
+  const assetCats = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, a.category])), [assetList]);
 
   // ── Действия ──
   const updateData = useCallback(
@@ -254,7 +255,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
       <div className="editor-body">
         <aside className="editor-form">
           <p className="muted">{template.description}</p>
-          <FieldsForm template={template} data={value.data} update={updateData} formatIds={activeFmtIds} assetNames={assetNames} />
+          <FieldsForm template={template} data={value.data} update={updateData} formatIds={activeFmtIds} assetNames={assetNames} assetCats={assetCats} />
         </aside>
 
         <section className="editor-preview">

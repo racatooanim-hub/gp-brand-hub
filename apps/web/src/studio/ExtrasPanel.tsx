@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { DECOR_SLOT_TITLES, type DecorSlot, type ExtraImage, type PostData, type Template } from "@gp/core";
+import { DECOR_SLOT_TITLES, type DecorColor, type DecorSlot, type ExtraImage, type PostData, type Template } from "@gp/core";
 import { assetUrl } from "../api";
 import { useBrand } from "../context";
 import { Section, Seg, Toggle } from "../components/ui";
+import { ColorDots } from "../components/ColorDots";
 import { SlotGrid } from "../components/SlotGrid";
 import { AssetPicker } from "./AssetPicker";
 
@@ -14,6 +15,8 @@ interface Props {
   update: Update;
   formatIds: string[];
   assetNames: Record<string, string | undefined>;
+  /** id ассета → категория (нужна для выбора цвета у abstract) */
+  assetCats: Record<string, string | undefined>;
 }
 
 function Range({ label, value, min, max, step, show, onChange }: { label: string; value: number; min: number; max: number; step: number; show: string; onChange: (v: number) => void }) {
@@ -29,12 +32,12 @@ function Range({ label, value, min, max, step, show, onChange }: { label: string
 }
 
 /** Абстракции общего набора: общий выключатель и правки места и размера в этом посте */
-export function DecorPanel({ template, data, update, assetNames }: Props) {
+export function DecorPanel({ template, data, update, assetNames, assetCats }: Props) {
   const brand = useBrand();
   const items = (brand.decor?.items ?? []).filter((i) => i.enabled !== false);
   if (!template.solidBg || template.noDecor) return null;
   const on = data.decorOn !== false;
-  const patch = (id: string, p: { on?: boolean; slot?: DecorSlot; size?: number } | null) =>
+  const patch = (id: string, p: { on?: boolean; slot?: DecorSlot; size?: number; color?: DecorColor } | null) =>
     update(
       (d) => {
         const next = { ...(d.decor ?? {}) };
@@ -67,8 +70,9 @@ export function DecorPanel({ template, data, update, assetNames }: Props) {
                     <div className="xrow-body">
                       <SlotGrid value={ov?.slot ?? it.slot} onChange={(slot) => patch(it.id, { slot })} />
                       <div className="xrow-side">
+                        {assetCats[it.assetId] === "abstract" && <ColorDots value={ov?.color} onChange={(color) => patch(it.id, { color })} />}
                         <Range label="Размер" value={size} min={0.1} max={2} step={0.01} show={`${Math.round(size * 100)}%`} onChange={(v) => patch(it.id, { size: v })} />
-                        {(ov?.slot || ov?.size) && (
+                        {(ov?.slot || ov?.size || ov?.color) && (
                           <button className="btn ghost small" onClick={() => patch(it.id, null)}>
                             Как в наборе
                           </button>
@@ -94,7 +98,7 @@ const ADD: { category: string; label: string; title: string }[] = [
 const newId = () => Math.random().toString(36).slice(2, 8);
 
 /** Дополнительные картинки поста: модель, абстракция, фото. В слот или в любую точку. */
-export function ExtrasPanel({ data, update, formatIds, assetNames }: Props) {
+export function ExtrasPanel({ data, update, formatIds, assetNames, assetCats }: Props) {
   const [picker, setPicker] = useState<{ title: string; category: string } | null>(null);
   const extras = data.extras ?? [];
   const patch = (id: string, p: Partial<ExtraImage>) => update((d) => ({ ...d, extras: (d.extras ?? []).map((e) => (e.id === id ? { ...e, ...p } : e)) }));
@@ -140,6 +144,7 @@ export function ExtrasPanel({ data, update, formatIds, assetNames }: Props) {
             </>
           )}
           <Range label="Размер" value={ex.size} min={0.05} max={2.5} step={0.01} show={`${Math.round(ex.size * 100)}%`} onChange={(size) => patch(ex.id, { size })} />
+          {assetCats[ex.assetId] === "abstract" && <ColorDots value={ex.color} onChange={(color) => patch(ex.id, { color })} />}
           <Seg value={ex.front ? "front" : "back"} options={[["back", "Под текстом"], ["front", "Поверх всего"]]} onChange={(v) => patch(ex.id, { front: v === "front" })} />
           <Range label="Поворот" value={ex.rotate ?? 0} min={-180} max={180} step={1} show={`${ex.rotate ?? 0}°`} onChange={(rotate) => patch(ex.id, { rotate })} />
           <Range label="Прозрачность" value={ex.opacity ?? 1} min={0.1} max={1} step={0.05} show={`${Math.round((ex.opacity ?? 1) * 100)}%`} onChange={(opacity) => patch(ex.id, { opacity })} />

@@ -1,0 +1,24 @@
+{
+  "id": "abs-step-up",
+  "name": "Уступ",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "абстракция"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-14T13:29:41.325Z",
+  "updatedAt": "2026-12-14T13:29:41.325Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "step-up.svg"
+  },
+  "original": "original.png",
+  "width": 2136,
+  "height": 588,
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "bytes": 2514
+}

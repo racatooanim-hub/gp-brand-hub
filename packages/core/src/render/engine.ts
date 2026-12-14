@@ -3,12 +3,13 @@ import type { BrandTokens } from "../tokens";
 import { colorWithAlpha, cardPath, drawContain, drawCover, opaqueBounds, drawCoverFocus, drawDefaultBackground, drawGlass, drawNoise, drawSheenSweep, type Rect } from "./paint";
 import { DEFAULT_MOTION, countText, motionAt, splitCount, type MotionState } from "./motion";
 import { isHangingWord, typograph } from "./typograph";
-import { themeOf, themedBrand } from "./theme";
+import { DECOR_COLORS, themeOf, themedBrand } from "./theme";
 import {
   layoutClassOf,
   type Align,
   type AssetRef,
   type Box,
+  type DecorColor,
   type DecorItem,
   type DecorSlot,
   type ExtraImage,
@@ -266,6 +267,31 @@ const SLOT_POS: Record<DecorSlot, ["l" | "c" | "r", "t" | "m" | "b"]> = {
   tl: ["l", "t"], tc: ["c", "t"], tr: ["r", "t"], ml: ["l", "m"], c: ["c", "m"], mr: ["r", "m"], bl: ["l", "b"], bc: ["c", "b"], br: ["r", "b"],
 };
 
+/** Кэш перекрашенных картинок: исходник → цвет → canvas. source-in заливает только непрозрачные пиксели. */
+const tintedCache = new WeakMap<object, Map<string, any>>();
+
+/** Одноцветная перекраска картинки с сохранением альфы (полутона и «дырки» остаются). */
+function tinted(env: RenderEnv, img: any, color: string) {
+  let m = tintedCache.get(img);
+  if (!m) {
+    m = new Map();
+    tintedCache.set(img, m);
+  }
+  const hit = m.get(color);
+  if (hit) return hit;
+  const w = img.width ?? img.naturalWidth;
+  const h = img.height ?? img.naturalHeight;
+  if (!w || !h) return img;
+  const c = env.createCanvas(w, h);
+  const cx = c.getContext("2d");
+  cx.drawImage(img, 0, 0);
+  cx.globalCompositeOperation = "source-in";
+  cx.fillStyle = color;
+  cx.fillRect(0, 0, w, h);
+  m.set(color, c);
+  return c;
+}
+
 /** Картинка в слоте 3 на 3 (крайние слоты чуть уходят за край) или в свободной точке. Размер: ширина в долях холста. */
 function drawPlaced(
   ctx: Ctx,
@@ -273,8 +299,9 @@ function drawPlaced(
   img: any,
   W: number,
   H: number,
-  o: { slot?: DecorSlot; size: number; x?: number; y?: number; bleed?: number; rotate?: number; flip?: boolean; opacity?: number },
+  o: { slot?: DecorSlot; size: number; x?: number; y?: number; bleed?: number; rotate?: number; flip?: boolean; opacity?: number; color?: DecorColor },
 ) {
+  if (o.color) img = tinted(env, img, DECOR_COLORS[o.color]);
   const b = opaqueBounds(env, img);
   const iw = b?.w ?? img.width ?? img.naturalWidth;
   const ih = b?.h ?? img.height ?? img.naturalHeight;
@@ -311,13 +338,13 @@ function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number
       if (it.enabled === false || ov?.on === false) continue;
       if ((it.layer ?? "back") !== (front ? "front" : "back")) continue;
       const img = input.images[it.assetId];
-      if (img) drawPlaced(ctx, env, img, W, H, { slot: ov?.slot ?? it.slot, size: ov?.size ?? it.size, bleed: it.bleed, rotate: it.rotate, flip: it.flip, opacity: it.opacity });
+      if (img) drawPlaced(ctx, env, img, W, H, { slot: ov?.slot ?? it.slot, size: ov?.size ?? it.size, bleed: it.bleed, rotate: it.rotate, flip: it.flip, opacity: it.opacity, color: ov?.color ?? it.color });
     }
   }
   for (const ex of (data.extras ?? []) as ExtraImage[]) {
     if (!!ex.front !== front) continue;
     const img = input.images[ex.assetId];
-    if (img) drawPlaced(ctx, env, img, W, H, { slot: ex.slot, x: ex.x, y: ex.y, size: ex.size, rotate: ex.rotate, flip: ex.flip, opacity: ex.opacity });
+    if (img) drawPlaced(ctx, env, img, W, H, { slot: ex.slot, x: ex.x, y: ex.y, size: ex.size, rotate: ex.rotate, flip: ex.flip, opacity: ex.opacity, color: ex.color });
   }
 }
 

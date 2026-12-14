@@ -1,0 +1,24 @@
+{
+  "id": "abs-line-dots",
+  "name": "Линия с точками",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "абстракция"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-14T13:29:41.325Z",
+  "updatedAt": "2026-12-14T13:29:41.325Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "line-dots.svg"
+  },
+  "original": "original.png",
+  "width": 1968,
+  "height": 192,
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "bytes": 1012
+}

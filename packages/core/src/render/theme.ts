@@ -1,5 +1,5 @@
 import type { BrandTokens } from "../tokens";
-import type { BgColor } from "./types";
+import type { BgColor, DecorColor } from "./types";
 
 export interface BgTheme {
   id: BgColor;
@@ -27,6 +27,11 @@ export const BG_THEMES: Record<BgColor, BgTheme> = {
 export const BG_COLORS: BgColor[] = ["dark", "light", "green"];
 
 export const themeOf = (data: { bgColor?: BgColor }): BgTheme => BG_THEMES[data.bgColor ?? "dark"] ?? BG_THEMES.dark;
+
+/** Цвета перекраски абстрактных элементов: мастер-зелёный логотипа, белый и тот же «чёрный», что у фона. */
+export const DECOR_COLORS: Record<DecorColor, string> = { green: "#1FDB01", white: "#FFFFFF", dark: BG_THEMES.dark.bg };
+export const DECOR_COLOR_TITLES: Record<DecorColor, string> = { green: "Зелёный", white: "Белый", dark: "Тёмный" };
+export const DECOR_COLOR_IDS: DecorColor[] = ["green", "white", "dark"];
 
 /** Цвет акцента темы: на чёрном и белом это основной зелёный бренда, на зелёном фоне белый. */
 export const themeAccent = (brand: BrandTokens, theme: BgTheme): string => (theme.accent === "primary" ? brand.colors.primary : theme.accent);

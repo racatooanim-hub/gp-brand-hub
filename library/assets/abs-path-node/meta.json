@@ -1,0 +1,24 @@
+{
+  "id": "abs-path-node",
+  "name": "Путь с узлом",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "абстракция"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-14T13:29:41.325Z",
+  "updatedAt": "2026-12-14T13:29:41.325Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "path-node.svg"
+  },
+  "original": "original.png",
+  "width": 2040,
+  "height": 924,
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "bytes": 5512
+}

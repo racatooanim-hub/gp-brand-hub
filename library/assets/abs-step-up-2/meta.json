@@ -1,0 +1,24 @@
+{
+  "id": "abs-step-up-2",
+  "name": "Уступ двойной",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "абстракция"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-14T13:29:41.325Z",
+  "updatedAt": "2026-12-14T13:29:41.325Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "step-up-2.svg"
+  },
+  "original": "original.png",
+  "width": 2064,
+  "height": 1212,
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "bytes": 7424
+}

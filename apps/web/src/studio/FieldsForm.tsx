@@ -15,6 +15,7 @@ interface Props {
   update: Update;
   formatIds: string[];
   assetNames: Record<string, string | undefined>;
+  assetCats: Record<string, string | undefined>;
 }
 
 const emptyRef = (): AssetRef => ({ assetId: null, scale: 1, dx: 0, dy: 0 });
@@ -24,7 +25,7 @@ function Counter({ len, max }: { len: number; max?: number }) {
   return <small className={`counter ${len > max ? "over" : len > max * 0.9 ? "near" : ""}`}>{len}/{max}</small>;
 }
 
-export function FieldsForm({ template, data, update, formatIds, assetNames }: Props) {
+export function FieldsForm({ template, data, update, formatIds, assetNames, assetCats }: Props) {
   const brand = useBrand();
   const toast = useToast();
   const [picker, setPicker] = useState<{ title: string; category: string; value: string | null; onPick: (id: string | null) => void } | null>(null);
@@ -438,8 +439,8 @@ export function FieldsForm({ template, data, update, formatIds, assetNames }: Pr
         {!solid && <Toggle label="Зерно" hint="Плёночная фактура поверх всего поста" checked={data.grainOn !== false} onChange={(v) => update((d) => ({ ...d, grainOn: v }), { separate: true })} />}
       </Section>
 
-      <DecorPanel template={template} data={data} update={update} formatIds={formatIds} assetNames={assetNames} />
-      {solid && <ExtrasPanel template={template} data={data} update={update} formatIds={formatIds} assetNames={assetNames} />}
+      <DecorPanel template={template} data={data} update={update} formatIds={formatIds} assetNames={assetNames} assetCats={assetCats} />
+      {solid && <ExtrasPanel template={template} data={data} update={update} formatIds={formatIds} assetNames={assetNames} assetCats={assetCats} />}
 
       {hasCard && (
         <Section

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { colorFamily, contrastPairs, DECOR_SLOT_TITLES, hexToRgb, isHex, rgbToCmyk, type BrandTokens, type DecorItem } from "@gp/core";
 import { STATIC, assetUrl, brandFileUrl, fetchAssets, fetchChanges, logoPngUrl, putFile, type LogoItem } from "../api";
 import { GlassCube } from "../components/GlassCube";
@@ -7,6 +7,7 @@ import { useBrand, useDesigner } from "../context";
 import { moveInList, useDragReorder } from "../dnd";
 import { FileEditor } from "../components/FileEditor";
 import { Seg, Toggle } from "../components/ui";
+import { ColorDots } from "../components/ColorDots";
 import { SlotGrid } from "../components/SlotGrid";
 import { AssetPicker } from "../studio/AssetPicker";
 import { useLive } from "../live";
@@ -473,6 +474,8 @@ function DecorSection() {
   const designer = useDesigner();
   const toast = useToast();
   const [picker, setPicker] = useState(false);
+  const { data: assets } = useLive(["assets"], fetchAssets);
+  const cats = useMemo(() => Object.fromEntries((assets ?? []).map((a) => [a.id, a.category])), [assets]);
   const [items, setItems] = useState<DecorItem[]>(brand.decor?.items ?? []);
   const dirty = useRef(false);
   const timer = useRef<number | undefined>(undefined);
@@ -534,6 +537,7 @@ function DecorSection() {
                     <input type="range" min={0.1} max={1} step={0.05} value={it.opacity ?? 1} onChange={(e) => patch(it.id, { opacity: Number(e.target.value) })} />
                   </div>
                   <Seg value={it.layer ?? "back"} options={[["back", "Под текстом"], ["front", "Поверх"]]} onChange={(v) => patch(it.id, { layer: v as "back" | "front" })} />
+                  {cats[it.assetId] === "abstract" && <ColorDots value={it.color} onChange={(color) => patch(it.id, { color })} />}
                   <Toggle label="Отразить" checked={!!it.flip} onChange={(flip) => patch(it.id, { flip })} />
                 </div>
               </div>
