@@ -1,0 +1,26 @@
+{
+  "id": "abs-steps-2-white",
+  "name": "Ступени двойные · белый",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "линии",
+    "абстракция",
+    "white"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-14T10:54:59.591Z",
+  "updatedAt": "2026-12-14T10:54:59.591Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "steps-2-white.svg"
+  },
+  "original": "original.png",
+  "width": 2136,
+  "height": 1368,
+  "hasAlpha": true,
+  "dominant": "#FFFFFF",
+  "bytes": 6376
+}

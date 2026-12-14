@@ -1,0 +1,26 @@
+{
+  "id": "abs-step-up-green",
+  "name": "Уступ · зелёный",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "линии",
+    "абстракция",
+    "green"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-14T10:54:59.591Z",
+  "updatedAt": "2026-12-14T10:54:59.591Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "step-up-green.svg"
+  },
+  "original": "original.png",
+  "width": 2136,
+  "height": 588,
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "bytes": 2514
+}

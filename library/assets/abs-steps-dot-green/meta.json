@@ -1,0 +1,26 @@
+{
+  "id": "abs-steps-dot-green",
+  "name": "Ступени с точкой · зелёный",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "линии",
+    "абстракция",
+    "green"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-14T10:54:59.591Z",
+  "updatedAt": "2026-12-14T10:54:59.591Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "steps-dot-green.svg"
+  },
+  "original": "original.png",
+  "width": 2004,
+  "height": 1164,
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "bytes": 4582
+}

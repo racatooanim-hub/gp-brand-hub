@@ -1,0 +1,26 @@
+{
+  "id": "abs-corner-white",
+  "name": "Угол двойной · белый",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "линии",
+    "абстракция",
+    "white"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-14T10:54:59.591Z",
+  "updatedAt": "2026-12-14T10:54:59.591Z",
+  "source": {
+    "type": "uploaded",
+    "origin": "corner-white.svg"
+  },
+  "original": "original.png",
+  "width": 1344,
+  "height": 1368,
+  "hasAlpha": true,
+  "dominant": "#FFFFFF",
+  "bytes": 3252
+}
