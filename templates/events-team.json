@@ -123,17 +123,17 @@
     "portrait": {
       "elements": [
         {
-          "type": "image",
-          "field": "photo",
+          "type": "object",
+          "field": "field3",
+          "photoField": "photo",
           "box": {
             "x": 0,
-            "y": 0.32,
+            "y": 0.3,
             "w": 1,
-            "h": 0.68
+            "h": 0.7
           },
           "abs": true,
-          "radius": "none",
-          "fadeTop": 0.3
+          "anchor": "bottom"
         },
         {
           "type": "stack",
@@ -183,17 +183,17 @@
     "tall": {
       "elements": [
         {
-          "type": "image",
-          "field": "photo",
+          "type": "object",
+          "field": "field3",
+          "photoField": "photo",
           "box": {
             "x": 0,
-            "y": 0.379167,
+            "y": 0.3,
             "w": 1,
-            "h": 0.620833
+            "h": 0.7
           },
           "abs": true,
-          "radius": "none",
-          "fadeTop": 0.3
+          "anchor": "bottom"
         },
         {
           "type": "stack",

@@ -394,7 +394,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
 
   drawLayerImages(ctx, env, input, W, H, false);
 
-  const layouts = template.compositions?.find((c) => c.id === data.composition)?.layouts ?? template.layouts;
+  const layouts = (template.compositions?.find((c) => c.id === data.composition) ?? template.compositions?.[0])?.layouts ?? template.layouts;
   const layout = layouts[format.id] ?? layouts[layoutClassOf(format)] ?? template.layouts[format.id] ?? template.layouts[layoutClassOf(format)];
   if (!layout) {
     issues.push({ code: "overflow", severity: "error", message: `У шаблона нет раскладки для формата «${format.title}»` });
