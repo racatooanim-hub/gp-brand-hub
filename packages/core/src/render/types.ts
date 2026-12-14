@@ -56,7 +56,7 @@ export interface TextItem {
 
 export type Element =
   | { type: "card"; box: Box; glass: "frosted" | "fluted"; radius: "s" | "m" | "l" | "xl"; /** Высота карточки по тексту внутри неё, без пустого места; box задаёт максимум */ fit?: "content"; /** К какому краю box прижать укороченную карточку */ anchor?: "top" | "middle" | "bottom" }
-  | { type: "object"; field: string; box: Box; parent?: "card"; anchor?: "center" | "bottom" | "bottom-right"; /** box считается от всего холста, а не от безопасной зоны: объект может выходить за край */ abs?: boolean }
+  | { type: "object"; field: string; box: Box; parent?: "card"; anchor?: "center" | "bottom" | "bottom-right"; /** box считается от всего холста, а не от безопасной зоны: объект может выходить за край */ abs?: boolean; /** id поля-картинки: фото встаёт «под» рамку и видно на месте розового экрана ассета */ photoField?: string }
   | { type: "photo"; field: string; box: Box; parent?: "card"; ring?: boolean }
   /** Картинка во всю рамку (cover) со скруглёнными углами: скриншот, мем */
   | { type: "image"; field: string; box: Box; parent?: "card"; radius?: "none" | "s" | "m" | "l" | "xl"; abs?: boolean; /** Верх картинки плавно уходит в фон: доля высоты (0..1) */ fadeTop?: number; /** Низ картинки плавно уходит в фон: доля высоты (0..1) */ fadeBottom?: number }

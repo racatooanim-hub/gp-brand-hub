@@ -667,16 +667,107 @@ export function opaqueBounds(env: { createCanvas(w: number, h: number): any }, i
   return out;
 }
 
-/** Картинка «contain»: целиком в рамке. crop: рисовать только эту часть картинки (без прозрачных полей). */
-export function drawContain(ctx: Ctx, img: any, r: Rect, scale = 1, dx = 0, dy = 0, anchor: "center" | "bottom" | "bottom-right" = "center", crop?: Bounds | null): void {
+/** Преобразование drawContain в числах: src-окно картинки (crop или вся) → dest-прямоугольник в рамке. */
+export interface Contain {
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+  dx: number;
+  dy: number;
+  dw: number;
+  dh: number;
+}
+export function containRect(img: any, r: Rect, scale = 1, dx = 0, dy = 0, anchor: "center" | "bottom" | "bottom-right" = "center", crop?: Bounds | null): Contain | null {
   const iw = crop?.w ?? img.width ?? img.naturalWidth;
   const ih = crop?.h ?? img.height ?? img.naturalHeight;
-  if (!iw || !ih) return;
+  if (!iw || !ih) return null;
   const k = Math.min(r.w / iw, r.h / ih) * scale;
   const w = iw * k;
   const h = ih * k;
   const y = anchor !== "center" ? r.y + r.h - h : r.y + (r.h - h) / 2;
   const x = anchor === "bottom-right" ? r.x + r.w - w : r.x + (r.w - w) / 2;
-  if (crop) ctx.drawImage(img, crop.x, crop.y, crop.w, crop.h, x + dx * r.w, y + dy * r.h, w, h);
-  else ctx.drawImage(img, x + dx * r.w, y + dy * r.h, w, h);
+  return { sx: crop?.x ?? 0, sy: crop?.y ?? 0, sw: iw, sh: ih, dx: x + dx * r.w, dy: y + dy * r.h, dw: w, dh: h };
+}
+
+/** Картинка «contain»: целиком в рамке. crop: рисовать только эту часть картинки (без прозрачных полей). */
+export function drawContain(ctx: Ctx, img: any, r: Rect, scale = 1, dx = 0, dy = 0, anchor: "center" | "bottom" | "bottom-right" = "center", crop?: Bounds | null): void {
+  const t = containRect(img, r, scale, dx, dy, anchor, crop);
+  if (!t) return;
+  ctx.drawImage(img, t.sx, t.sy, t.sw, t.sh, t.dx, t.dy, t.dw, t.dh);
+}
+
+/**
+ * Розовый экран 3D-рамки (фото подставляется «под» рамку). Один проход по пикселям:
+ * k = насколько пиксель похож на заливку #F513F3 — красный и синий намного выше зелёного,
+ * с плавным включением только на достаточно ярких пикселях (тени и стекло дают k < 1).
+ * Возвращает frame — рамку с обесцвеченным экраном и прозрачными «окнами»,
+ * mask — белую маску экрана (альфа = насколько пиксель был розовым), bbox экрана в долях.
+ * null — розового экрана в ассете нет.
+ */
+export interface ScreenKey {
+  frame: any;
+  mask: any;
+  /** Область экрана в долях картинки (0..1) */
+  bbox: Rect;
+}
+const screenKeyCache = new WeakMap<object, ScreenKey | null>();
+const smoothstep = (e0: number, e1: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
+export function screenKey(env: { createCanvas(w: number, h: number): any }, img: any): ScreenKey | null {
+  if (!img || typeof img !== "object") return null;
+  if (screenKeyCache.has(img)) return screenKeyCache.get(img) ?? null;
+  let out: ScreenKey | null = null;
+  try {
+    const iw = img.width ?? img.naturalWidth;
+    const ih = img.height ?? img.naturalHeight;
+    if (iw && ih) {
+      const k = Math.min(1, 1024 / Math.max(iw, ih));
+      const sw = Math.max(1, Math.round(iw * k));
+      const sh = Math.max(1, Math.round(ih * k));
+      const cv = env.createCanvas(sw, sh);
+      const cx = cv.getContext("2d");
+      cx.drawImage(img, 0, 0, sw, sh);
+      const fd = cx.getImageData(0, 0, sw, sh);
+      const md = cx.createImageData(sw, sh);
+      const f = fd.data;
+      const m = md.data;
+      let x0 = sw, y0 = sh, x1 = -1, y1 = -1, n = 0;
+      for (let i = 0; i < sw * sh; i++) {
+        const o = i * 4;
+        const r = f[o], g = f[o + 1], b = f[o + 2], a = f[o + 3];
+        const mn = Math.min(r, b);
+        const kk = Math.max(0, Math.min(1, (mn - g) / Math.max(mn, 1) / 0.9)) * smoothstep(60, 140, mn);
+        if (kk > 0) f[o + 1] = Math.max(g, (r + b) / 2);
+        f[o + 3] = a * (1 - kk);
+        m[o] = m[o + 1] = m[o + 2] = 255;
+        m[o + 3] = a * kk;
+        if (a * kk > 128) {
+          const x = i % sw;
+          const y = (i / sw) | 0;
+          n++;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+      if (n >= sw * sh * 0.005 && x1 >= x0 && y1 >= y0) {
+        cx.putImageData(fd, 0, 0);
+        const mcv = env.createCanvas(sw, sh);
+        mcv.getContext("2d").putImageData(md, 0, 0);
+        const frame = env.createCanvas(iw, ih);
+        frame.getContext("2d").drawImage(cv, 0, 0, iw, ih);
+        const mask = env.createCanvas(iw, ih);
+        mask.getContext("2d").drawImage(mcv, 0, 0, iw, ih);
+        out = { frame, mask, bbox: { x: x0 / sw, y: y0 / sh, w: (x1 - x0 + 1) / sw, h: (y1 - y0 + 1) / sh } };
+      }
+    }
+  } catch {
+    out = null;
+  }
+  screenKeyCache.set(img, out);
+  return out;
 }

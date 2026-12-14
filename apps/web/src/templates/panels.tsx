@@ -167,6 +167,7 @@ function fieldUses(t: Template, id: string): number {
   for (const l of layoutMaps(t).flatMap((m) => Object.values(m))) {
     for (const el of l?.elements ?? []) {
       if ("field" in el && el.field === id) n++;
+      if (el.type === "object" && el.photoField === id) n++;
       if (el.type === "stack") n += el.items.filter((i) => i.field === id).length;
     }
   }
@@ -177,6 +178,7 @@ function renameField(t: Template, from: string, to: string) {
   for (const l of layoutMaps(t).flatMap((m) => Object.values(m))) {
     for (const el of l?.elements ?? []) {
       if ("field" in el && el.field === from) (el as { field: string }).field = to;
+      if (el.type === "object" && el.photoField === from) el.photoField = to;
       if (el.type === "stack") for (const i of el.items) if (i.field === from) i.field = to;
     }
   }
@@ -189,7 +191,15 @@ function dropField(t: Template, id: string) {
       if (!l) continue;
       const elements = l.elements
         .filter((el) => !("field" in el && el.field === id))
-        .map((el) => (el.type === "stack" ? { ...el, items: el.items.filter((i) => i.field !== id) } : el))
+        .map((el) => {
+          if (el.type === "stack") return { ...el, items: el.items.filter((i) => i.field !== id) };
+          if (el.type === "object" && el.photoField === id) {
+            const n = { ...el };
+            delete n.photoField;
+            return n;
+          }
+          return el;
+        })
         .filter((el) => el.type !== "stack" || el.items.length > 0);
       map[k] = { ...l, elements };
     }
@@ -561,6 +571,12 @@ function ElementProps({ t, el, format, hasCardAbove, upd }: { t: Template; el: E
       {el.type === "object" && (
         <>
           {fieldSelect(["asset"])}
+          <Row label="Фото внутри рамки" hint="Поле-картинка: фото встаёт «под» объект и видно на месте розового экрана ассета.">
+            <select value={el.photoField ?? ""} onChange={(e) => upd((x) => { const o = x as typeof el; if (e.target.value) o.photoField = e.target.value; else delete o.photoField; }, true)}>
+              <option value="">— нет —</option>
+              {fieldsOf(["asset", "photo"]).map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+            </select>
+          </Row>
           <Row label="Прижать объект"><Seg value={el.anchor ?? "center"} options={[["center", "По центру"], ["bottom", "К низу"], ["bottom-right", "К низу справа"]]} onChange={(v) => upd((x) => void ((x as typeof el).anchor = v === "center" ? undefined : v), true)} /></Row>
         </>
       )}

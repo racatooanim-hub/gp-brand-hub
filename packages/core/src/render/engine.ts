@@ -1,6 +1,6 @@
 import { isHex, luminance } from "../color";
 import type { BrandTokens } from "../tokens";
-import { colorWithAlpha, cardPath, drawContain, drawCover, opaqueBounds, drawCoverFocus, drawDefaultBackground, drawGlass, drawNoise, drawSheenSweep, type Rect } from "./paint";
+import { colorWithAlpha, cardPath, drawContain, drawCover, opaqueBounds, containRect, drawCoverFocus, drawDefaultBackground, drawGlass, drawNoise, drawSheenSweep, screenKey, type Rect } from "./paint";
 import { DEFAULT_MOTION, countText, motionAt, splitCount, type MotionState } from "./motion";
 import { isHangingWord, typograph } from "./typograph";
 import { DECOR_COLORS, themeOf, themedBrand } from "./theme";
@@ -458,7 +458,67 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         const def = fieldDef(el.field);
         const ref = assetRefOf(data, el.field);
         const img = ref?.assetId ? input.images[ref.assetId] : undefined;
-        if (img) {
+        const pDef = el.photoField ? fieldDef(el.photoField) : undefined;
+        const pRef = el.photoField ? assetRefOf(data, el.photoField) : null;
+        const pImg = pRef?.assetId ? input.images[pRef.assetId] : undefined;
+        const key = el.photoField && img ? screenKey(env, img) : null;
+        if (key && img) {
+          // Рамка с розовым экраном: фото рисуется «под» рамку и видно сквозь маску экрана
+          const bounds = opaqueBounds(env, img);
+          const draw = (c: Ctx) => {
+            const t = containRect(img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0, el.anchor ?? "center", bounds);
+            if (!t) return;
+            const iw = img.width ?? img.naturalWidth;
+            const ih = img.height ?? img.naturalHeight;
+            // Экран в координатах dest: доли картинки → пиксели src-окна → dest
+            const screen: Rect = {
+              x: t.dx + ((key.bbox.x * iw - t.sx) * t.dw) / t.sw,
+              y: t.dy + ((key.bbox.y * ih - t.sy) * t.dh) / t.sh,
+              w: ((key.bbox.w * iw) * t.dw) / t.sw,
+              h: ((key.bbox.h * ih) * t.dh) / t.sh,
+            };
+            if (pImg) {
+              const off = env.createCanvas(Math.max(1, Math.ceil(t.dw)), Math.max(1, Math.ceil(t.dh)));
+              const o = off.getContext("2d");
+              drawCover(o, pImg, { x: screen.x - t.dx, y: screen.y - t.dy, w: screen.w, h: screen.h }, pRef!.scale || 1, pRef!.dx || 0, pRef!.dy || 0);
+              o.globalCompositeOperation = "destination-in";
+              o.drawImage(key.mask, t.sx, t.sy, t.sw, t.sh, 0, 0, off.width, off.height);
+              c.drawImage(off, t.dx, t.dy);
+            } else if (input.placeholders) {
+              placeholder(c, screen, pDef?.label ?? "Фото", S, brand);
+            }
+            c.drawImage(key.frame, t.sx, t.sy, t.sw, t.sh, t.dx, t.dy, t.dw, t.dh);
+          };
+          if (ms?.pixel != null) drawPixelated(ctx, env, inflate(r, r.h * 0.05), ms.pixel, px, draw);
+          else draw(ctx);
+        } else if (el.photoField) {
+          // Рамки нет или в ней нет розового экрана: фото — как слой «image», рамка — обычным объектом поверх
+          const bounds = img ? opaqueBounds(env, img) : null;
+          const radius = radiusOf(brand, "l", "l", S);
+          const draw = (c: Ctx) => {
+            if (pImg) {
+              c.save();
+              cardPath(c, r, radius);
+              c.clip();
+              c.fillStyle = brand.colors.surface2;
+              c.fillRect(r.x, r.y, r.w, r.h);
+              drawCover(c, pImg, r, pRef!.scale || 1, pRef!.dx || 0, pRef!.dy || 0);
+              c.restore();
+              c.save();
+              cardPath(c, r, radius);
+              c.lineWidth = Math.max(1, 1.5 * S);
+              c.strokeStyle = colorWithAlpha("#FFFFFF", 0.18);
+              c.stroke();
+              c.restore();
+            } else if (input.placeholders) {
+              placeholder(c, r, pDef?.label ?? "Фото", S, brand);
+            }
+            if (img) drawContain(c, img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0, el.anchor ?? "center", bounds);
+            else if (!pImg && input.placeholders) placeholder(c, r, def?.label ?? "Объект", S, brand);
+          };
+          if (ms?.pixel != null) drawPixelated(ctx, env, inflate(r, r.h * 0.05), ms.pixel, px, draw);
+          else draw(ctx);
+        } else if (img) {
           const bounds = opaqueBounds(env, img);
           const draw = (c: Ctx) => drawContain(c, img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0, el.anchor ?? "center", bounds);
           if (ms?.pixel != null) drawPixelated(ctx, env, inflate(r, r.h * 0.05), ms.pixel, px, draw);
