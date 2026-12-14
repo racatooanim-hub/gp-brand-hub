@@ -8,6 +8,27 @@
   "solidBg": true,
   "fields": [
     {
+      "id": "photo",
+      "label": "Фото события",
+      "type": "asset",
+      "category": "photos",
+      "required": false,
+      "hint": "Фото команды: окажется внутри рамки"
+    },
+    {
+      "id": "field3",
+      "label": "Рамка для фото",
+      "type": "asset",
+      "maxChars": 40,
+      "example": {
+        "ru": "Текст",
+        "en": "Text"
+      },
+      "category": "3d",
+      "required": true,
+      "hint": "3D-рамка с розовым экраном: фото подставится внутрь"
+    },
+    {
       "id": "title",
       "label": "Заголовок",
       "type": "text",
@@ -18,14 +39,6 @@
         "en": "GamePush on the *TuderSpace* pitching jury"
       },
       "hint": "Слова в *звёздочках* подсветятся акцентным цветом"
-    },
-    {
-      "id": "photo",
-      "label": "Фото события",
-      "type": "asset",
-      "category": "photos",
-      "required": false,
-      "hint": "Реальный кадр: лица целиком, без обрезки голов"
     }
   ],
   "formats": [
@@ -50,30 +63,41 @@
     "square": {
       "elements": [
         {
-          "type": "image",
-          "field": "photo",
+          "type": "object",
+          "field": "field3",
+          "photoField": "photo",
           "box": {
-            "x": 0.0,
-            "y": 0.4,
-            "w": 1.0,
-            "h": 0.6
+            "x": 0,
+            "y": 0.36,
+            "w": 1,
+            "h": 0.64
           },
           "abs": true,
-          "radius": "none",
-          "fadeTop": 0.3
+          "anchor": "bottom"
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.243478,
+            "h": 0.06087
+          },
+          "align": "left"
         },
         {
           "type": "stack",
           "box": {
-            "x": 0.0,
+            "x": 0,
             "y": 0.104348,
-            "w": 1.0,
+            "w": 1,
             "h": 0.278261
           },
           "noLogoBox": {
-            "x": 0.0,
-            "y": 0.0,
-            "w": 1.0,
+            "x": 0,
+            "y": 0,
+            "w": 1,
             "h": 0.382609
           },
           "valign": "top",
@@ -93,17 +117,6 @@
             }
           ],
           "logoAvoid": "top"
-        },
-        {
-          "type": "logo",
-          "item": "primary",
-          "box": {
-            "x": 0.0,
-            "y": 0.0,
-            "w": 0.243478,
-            "h": 0.06087
-          },
-          "align": "left"
         }
       ]
     },
@@ -113,9 +126,9 @@
           "type": "image",
           "field": "photo",
           "box": {
-            "x": 0.0,
+            "x": 0,
             "y": 0.32,
-            "w": 1.0,
+            "w": 1,
             "h": 0.68
           },
           "abs": true,
@@ -125,15 +138,15 @@
         {
           "type": "stack",
           "box": {
-            "x": 0.0,
+            "x": 0,
             "y": 0.080672,
-            "w": 1.0,
+            "w": 1,
             "h": 0.215126
           },
           "noLogoBox": {
-            "x": 0.0,
-            "y": 0.0,
-            "w": 1.0,
+            "x": 0,
+            "y": 0,
+            "w": 1,
             "h": 0.295798
           },
           "valign": "top",
@@ -158,8 +171,8 @@
           "type": "logo",
           "item": "primary",
           "box": {
-            "x": 0.0,
-            "y": 0.0,
+            "x": 0,
+            "y": 0,
             "w": 0.243478,
             "h": 0.047059
           },
@@ -173,9 +186,9 @@
           "type": "image",
           "field": "photo",
           "box": {
-            "x": 0.0,
+            "x": 0,
             "y": 0.379167,
-            "w": 1.0,
+            "w": 1,
             "h": 0.620833
           },
           "abs": true,
@@ -185,15 +198,15 @@
         {
           "type": "stack",
           "box": {
-            "x": 0.0,
+            "x": 0,
             "y": 0.07218,
-            "w": 1.0,
+            "w": 1,
             "h": 0.288722
           },
           "noLogoBox": {
-            "x": 0.0,
-            "y": 0.0,
-            "w": 1.0,
+            "x": 0,
+            "y": 0,
+            "w": 1,
             "h": 0.360902
           },
           "valign": "top",
@@ -218,8 +231,8 @@
           "type": "logo",
           "item": "primary",
           "box": {
-            "x": 0.0,
-            "y": 0.0,
+            "x": 0,
+            "y": 0,
             "w": 0.243478,
             "h": 0.042105
           },
@@ -236,30 +249,41 @@
         "square": {
           "elements": [
             {
-              "type": "image",
-              "field": "photo",
+              "type": "object",
+              "field": "field3",
+              "photoField": "photo",
               "box": {
-                "x": 0.0,
-                "y": 0.4,
-                "w": 1.0,
-                "h": 0.6
+                "x": 0,
+                "y": 0.36,
+                "w": 1,
+                "h": 0.64
               },
               "abs": true,
-              "radius": "none",
-              "fadeTop": 0.3
+              "anchor": "bottom"
+            },
+            {
+              "type": "logo",
+              "item": "primary",
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": 0.243478,
+                "h": 0.06087
+              },
+              "align": "left"
             },
             {
               "type": "stack",
               "box": {
-                "x": 0.0,
+                "x": 0,
                 "y": 0.104348,
-                "w": 1.0,
+                "w": 1,
                 "h": 0.278261
               },
               "noLogoBox": {
-                "x": 0.0,
-                "y": 0.0,
-                "w": 1.0,
+                "x": 0,
+                "y": 0,
+                "w": 1,
                 "h": 0.382609
               },
               "valign": "top",
@@ -279,47 +303,36 @@
                 }
               ],
               "logoAvoid": "top"
-            },
-            {
-              "type": "logo",
-              "item": "primary",
-              "box": {
-                "x": 0.0,
-                "y": 0.0,
-                "w": 0.243478,
-                "h": 0.06087
-              },
-              "align": "left"
             }
           ]
         },
         "portrait": {
           "elements": [
             {
-              "type": "image",
-              "field": "photo",
+              "type": "object",
+              "field": "field3",
+              "photoField": "photo",
               "box": {
-                "x": 0.0,
-                "y": 0.32,
-                "w": 1.0,
-                "h": 0.68
+                "x": 0,
+                "y": 0.3,
+                "w": 1,
+                "h": 0.7
               },
               "abs": true,
-              "radius": "none",
-              "fadeTop": 0.3
+              "anchor": "bottom"
             },
             {
               "type": "stack",
               "box": {
-                "x": 0.0,
+                "x": 0,
                 "y": 0.080672,
-                "w": 1.0,
+                "w": 1,
                 "h": 0.215126
               },
               "noLogoBox": {
-                "x": 0.0,
-                "y": 0.0,
-                "w": 1.0,
+                "x": 0,
+                "y": 0,
+                "w": 1,
                 "h": 0.295798
               },
               "valign": "top",
@@ -344,8 +357,8 @@
               "type": "logo",
               "item": "primary",
               "box": {
-                "x": 0.0,
-                "y": 0.0,
+                "x": 0,
+                "y": 0,
                 "w": 0.243478,
                 "h": 0.047059
               },
@@ -356,30 +369,30 @@
         "tall": {
           "elements": [
             {
-              "type": "image",
-              "field": "photo",
+              "type": "object",
+              "field": "field3",
+              "photoField": "photo",
               "box": {
-                "x": 0.0,
-                "y": 0.379167,
-                "w": 1.0,
-                "h": 0.620833
+                "x": 0,
+                "y": 0.3,
+                "w": 1,
+                "h": 0.7
               },
               "abs": true,
-              "radius": "none",
-              "fadeTop": 0.3
+              "anchor": "bottom"
             },
             {
               "type": "stack",
               "box": {
-                "x": 0.0,
+                "x": 0,
                 "y": 0.07218,
-                "w": 1.0,
+                "w": 1,
                 "h": 0.288722
               },
               "noLogoBox": {
-                "x": 0.0,
-                "y": 0.0,
-                "w": 1.0,
+                "x": 0,
+                "y": 0,
+                "w": 1,
                 "h": 0.360902
               },
               "valign": "top",
@@ -404,8 +417,8 @@
               "type": "logo",
               "item": "primary",
               "box": {
-                "x": 0.0,
-                "y": 0.0,
+                "x": 0,
+                "y": 0,
                 "w": 0.243478,
                 "h": 0.042105
               },
@@ -425,10 +438,10 @@
               "type": "image",
               "field": "photo",
               "box": {
-                "x": 0.0,
-                "y": 0.0,
-                "w": 1.0,
-                "h": 1.0
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1
               },
               "abs": true,
               "radius": "none",
@@ -437,9 +450,9 @@
             {
               "type": "stack",
               "box": {
-                "x": 0.0,
+                "x": 0,
                 "y": 0.669565,
-                "w": 1.0,
+                "w": 1,
                 "h": 0.330435
               },
               "valign": "bottom",
@@ -464,8 +477,8 @@
               "type": "logo",
               "item": "primary",
               "box": {
-                "x": 0.0,
-                "y": 0.0,
+                "x": 0,
+                "y": 0,
                 "w": 0.243478,
                 "h": 0.06087
               },
@@ -479,10 +492,10 @@
               "type": "image",
               "field": "photo",
               "box": {
-                "x": 0.0,
-                "y": 0.0,
-                "w": 1.0,
-                "h": 1.0
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1
               },
               "abs": true,
               "radius": "none",
@@ -491,9 +504,9 @@
             {
               "type": "stack",
               "box": {
-                "x": 0.0,
+                "x": 0,
                 "y": 0.744538,
-                "w": 1.0,
+                "w": 1,
                 "h": 0.255462
               },
               "valign": "bottom",
@@ -518,8 +531,8 @@
               "type": "logo",
               "item": "primary",
               "box": {
-                "x": 0.0,
-                "y": 0.0,
+                "x": 0,
+                "y": 0,
                 "w": 0.243478,
                 "h": 0.047059
               },
@@ -533,10 +546,10 @@
               "type": "image",
               "field": "photo",
               "box": {
-                "x": 0.0,
-                "y": 0.0,
-                "w": 1.0,
-                "h": 1.0
+                "x": 0,
+                "y": 0,
+                "w": 1,
+                "h": 1
               },
               "abs": true,
               "radius": "none",
@@ -545,9 +558,9 @@
             {
               "type": "stack",
               "box": {
-                "x": 0.0,
+                "x": 0,
                 "y": 0.651128,
-                "w": 1.0,
+                "w": 1,
                 "h": 0.348872
               },
               "valign": "bottom",
@@ -572,8 +585,8 @@
               "type": "logo",
               "item": "primary",
               "box": {
-                "x": 0.0,
-                "y": 0.0,
+                "x": 0,
+                "y": 0,
                 "w": 0.243478,
                 "h": 0.042105
               },
