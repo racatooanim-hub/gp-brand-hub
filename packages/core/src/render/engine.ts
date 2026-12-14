@@ -292,6 +292,31 @@ function tinted(env: RenderEnv, img: any, color: string) {
   return c;
 }
 
+/** Прямоугольник картинки в слоте 3 на 3 (крайние слоты чуть уходят за край) или в свободной точке. */
+function placedRect(W: number, H: number, o: { slot?: DecorSlot; size: number; x?: number; y?: number; bleed?: number }, iw: number, ih: number): Rect {
+  const w = o.size * W;
+  const h = (w * ih) / iw;
+  const bleed = o.bleed ?? 0.18;
+  if (o.slot) {
+    const [col, row] = SLOT_POS[o.slot];
+    const x = col === "l" ? -bleed * w : col === "r" ? W - w + bleed * w : (W - w) / 2;
+    const y = row === "t" ? -bleed * h : row === "b" ? H - h + bleed * h : (H - h) / 2;
+    return { x, y, w, h };
+  }
+  return { x: (o.x ?? 0.5) * W - w / 2, y: (o.y ?? 0.5) * H - h / 2, w, h };
+}
+
+/** Поворот/отражение/прозрачность вокруг центра прямоугольника. Возвращает рамку для отрисовки (центр в 0,0). Вызывающий делает ctx.restore(). */
+function objFx(ctx: Ctx, r: Rect, o: { rotate?: number; flip?: boolean; opacity?: number }): Rect {
+  if (!o.rotate && !o.flip && o.opacity == null) return r;
+  ctx.save();
+  if (o.opacity != null) ctx.globalAlpha = Math.max(0, Math.min(1, o.opacity));
+  ctx.translate(r.x + r.w / 2, r.y + r.h / 2);
+  if (o.rotate) ctx.rotate((o.rotate * Math.PI) / 180);
+  if (o.flip) ctx.scale(-1, 1);
+  return { x: -r.w / 2, y: -r.h / 2, w: r.w, h: r.h };
+}
+
 /** Картинка в слоте 3 на 3 (крайние слоты чуть уходят за край) или в свободной точке. Размер: ширина в долях холста. */
 function drawPlaced(
   ctx: Ctx,
@@ -306,31 +331,104 @@ function drawPlaced(
   const iw = b?.w ?? img.width ?? img.naturalWidth;
   const ih = b?.h ?? img.height ?? img.naturalHeight;
   if (!iw || !ih) return;
-  const w = o.size * W;
-  const h = (w * ih) / iw;
-  const bleed = o.bleed ?? 0.18;
-  let x: number;
-  let y: number;
-  if (o.slot) {
-    const [col, row] = SLOT_POS[o.slot];
-    x = col === "l" ? -bleed * w : col === "r" ? W - w + bleed * w : (W - w) / 2;
-    y = row === "t" ? -bleed * h : row === "b" ? H - h + bleed * h : (H - h) / 2;
-  } else {
-    x = (o.x ?? 0.5) * W - w / 2;
-    y = (o.y ?? 0.5) * H - h / 2;
-  }
+  const r = placedRect(W, H, o, iw, ih);
   ctx.save();
-  if (o.opacity != null) ctx.globalAlpha = Math.max(0, Math.min(1, o.opacity));
-  ctx.translate(x + w / 2, y + h / 2);
-  if (o.rotate) ctx.rotate((o.rotate * Math.PI) / 180);
-  if (o.flip) ctx.scale(-1, 1);
-  if (b) ctx.drawImage(img, b.x, b.y, b.w, b.h, -w / 2, -h / 2, w, h);
-  else ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  const inner = objFx(ctx, r, o);
+  if (b) ctx.drawImage(img, b.x, b.y, b.w, b.h, inner.x, inner.y, inner.w, inner.h);
+  else ctx.drawImage(img, inner.x, inner.y, inner.w, inner.h);
   ctx.restore();
 }
 
+/** Объект раскладки, выведенный в слой картинок поста (place-режим поля). */
+interface PlacedObject {
+  el: Extract<Element, { type: "object" }>;
+  ref: AssetRef;
+  img: any;
+}
+
+/**
+ * Объект (рамка/модель) в заданном прямоугольнике. Если у слоя есть photoField и в рамке
+ * есть розовый экран — фото рисуется «под» рамку через маску экрана; если экрана нет —
+ * фото как слой «image» в этом же прямоугольнике, рамка поверх. Без img — placeholder.
+ */
+function drawObject(
+  c: Ctx,
+  env: RenderEnv,
+  img: any,
+  r: Rect,
+  o: {
+    scale: number;
+    dx: number;
+    dy: number;
+    anchor: "center" | "bottom" | "bottom-right";
+    S: number;
+    brand: BrandTokens;
+    label: string;
+    placeholders?: boolean;
+    photo?: { img?: any; ref?: AssetRef | null; label: string };
+  },
+) {
+  const key = o.photo && img ? screenKey(env, img) : null;
+  const bounds = img ? opaqueBounds(env, img) : null;
+  if (key && img) {
+    // Рамка с розовым экраном: фото рисуется «под» рамку и видно сквозь маску экрана
+    const t = containRect(img, r, o.scale, o.dx, o.dy, o.anchor, bounds);
+    if (!t) return;
+    const iw = img.width ?? img.naturalWidth;
+    const ih = img.height ?? img.naturalHeight;
+    // Экран в координатах dest: доли картинки → пиксели src-окна → dest
+    const screen: Rect = {
+      x: t.dx + ((key.bbox.x * iw - t.sx) * t.dw) / t.sw,
+      y: t.dy + ((key.bbox.y * ih - t.sy) * t.dh) / t.sh,
+      w: ((key.bbox.w * iw) * t.dw) / t.sw,
+      h: ((key.bbox.h * ih) * t.dh) / t.sh,
+    };
+    const pImg = o.photo?.img;
+    if (pImg) {
+      const off = env.createCanvas(Math.max(1, Math.ceil(t.dw)), Math.max(1, Math.ceil(t.dh)));
+      const oc = off.getContext("2d");
+      drawCover(oc, pImg, { x: screen.x - t.dx, y: screen.y - t.dy, w: screen.w, h: screen.h }, o.photo?.ref?.scale || 1, o.photo?.ref?.dx || 0, o.photo?.ref?.dy || 0);
+      oc.globalCompositeOperation = "destination-in";
+      oc.drawImage(key.mask, t.sx, t.sy, t.sw, t.sh, 0, 0, off.width, off.height);
+      c.drawImage(off, t.dx, t.dy);
+    } else if (o.placeholders) {
+      placeholder(c, screen, o.photo?.label ?? "Фото", o.S, o.brand);
+    }
+    c.drawImage(key.frame, t.sx, t.sy, t.sw, t.sh, t.dx, t.dy, t.dw, t.dh);
+    return;
+  }
+  if (o.photo) {
+    // Рамки нет или в ней нет розового экрана: фото — как слой «image», рамка — обычным объектом поверх
+    const pImg = o.photo.img;
+    const pRef = o.photo.ref;
+    const radius = radiusOf(o.brand, "l", "l", o.S);
+    if (pImg) {
+      c.save();
+      cardPath(c, r, radius);
+      c.clip();
+      c.fillStyle = o.brand.colors.surface2;
+      c.fillRect(r.x, r.y, r.w, r.h);
+      drawCover(c, pImg, r, pRef?.scale || 1, pRef?.dx || 0, pRef?.dy || 0);
+      c.restore();
+      c.save();
+      cardPath(c, r, radius);
+      c.lineWidth = Math.max(1, 1.5 * o.S);
+      c.strokeStyle = colorWithAlpha("#FFFFFF", 0.18);
+      c.stroke();
+      c.restore();
+    } else if (o.placeholders) {
+      placeholder(c, r, o.photo.label, o.S, o.brand);
+    }
+    if (img) drawContain(c, img, r, o.scale, o.dx, o.dy, o.anchor, bounds);
+    else if (!pImg && o.placeholders) placeholder(c, r, o.label, o.S, o.brand);
+    return;
+  }
+  if (img) drawContain(c, img, r, o.scale, o.dx, o.dy, o.anchor, bounds);
+  else if (o.placeholders) placeholder(c, r, o.label, o.S, o.brand);
+}
+
 /** Абстракции набора и картинки поста одного слоя: набор первым, свои картинки поверх него */
-function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number, H: number, front: boolean) {
+function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number, H: number, front: boolean, objects?: { list: PlacedObject[]; S: number; brand: BrandTokens }) {
   const { data, template } = input;
   if (template.solidBg && !template.noDecor && data.decorOn !== false) {
     for (const it of (input.decor ?? []) as DecorItem[]) {
@@ -345,6 +443,35 @@ function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number
     if (!!ex.front !== front) continue;
     const img = input.images[ex.assetId];
     if (img) drawPlaced(ctx, env, img, W, H, { slot: ex.slot, x: ex.x, y: ex.y, size: ex.size, rotate: ex.rotate, flip: ex.flip, opacity: ex.opacity, color: ex.color });
+  }
+  for (const p of objects?.list ?? []) {
+    if (!!p.ref.front !== front || !p.img) continue;
+    let img = p.img;
+    if (p.ref.color) img = tinted(env, img, DECOR_COLORS[p.ref.color]);
+    const b = opaqueBounds(env, img);
+    const iw = b?.w ?? img.width ?? img.naturalWidth;
+    const ih = b?.h ?? img.height ?? img.naturalHeight;
+    if (!iw || !ih) continue;
+    const pl = p.ref.place!;
+    const r = placedRect(W, H, { slot: pl.mode === "slot" ? pl.slot : undefined, x: pl.x, y: pl.y, size: pl.size }, iw, ih);
+    const pRef = p.el.photoField ? assetRefOf(data, p.el.photoField) : null;
+    const pImg = pRef?.assetId ? input.images[pRef.assetId] : undefined;
+    const pDef = p.el.photoField ? template.fields.find((f) => f.id === p.el.photoField) : undefined;
+    const fDef = template.fields.find((f) => f.id === p.el.field);
+    ctx.save();
+    const inner = objFx(ctx, r, p.ref);
+    drawObject(ctx, env, img, inner, {
+      scale: 1,
+      dx: 0,
+      dy: 0,
+      anchor: "center",
+      S: objects!.S,
+      brand: objects!.brand,
+      label: fDef?.label ?? "Объект",
+      placeholders: false,
+      photo: p.el.photoField ? { img: pImg, ref: pRef, label: pDef?.label ?? "Фото" } : undefined,
+    });
+    ctx.restore();
   }
 }
 
@@ -392,8 +519,6 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const grainOn = data.grainOn !== false;
   if (grainOn) drawNoise(ctx, env, { x: 0, y: 0, w: W, h: H }, brand.effects.grain, px);
 
-  drawLayerImages(ctx, env, input, W, H, false);
-
   const layouts = (template.compositions?.find((c) => c.id === data.composition) ?? template.compositions?.[0])?.layouts ?? template.layouts;
   const layout = layouts[format.id] ?? layouts[layoutClassOf(format)] ?? template.layouts[format.id] ?? template.layouts[layoutClassOf(format)];
   if (!layout) {
@@ -417,6 +542,63 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   // По умолчанию (mirror не задан) объект справа, текст слева
   const mirror = data.mirror !== false && !!template.mirrorable && (layoutClassOf(format) === "wide" || layoutClassOf(format) === "banner");
   const elements = mirror ? layout.elements.map(mirrorElement) : layout.elements;
+
+  // Объекты в place-режиме рисуются слоем картинок поста, а не в раскладке
+  const placedObjects: PlacedObject[] = elements
+    .filter((e): e is Extract<Element, { type: "object" }> => e.type === "object")
+    .map((el) => {
+      const ref = assetRefOf(data, el.field);
+      return { el, ref: ref!, img: ref?.assetId ? input.images[ref.assetId] : undefined };
+    })
+    .filter((p) => !!p.ref?.place);
+  const layerObjects = { list: placedObjects, S, brand };
+
+  drawLayerImages(ctx, env, input, W, H, false, layerObjects);
+
+  // Сторис (tall): объект и картинка заполняют всё свободное место под заголовком
+  const isTall = layoutClassOf(format) === "tall";
+  // Прямоугольник стека + фактический низ отрисованного текста (probe-замер, как у карточки fit=content)
+  const stackRects: { r: Rect; bottom: number }[] = [];
+  if (isTall) {
+    const logoHidden = data.logoOn === false && !data.partnerLogo;
+    const lg = elements.find((e) => e.type === "logo");
+    const lr = lg ? place(lg.box, safe) : null;
+    for (const e of elements) {
+      if (e.type !== "stack" || ("parent" in e && e.parent)) continue;
+      // Те же сдвиги бокса, что и при отрисовке: noLogoBox и уступка углу логотипа
+      let sb = e.noLogoBox && logoHidden ? e.noLogoBox : e.box;
+      const corner: LogoPos = data.logoPos ?? "tl";
+      if (e.logoAvoid === "top") {
+        const top = lr ? (lr.y - safe.y + lr.h + 8) / safe.h : 0;
+        sb = corner === "tr" && e.box.y < top ? { ...e.box, y: top, h: Math.max(0.05, e.box.y + e.box.h - top) } : e.box;
+      } else if (e.logoAvoid === "bottom" && corner[0] === "b" && lr) sb = { ...e.box, h: e.box.h - (lr.h + 24) / safe.h };
+      const box = place(sb, safe);
+      const align = (template.alignOptions?.includes(data.align as Align) ? data.align : null) ?? e.align ?? template.defaultAlign ?? "left";
+      const probe = { total: 0 };
+      drawStack(ctx, env, brand, template.fields, data, lang, input, box, e.items, e.gap * W, e.valign, align, W, tracking, format.minFont ?? null, [], S, false, probe);
+      const startY = e.valign === "middle" ? box.y + (box.h - probe.total) / 2 : e.valign === "bottom" ? box.y + box.h - probe.total : box.y;
+      stackRects.push({ r: box, bottom: probe.total > 0 ? Math.max(box.y, startY + probe.total) : box.y + box.h });
+    }
+  }
+  const storyFillRect = (r: Rect, anchor: "center" | "bottom" | "bottom-right" | undefined): Rect => {
+    // Верх — фактический нижний край текста самого низкого блока выше объекта (+ зазор), низ — край холста
+    let bound = safe.y;
+    for (const s of stackRects) if (s.r.y < r.y) bound = Math.max(bound, s.bottom);
+    const y = bound + 0.02 * H;
+    // По ширине разрешён вылет за край холста до 25% W с каждой стороны (объект масштабируется по высоте)
+    const ov = 0.25 * W;
+    let x0 = r.x - ov;
+    let x1 = r.x + r.w + ov;
+    if (anchor === "bottom-right") x1 = r.x + r.w;
+    // Боковой текст не перекрываем: расширение не заходит под стек, стоящий строго сбоку от исходного бокса
+    for (const s of stackRects) {
+      if (s.r.y < H && s.bottom > y) {
+        if (s.r.x + s.r.w <= r.x) x0 = Math.max(x0, s.r.x + s.r.w + 0.02 * W);
+        else if (s.r.x >= r.x + r.w) x1 = Math.min(x1, s.r.x - 0.02 * W);
+      }
+    }
+    return { x: x0, y, w: Math.max(10, x1 - x0), h: H - y };
+  };
 
   for (const el of elements) {
     switch (el.type) {
@@ -452,79 +634,38 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       }
 
       case "object": {
-        const r0 = place(el.box, el.abs ? full : baseFor(el.parent));
-        // Парение: покачивание вверх-вниз
-        const r = ms?.float != null ? { ...r0, y: r0.y + ms.float * r0.h * 0.035 } : r0;
         const def = fieldDef(el.field);
         const ref = assetRefOf(data, el.field);
-        const img = ref?.assetId ? input.images[ref.assetId] : undefined;
+        if (ref?.place) break; // place-режим: объект рисуется слоем картинок поста
+        const r0 = place(el.box, el.abs ? full : baseFor(el.parent));
+        // Парение: покачивание вверх-вниз; в сторис объект заполняет свободное место под заголовком
+        let r = ms?.float != null ? { ...r0, y: r0.y + ms.float * r0.h * 0.035 } : r0;
+        if (isTall && el.storyFill !== false && !el.parent) r = storyFillRect(r, el.anchor);
+        let img = ref?.assetId ? input.images[ref.assetId] : undefined;
+        if (img && ref?.color) img = tinted(env, img, DECOR_COLORS[ref.color]);
         const pDef = el.photoField ? fieldDef(el.photoField) : undefined;
         const pRef = el.photoField ? assetRefOf(data, el.photoField) : null;
         const pImg = pRef?.assetId ? input.images[pRef.assetId] : undefined;
-        const key = el.photoField && img ? screenKey(env, img) : null;
-        if (key && img) {
-          // Рамка с розовым экраном: фото рисуется «под» рамку и видно сквозь маску экрана
-          const bounds = opaqueBounds(env, img);
-          const draw = (c: Ctx) => {
-            const t = containRect(img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0, el.anchor ?? "center", bounds);
-            if (!t) return;
-            const iw = img.width ?? img.naturalWidth;
-            const ih = img.height ?? img.naturalHeight;
-            // Экран в координатах dest: доли картинки → пиксели src-окна → dest
-            const screen: Rect = {
-              x: t.dx + ((key.bbox.x * iw - t.sx) * t.dw) / t.sw,
-              y: t.dy + ((key.bbox.y * ih - t.sy) * t.dh) / t.sh,
-              w: ((key.bbox.w * iw) * t.dw) / t.sw,
-              h: ((key.bbox.h * ih) * t.dh) / t.sh,
-            };
-            if (pImg) {
-              const off = env.createCanvas(Math.max(1, Math.ceil(t.dw)), Math.max(1, Math.ceil(t.dh)));
-              const o = off.getContext("2d");
-              drawCover(o, pImg, { x: screen.x - t.dx, y: screen.y - t.dy, w: screen.w, h: screen.h }, pRef!.scale || 1, pRef!.dx || 0, pRef!.dy || 0);
-              o.globalCompositeOperation = "destination-in";
-              o.drawImage(key.mask, t.sx, t.sy, t.sw, t.sh, 0, 0, off.width, off.height);
-              c.drawImage(off, t.dx, t.dy);
-            } else if (input.placeholders) {
-              placeholder(c, screen, pDef?.label ?? "Фото", S, brand);
-            }
-            c.drawImage(key.frame, t.sx, t.sy, t.sw, t.sh, t.dx, t.dy, t.dw, t.dh);
-          };
+        const draw = (c: Ctx) => {
+          c.save();
+          const inner = objFx(c, r, ref ?? {});
+          drawObject(c, env, img, inner, {
+            scale: ref?.scale || 1,
+            dx: ref?.dx || 0,
+            dy: ref?.dy || 0,
+            anchor: el.anchor ?? "center",
+            S,
+            brand,
+            label: def?.label ?? "Объект",
+            placeholders: input.placeholders,
+            photo: el.photoField ? { img: pImg, ref: pRef, label: pDef?.label ?? "Фото" } : undefined,
+          });
+          c.restore();
+        };
+        if (img || el.photoField) {
           if (ms?.pixel != null) drawPixelated(ctx, env, inflate(r, r.h * 0.05), ms.pixel, px, draw);
           else draw(ctx);
-        } else if (el.photoField) {
-          // Рамки нет или в ней нет розового экрана: фото — как слой «image», рамка — обычным объектом поверх
-          const bounds = img ? opaqueBounds(env, img) : null;
-          const radius = radiusOf(brand, "l", "l", S);
-          const draw = (c: Ctx) => {
-            if (pImg) {
-              c.save();
-              cardPath(c, r, radius);
-              c.clip();
-              c.fillStyle = brand.colors.surface2;
-              c.fillRect(r.x, r.y, r.w, r.h);
-              drawCover(c, pImg, r, pRef!.scale || 1, pRef!.dx || 0, pRef!.dy || 0);
-              c.restore();
-              c.save();
-              cardPath(c, r, radius);
-              c.lineWidth = Math.max(1, 1.5 * S);
-              c.strokeStyle = colorWithAlpha("#FFFFFF", 0.18);
-              c.stroke();
-              c.restore();
-            } else if (input.placeholders) {
-              placeholder(c, r, pDef?.label ?? "Фото", S, brand);
-            }
-            if (img) drawContain(c, img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0, el.anchor ?? "center", bounds);
-            else if (!pImg && input.placeholders) placeholder(c, r, def?.label ?? "Объект", S, brand);
-          };
-          if (ms?.pixel != null) drawPixelated(ctx, env, inflate(r, r.h * 0.05), ms.pixel, px, draw);
-          else draw(ctx);
-        } else if (img) {
-          const bounds = opaqueBounds(env, img);
-          const draw = (c: Ctx) => drawContain(c, img, r, ref!.scale || 1, ref!.dx || 0, ref!.dy || 0, el.anchor ?? "center", bounds);
-          if (ms?.pixel != null) drawPixelated(ctx, env, inflate(r, r.h * 0.05), ms.pixel, px, draw);
-          else draw(ctx);
-        }
-        else if (input.placeholders) placeholder(ctx, r, def?.label ?? "Объект", S, brand);
+        } else if (input.placeholders) placeholder(ctx, r, def?.label ?? "Объект", S, brand);
         break;
       }
 
@@ -618,7 +759,14 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       }
 
       case "image": {
-        const r = place(el.box, el.abs ? full : baseFor(el.parent));
+        let r = place(el.box, el.abs ? full : baseFor(el.parent));
+        // Сторис: картинка заполняет безопасную зону по ширине и тянется вверх до заголовка
+        if (isTall && el.storyFill !== false && !el.parent) {
+          let bound = safe.y;
+          for (const s of stackRects) if (s.r.y < r.y) bound = Math.max(bound, s.bottom);
+          const y = bound + 0.02 * H;
+          r = { x: safe.x, y, w: safe.w, h: Math.max(10, r.y + r.h - y) };
+        }
         const ref = assetRefOf(data, el.field);
         const img = ref?.assetId ? input.images[ref.assetId] : undefined;
         const radius = radiusOf(brand, el.radius, "l", S);
@@ -729,7 +877,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     }
   }
 
-  drawLayerImages(ctx, env, input, W, H, true);
+  drawLayerImages(ctx, env, input, W, H, true, layerObjects);
   return { issues };
 }
 

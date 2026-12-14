@@ -56,10 +56,10 @@ export interface TextItem {
 
 export type Element =
   | { type: "card"; box: Box; glass: "frosted" | "fluted"; radius: "s" | "m" | "l" | "xl"; /** Высота карточки по тексту внутри неё, без пустого места; box задаёт максимум */ fit?: "content"; /** К какому краю box прижать укороченную карточку */ anchor?: "top" | "middle" | "bottom" }
-  | { type: "object"; field: string; box: Box; parent?: "card"; anchor?: "center" | "bottom" | "bottom-right"; /** box считается от всего холста, а не от безопасной зоны: объект может выходить за край */ abs?: boolean; /** id поля-картинки: фото встаёт «под» рамку и видно на месте розового экрана ассета */ photoField?: string }
+  | { type: "object"; field: string; box: Box; parent?: "card"; anchor?: "center" | "bottom" | "bottom-right"; /** box считается от всего холста, а не от безопасной зоны: объект может выходить за край */ abs?: boolean; /** id поля-картинки: фото встаёт «под» рамку и видно на месте розового экрана ассета */ photoField?: string; /** false: в сторис не растягивать объект на всё свободное место под заголовком */ storyFill?: boolean }
   | { type: "photo"; field: string; box: Box; parent?: "card"; ring?: boolean }
   /** Картинка во всю рамку (cover) со скруглёнными углами: скриншот, мем */
-  | { type: "image"; field: string; box: Box; parent?: "card"; radius?: "none" | "s" | "m" | "l" | "xl"; abs?: boolean; /** Верх картинки плавно уходит в фон: доля высоты (0..1) */ fadeTop?: number; /** Низ картинки плавно уходит в фон: доля высоты (0..1) */ fadeBottom?: number }
+  | { type: "image"; field: string; box: Box; parent?: "card"; radius?: "none" | "s" | "m" | "l" | "xl"; abs?: boolean; /** Верх картинки плавно уходит в фон: доля высоты (0..1) */ fadeTop?: number; /** Низ картинки плавно уходит в фон: доля высоты (0..1) */ fadeBottom?: number; /** false: в сторис не растягивать картинку на всю безопасную зону под заголовком */ storyFill?: boolean }
   /** Плоская плашка или линия: панель под иллюстрацией, подчёркивание, разделитель */
   | { type: "rect"; box: Box; parent?: "card"; abs?: boolean; /** Ключ палитры или HEX */ color: string; alpha?: number; radius?: "none" | "s" | "m" | "l" | "xl" }
   | { type: "stack"; box: Box; /** Рамка, когда логотип выключен: заголовок поднимается на его место */ noLogoBox?: Box; /** Как блок уступает место логотипу в углу: top (сверху) или bottom (снизу) */ logoAvoid?: "top" | "bottom"; parent?: "card"; valign: "top" | "middle" | "bottom"; gap: number; align?: Align; items: TextItem[] }
@@ -109,6 +109,15 @@ export interface AssetRef {
   scale: number;
   dx: number;
   dy: number;
+  /** Объект вне рамки раскладки: в слот 3x3 или в свободной точке (как доп. картинка) */
+  place?: { mode: "slot" | "free"; slot?: DecorSlot; x?: number; y?: number; size: number };
+  rotate?: number;
+  opacity?: number;
+  flip?: boolean;
+  /** place-режим: поверх текста и карточек (по умолчанию под ними, как картинки фона) */
+  front?: boolean;
+  /** Перекраска одноцветного ассета (категория abstract) */
+  color?: DecorColor;
 }
 
 export type TextValue = { ru: string; en: string };

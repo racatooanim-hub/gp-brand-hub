@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { DECOR_SLOT_TITLES, type DecorColor, type DecorSlot, type ExtraImage, type PostData, type Template } from "@gp/core";
+import { type DecorColor, type DecorSlot, type ExtraImage, type PostData, type Template } from "@gp/core";
 import { assetUrl } from "../api";
 import { useBrand } from "../context";
 import { Section, Seg, Toggle } from "../components/ui";
 import { ColorDots } from "../components/ColorDots";
 import { SlotGrid } from "../components/SlotGrid";
 import { AssetPicker } from "./AssetPicker";
+import { PlaceRows, Range } from "./PlaceControls";
 
 type Update = (fn: (d: PostData) => PostData, opts?: { separate?: boolean }) => void;
 
@@ -17,18 +18,6 @@ interface Props {
   assetNames: Record<string, string | undefined>;
   /** id ассета → категория (нужна для выбора цвета у abstract) */
   assetCats: Record<string, string | undefined>;
-}
-
-function Range({ label, value, min, max, step, show, onChange }: { label: string; value: number; min: number; max: number; step: number; show: string; onChange: (v: number) => void }) {
-  return (
-    <div className="ff">
-      <div className="ff-head">
-        <span className="ff-label">{label}</span>
-        <span className="ff-value">{show}</span>
-      </div>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
-    </div>
-  );
 }
 
 /** Абстракции общего набора: общий выключатель и правки места и размера в этом посте */
@@ -132,23 +121,7 @@ export function ExtrasPanel({ data, update, formatIds, assetNames, assetCats }: 
             options={[["slot", "В слот"], ["free", "Свободно"]]}
             onChange={(v) => patch(ex.id, v === "slot" ? { slot: ex.slot ?? "br" } : { slot: undefined })}
           />
-          {ex.slot ? (
-            <div className="xrow-body">
-              <SlotGrid value={ex.slot} onChange={(slot) => patch(ex.id, { slot })} />
-              <small className="ff-hint">{DECOR_SLOT_TITLES[ex.slot]}. Крайние места чуть уходят за край холста.</small>
-            </div>
-          ) : (
-            <>
-              <Range label="По горизонтали" value={ex.x} min={-0.2} max={1.2} step={0.005} show={`${Math.round(ex.x * 100)}%`} onChange={(x) => patch(ex.id, { x })} />
-              <Range label="По вертикали" value={ex.y} min={-0.2} max={1.2} step={0.005} show={`${Math.round(ex.y * 100)}%`} onChange={(y) => patch(ex.id, { y })} />
-            </>
-          )}
-          <Range label="Размер" value={ex.size} min={0.05} max={2.5} step={0.01} show={`${Math.round(ex.size * 100)}%`} onChange={(size) => patch(ex.id, { size })} />
-          {assetCats[ex.assetId] === "abstract" && <ColorDots value={ex.color} onChange={(color) => patch(ex.id, { color })} />}
-          <Seg value={ex.front ? "front" : "back"} options={[["back", "Под текстом"], ["front", "Поверх всего"]]} onChange={(v) => patch(ex.id, { front: v === "front" })} />
-          <Range label="Поворот" value={ex.rotate ?? 0} min={-180} max={180} step={1} show={`${ex.rotate ?? 0}°`} onChange={(rotate) => patch(ex.id, { rotate })} />
-          <Range label="Прозрачность" value={ex.opacity ?? 1} min={0.1} max={1} step={0.05} show={`${Math.round((ex.opacity ?? 1) * 100)}%`} onChange={(opacity) => patch(ex.id, { opacity })} />
-          <Toggle label="Отразить" checked={!!ex.flip} onChange={(flip) => patch(ex.id, { flip })} />
+          <PlaceRows v={ex} patch={(p) => patch(ex.id, p)} showColor={assetCats[ex.assetId] === "abstract"} showFront />
         </div>
       ))}
       <div className="xrow-add">

@@ -5,6 +5,8 @@ import { useBrand } from "../context";
 import { useToast } from "../toast";
 import { AssetPicker } from "./AssetPicker";
 import { DecorPanel, ExtrasPanel } from "./ExtrasPanel";
+import { FxRows, PlaceRows, type PlaceValue } from "./PlaceControls";
+import { ColorDots } from "../components/ColorDots";
 import { Section, Seg, Toggle } from "../components/ui";
 
 type Update = (fn: (d: PostData) => PostData, opts?: { separate?: boolean }) => void;
@@ -86,9 +88,27 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
     }
   }
 
+  // Поля, которые в раскладках отрисовываются слоем «Объект»: у них есть режимы «В слот/Свободно»
+  const objectFieldIds = new Set<string>();
+  for (const map of [template.layouts, ...(template.compositions ?? []).map((c) => c.layouts)]) {
+    for (const l of Object.values(map)) {
+      for (const el of l?.elements ?? []) if (el.type === "object") objectFieldIds.add(el.field);
+    }
+  }
+
   const imageField = (def: FieldDef) => {
     const ref = (data.fields[def.id] as AssetRef | undefined) ?? emptyRef();
     const set = (patch: Partial<AssetRef>) => setField(def.id, { ...ref, ...patch });
+    const isObject = def.type === "asset" && objectFieldIds.has(def.id);
+    const showColor = !!ref.assetId && assetCats[ref.assetId] === "abstract";
+    const placeVal: PlaceValue | undefined = ref.place ? { ...ref.place, front: ref.front, rotate: ref.rotate, opacity: ref.opacity, flip: ref.flip, color: ref.color } : undefined;
+    const patchPlace = (p: Partial<PlaceValue>) => {
+      const { slot, x, y, size, ...rest } = p;
+      set({
+        ...rest,
+        place: { mode: ref.place!.mode, size: 0.6, ...ref.place, ...(slot !== undefined ? { slot } : {}), ...(x !== undefined ? { x } : {}), ...(y !== undefined ? { y } : {}), ...(size !== undefined ? { size } : {}) },
+      });
+    };
     return (
       <div className="ff" key={def.id}>
         <div className="ff-head"><span className="ff-label">{def.label}{def.required && <b className="req"> *</b>}</span></div>
@@ -103,7 +123,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           </button>
           <div className="asset-side">
             <strong>{ref.assetId ? assetNames[ref.assetId] ?? "Ассет не найден" : "Не выбрано"}</strong>
-            {ref.assetId && (
+            {ref.assetId && !ref.place && (
               <>
                 <label className="slider"><span>Масштаб</span><input type="range" min={0.3} max={5} step={0.01} value={ref.scale} onChange={(e) => set({ scale: Number(e.target.value) })} /></label>
                 <label className="slider"><span>Сдвиг X</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dx} onChange={(e) => set({ dx: Number(e.target.value) })} /></label>
@@ -113,6 +133,31 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             )}
           </div>
         </div>
+        {isObject && ref.assetId && (
+          <>
+            <Seg
+              value={ref.place ? ref.place.mode : "layout"}
+              options={[["layout", "По раскладке"], ["slot", "В слот"], ["free", "Свободно"]]}
+              onChange={(v) =>
+                set(
+                  v === "layout"
+                    ? { place: undefined }
+                    : v === "slot"
+                      ? { place: { mode: "slot", slot: ref.place?.slot ?? "br", size: ref.place?.size ?? 0.6 } }
+                      : { place: { mode: "free", x: ref.place?.x ?? 0.5, y: ref.place?.y ?? 0.7, size: ref.place?.size ?? 0.6 } },
+                )
+              }
+            />
+            {placeVal ? (
+              <PlaceRows v={placeVal} patch={patchPlace} showColor={showColor} showFront />
+            ) : (
+              <>
+                {showColor && <ColorDots value={ref.color} onChange={(color) => set({ color })} />}
+                <FxRows v={ref} patch={(p) => set(p)} />
+              </>
+            )}
+          </>
+        )}
         {def.hint && <small className="ff-hint">{def.hint}</small>}
       </div>
     );
