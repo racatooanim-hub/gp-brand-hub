@@ -54,6 +54,7 @@ export function carryOverData(old: PostData, from: Template, to: Template): Post
   if (old.motion) next.motion = { ...old.motion, presets: old.motion.presets.filter((id) => !to.motion || to.motion.includes(id)) };
   next.grainOn = old.grainOn;
   next.logoOn = old.logoOn;
+  next.example = old.example;
   next.partnerLogo = old.partnerLogo;
   if (to.mirrorable) next.mirror = old.mirror;
   // Цвета текста переносим только для полей, которые есть и в новом шаблоне

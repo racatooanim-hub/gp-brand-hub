@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { defaultPostData, postTitle, type Template } from "@gp/core";
-import { STATIC, createDraft, deleteDraft, deleteExport, fetchDrafts, fetchExports, fetchTemplates, type ExportDto } from "../api";
+import { STATIC, createDraft, deleteDraft, deleteExport, fetchDrafts, fetchExports, fetchTemplates, saveDraft, type DraftDto, type ExportDto } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
 import { useToast } from "../toast";
@@ -68,6 +68,27 @@ function StudioHome() {
     }
   }
 
+  const examples = useMemo(() => (drafts ?? []).filter((d) => d.data?.example), [drafts]);
+  const plain = useMemo(() => (drafts ?? []).filter((d) => !d.data?.example), [drafts]);
+
+  async function useAsBase(d: DraftDto) {
+    try {
+      const copy = await createDraft(d.templateId, { ...d.data, example: false }, d.name ? `${d.name} (по образцу)` : "");
+      location.hash = `#/studio/${copy.id}`;
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
+  }
+
+  async function unmark(d: DraftDto) {
+    try {
+      await saveDraft(d.id, { data: { ...d.data, example: false } });
+      reloadDrafts();
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
+  }
+
   async function reopen(x: ExportDto) {
     try {
       const d = await createDraft(x.templateId, x.data, x.name);
@@ -107,11 +128,28 @@ function StudioHome() {
       </div>
 
       {error && <p className="form-error">{error}</p>}
-      <h3>Черновики{drafts && drafts.length > 0 && <span className="muted"> · {drafts.length}</span>}</h3>
-      {drafts && drafts.length === 0 && <div className="placeholder">Черновиков пока нет. Они появятся, как только вы начнёте новый пост.</div>}
-      {drafts && drafts.length > 0 && (
+      {examples.length > 0 && (
+        <>
+          <h3>Удачные посты<span className="muted"> · {examples.length}</span></h3>
+          <div className="example-strip">
+            {examples.map((d) => (
+              <div key={d.id} className="example-card">
+                <a href={`#/studio/${d.id}`} className="thumb-link" title="Открыть пост">
+                  {tplById[d.templateId] ? <PostThumb template={tplById[d.templateId]} data={d.data} logos={logos} ready={ready} size={168} /> : <span className="post-thumb" />}
+                </a>
+                <strong>{d.name || (tplById[d.templateId] ? postTitle(tplById[d.templateId], d.data) : "Без названия")}</strong>
+                <button className="btn ghost" onClick={() => useAsBase(d)}>Сделать по образцу</button>
+                <button className="btn ghost" onClick={() => unmark(d)}>Убрать из удачных</button>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      <h3>Черновики{plain.length > 0 && <span className="muted"> · {plain.length}</span>}</h3>
+      {drafts && plain.length === 0 && <div className="placeholder">Черновиков пока нет. Они появятся, как только вы начнёте новый пост.</div>}
+      {plain.length > 0 && (
         <ul className="rows drafts-box">
-          {drafts.map((d) => (
+          {plain.map((d) => (
             <li key={d.id}>
               <a href={`#/studio/${d.id}`} className="thumb-link" tabIndex={-1} aria-hidden>
                 {tplById[d.templateId] ? <PostThumb template={tplById[d.templateId]} data={d.data} logos={logos} ready={ready} /> : <span className="post-thumb" />}

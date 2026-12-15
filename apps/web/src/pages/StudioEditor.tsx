@@ -247,6 +247,9 @@ export function StudioEditor({ draftId }: { draftId: string }) {
         <span className={`save-state ${status}`}>{status === "saving" ? "Сохраняю…" : status === "error" ? "Не сохранилось" : "Сохранено"}</span>
         <button className="btn ghost" onClick={hist.undo} disabled={!hist.canUndo} title="Отменить (Ctrl+Z)">↶</button>
         <button className="btn ghost" onClick={hist.redo} disabled={!hist.canRedo} title="Вернуть (Ctrl+Shift+Z)">↷</button>
+        <button className="btn ghost" onClick={() => updateData((d) => ({ ...d, example: !d.example }), { separate: true })} title="Удачные посты показываются в студии вверху как примеры">
+          {value.data.example ? "Убрать из удачных" : "В удачные"}
+        </button>
         <button className="btn ghost" onClick={duplicate} title="Создать копию">Копия</button>
         <button className="btn ghost danger" onClick={remove}>Удалить</button>
         <button className="btn primary" onClick={() => setShowExport(true)} title="Ctrl+E">Экспорт</button>
