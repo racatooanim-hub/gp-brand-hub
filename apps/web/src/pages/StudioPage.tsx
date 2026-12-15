@@ -12,6 +12,18 @@ import { StudioEditor } from "./StudioEditor";
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleString("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
+/** Сворачиваемый блок списка; состояние хранится в браузере */
+function useCollapsed(id: string): [boolean, () => void] {
+  const key = `gp.sec.${id}`;
+  const [closed, setClosed] = useState(() => localStorage.getItem(key) === "1");
+  const toggle = () =>
+    setClosed((c) => {
+      try { localStorage.setItem(key, c ? "0" : "1"); } catch { /* без сохранения */ }
+      return !c;
+    });
+  return [closed, toggle];
+}
+
 export function StudioPage({ draftId }: { draftId?: string }) {
   return draftId ? <StudioEditor key={draftId} draftId={draftId} /> : <StudioHome />;
 }
@@ -54,6 +66,8 @@ function StudioHome() {
   const { data: exports, reload: reloadExports } = useLive([], fetchExports);
   const [busy, setBusy] = useState(false);
   const [draftsBoxH, setDraftsBoxH] = useState(() => Number(localStorage.getItem("gp.draftsH")) || 0);
+  const [draftsClosed, toggleDrafts] = useCollapsed("drafts");
+  const [exportsClosed, toggleExports] = useCollapsed("exports");
 
   const tplById = useMemo(() => Object.fromEntries((templates ?? []).map((t) => [t.id, t])), [templates]);
   const logos = useImageMap(useMemo(() => logoUrls(brand), [brand]));
@@ -71,15 +85,6 @@ function StudioHome() {
 
   const examples = useMemo(() => (drafts ?? []).filter((d) => d.data?.example), [drafts]);
   const plain = useMemo(() => (drafts ?? []).filter((d) => !d.data?.example), [drafts]);
-
-  async function useAsBase(d: DraftDto) {
-    try {
-      const copy = await createDraft(d.templateId, { ...d.data, example: false }, d.name ? `${d.name} (по образцу)` : "");
-      location.hash = `#/studio/${copy.id}`;
-    } catch (e) {
-      toast((e as Error).message, "error");
-    }
-  }
 
   async function unmark(d: DraftDto) {
     try {
@@ -135,20 +140,32 @@ function StudioHome() {
           <div className="example-strip">
             {examples.map((d) => (
               <div key={d.id} className="example-card">
-                <a href={`#/studio/${d.id}`} className="thumb-link" title="Открыть пост">
+                <a href={`#/studio/${d.id}`} className="thumb-link" title="Открыть пример">
                   {tplById[d.templateId] ? <PostThumb template={tplById[d.templateId]} data={d.data} logos={logos} ready={ready} size={168} /> : <span className="post-thumb" />}
+                  <button
+                    className="x-del"
+                    title="Убрать из удачных"
+                    aria-label="Убрать из удачных"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      void unmark(d);
+                    }}
+                  >
+                    <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg>
+                  </button>
                 </a>
                 <strong>{d.name || (tplById[d.templateId] ? postTitle(tplById[d.templateId], d.data) : "Без названия")}</strong>
-                <button className="btn ghost" onClick={() => useAsBase(d)}>Сделать по образцу</button>
-                <button className="btn ghost" onClick={() => unmark(d)}>Убрать из удачных</button>
               </div>
             ))}
           </div>
         </>
       )}
-      <h3>Черновики{plain.length > 0 && <span className="muted"> · {plain.length}</span>}</h3>
-      {drafts && plain.length === 0 && <div className="placeholder">Черновиков пока нет. Они появятся, как только вы начнёте новый пост.</div>}
-      {plain.length > 0 && (
+      <h3 className={`sec-head ${draftsClosed ? "closed" : ""}`} onClick={toggleDrafts} role="button" aria-expanded={!draftsClosed} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && toggleDrafts()}>
+        <b className="sec-chev" aria-hidden />Черновики{plain.length > 0 && <span className="muted"> · {plain.length}</span>}
+      </h3>
+      {!draftsClosed && drafts && plain.length === 0 && <div className="placeholder">Черновиков пока нет. Они появятся, как только вы начнёте новый пост.</div>}
+      {!draftsClosed && plain.length > 0 && (
         <ul
           className="rows drafts-box"
           style={draftsBoxH ? { height: draftsBoxH } : undefined}
@@ -181,9 +198,11 @@ function StudioHome() {
       </div>
       {templates && templates.length === 0 && <div className="placeholder">В папке templates нет включённых шаблонов.</div>}
 
-      <h3>История экспортов</h3>
-      {exports && exports.length === 0 && <div className="placeholder">Экспортов пока нет.</div>}
-      <ul className="rows">
+      <h3 className={`sec-head ${exportsClosed ? "closed" : ""}`} onClick={toggleExports} role="button" aria-expanded={!exportsClosed} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && toggleExports()}>
+        <b className="sec-chev" aria-hidden />История экспортов
+      </h3>
+      {!exportsClosed && exports && exports.length === 0 && <div className="placeholder">Экспортов пока нет.</div>}
+      {!exportsClosed && <ul className="rows">
         {exports?.map((x) => {
           const thumbs = x.files.filter((f) => /\.(png|jpe?g|webp)$/i.test(f.name)).slice(0, 4);
           return (
@@ -205,7 +224,7 @@ function StudioHome() {
             </li>
           );
         })}
-      </ul>
+      </ul>}
     </div>
   );
 }

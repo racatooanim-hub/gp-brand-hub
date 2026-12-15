@@ -7,7 +7,7 @@ import { BrandCtx, DesignerCtx } from "./context";
 import { Aurora } from "./components/Aurora";
 import { useConnected, useLive } from "./live";
 import { setDecorKit } from "./studio/browser";
-import { useBrandTheme } from "./theme";
+import { useBrandTheme, useTheme } from "./theme";
 import { AssetsPage } from "./pages/AssetsPage";
 import { BrandPage } from "./pages/BrandPage";
 import { PromptsPage } from "./pages/PromptsPage";
@@ -39,6 +39,7 @@ export function App() {
   const ask = useConfirm();
   const { data: brand, error } = useLive("brand", fetchBrand);
   const [designer, setDesigner] = useState(() => localStorage.getItem("gp-designer") === "1");
+  const [theme, setTheme] = useTheme();
   useBrandTheme(brand?.tokens);
 
   useEffect(() => {
@@ -83,6 +84,10 @@ export function App() {
                 <input type="checkbox" checked={designer} onChange={(e) => setDesigner(e.target.checked)} />
                 <span>Режим дизайнера</span>
               </label>
+              <div className="theme-seg" role="radiogroup" aria-label="Тема интерфейса">
+                <button role="radio" aria-checked={theme === "dark"} className={theme === "dark" ? "on" : ""} onClick={() => setTheme("dark")}>Тёмная</button>
+                <button role="radio" aria-checked={theme === "light"} className={theme === "light" ? "on" : ""} onClick={() => setTheme("light")}>Светлая</button>
+              </div>
               {CLOUD ? (
                 <div className="conn on" title="Данные хранятся на сервере Cloudflare и общие для всей команды.">
                   <i /> Облако
