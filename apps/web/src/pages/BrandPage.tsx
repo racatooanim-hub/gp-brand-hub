@@ -74,11 +74,6 @@ export function BrandPage() {
           <span className="eyebrow">GamePush · Brand Hub</span>
           <h1>Бренд</h1>
         </div>
-        {designer && (
-          <button className="btn primary" onClick={() => setEditor({ name: "tokens", title: "brand.json", initial: t })}>
-            Править brand.json
-          </button>
-        )}
       </div>
 
       <nav className="subnav">

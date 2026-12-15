@@ -338,7 +338,6 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                 />
               ))}
             </div>
-            <small className="ff-hint">{theme.title}. По умолчанию чёрный; логотип и цвета текста подстраиваются под фон.</small>
           </div>
         )}
 
@@ -355,7 +354,6 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             </button>
             <div className="asset-side">
               <strong>{data.backgroundAssetId ? assetNames[data.backgroundAssetId] ?? "Ассет не найден" : solid ? `Однотонный: ${theme.title.toLowerCase()}` : bgEffect === "glow" ? "Лучи бренда" : bgEffect === "blobs" ? "Пятна бренда" : "Однотонный"}</strong>
-              <small className="ff-hint">{data.backgroundAssetId ? "Своя картинка" : solid ? "Нажмите на превью: выберите из ассетов или загрузите свою картинку" : "Нажмите на превью, чтобы выбрать картинку"}</small>
               {data.backgroundAssetId && <button className="btn ghost small" onClick={dropBg}>Убрать картинку</button>}
             </div>
           </div>
@@ -427,14 +425,13 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
         )}
 
         {template.mirrorable && (
-          <div className="ff">
+          <div className="ff" title="Зеркалит широкий формат и шапку письма. В квадрате, портрете и сторис ничего не меняется">
             {head("Расположение")}
             <Seg
               value={data.mirror === false ? "left" : "right"}
               options={[["left", "Объект слева"], ["right", "Объект справа"]]}
               onChange={(v) => update((d) => ({ ...d, mirror: v === "right" }), { separate: true })}
             />
-            <small className="ff-hint">Зеркалит широкий формат и шапку письма: текст слева, объект справа. В квадрате, портрете и сторис ничего не меняется.</small>
           </div>
         )}
 
@@ -456,7 +453,6 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                 />
               ))}
             </div>
-            <small className="ff-hint">Заголовок уступает угол логотипу: снизу поднимается над ним, сверху сужается или уходит на край.</small>
           </div>
         )}
 
@@ -474,7 +470,6 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
               </button>
               <div className="asset-side">
                 <strong>{data.partnerLogo ? assetNames[data.partnerLogo] ?? "Ассет не найден" : "Нет"}</strong>
-                <small className="ff-hint">Встанет рядом с логотипом GamePush через разделитель: для партнёрств и новостей о площадках.</small>
                 {data.partnerLogo && <button className="btn ghost small" onClick={() => update((d) => ({ ...d, partnerLogo: null }), { separate: true })}>Убрать</button>}
               </div>
             </div>
@@ -544,11 +539,9 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                 <input type="range" min={motionCfg.duration.min} max={motionCfg.duration.max} step={0.5} value={motionDuration} onChange={(e) => setMotion({ duration: Number(e.target.value) })} />
               </div>
               <Toggle label="Зациклить" hint="В конце появления плавно гаснут, и ролик можно крутить по кругу" checked={data.motion?.loop ?? false} onChange={(v) => setMotion({ loop: v })} />
-              <small className="ff-hint">Видео (MP4, WebM, GIF) выгружается в окне «Экспорт». PNG остаются статичными.</small>
+              <small className="ff-hint">Видео (MP4, WebM, GIF) выгружается в окне «Экспорт».</small>
             </>
-          ) : (
-            <small className="ff-hint">Выберите одно или несколько движений, они складываются. Наведите на кнопку, чтобы увидеть описание.</small>
-          )}
+          ) : null}
         </Section>
       )}
 

@@ -53,6 +53,7 @@ function StudioHome() {
   const { data: drafts, reload: reloadDrafts } = useLive([], fetchDrafts);
   const { data: exports, reload: reloadExports } = useLive([], fetchExports);
   const [busy, setBusy] = useState(false);
+  const [draftsBoxH, setDraftsBoxH] = useState(() => Number(localStorage.getItem("gp.draftsH")) || 0);
 
   const tplById = useMemo(() => Object.fromEntries((templates ?? []).map((t) => [t.id, t])), [templates]);
   const logos = useImageMap(useMemo(() => logoUrls(brand), [brand]));
@@ -148,7 +149,17 @@ function StudioHome() {
       <h3>Черновики{plain.length > 0 && <span className="muted"> · {plain.length}</span>}</h3>
       {drafts && plain.length === 0 && <div className="placeholder">Черновиков пока нет. Они появятся, как только вы начнёте новый пост.</div>}
       {plain.length > 0 && (
-        <ul className="rows drafts-box">
+        <ul
+          className="rows drafts-box"
+          style={draftsBoxH ? { height: draftsBoxH } : undefined}
+          onPointerUp={(e) => {
+            const h = e.currentTarget.offsetHeight;
+            if (h !== draftsBoxH) {
+              setDraftsBoxH(h);
+              try { localStorage.setItem("gp.draftsH", String(h)); } catch { /* без сохранения */ }
+            }
+          }}
+        >
           {plain.map((d) => (
             <li key={d.id}>
               <a href={`#/studio/${d.id}`} className="thumb-link" tabIndex={-1} aria-hidden>

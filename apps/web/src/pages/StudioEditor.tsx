@@ -16,9 +16,10 @@ type State = { templateId: string; data: PostData };
 type ViewLang = "ru" | "en" | "both";
 const NEXT_LANG: Record<ViewLang, ViewLang> = { ru: "en", en: "both", both: "ru" };
 
-function isTyping(t: EventTarget | null) {
+/** Фокус в текстовом поле: там Ctrl+Z отменяет ввод внутри поля. Слайдеры, чекбоксы, селекты и кнопки — не текст, отмена идёт в историю студии. */
+function isTextField(t: EventTarget | null) {
   const el = t as HTMLElement | null;
-  return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
+  return !!el && (el.isContentEditable || el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !["checkbox", "radio", "range", "button", "submit", "color", "file"].includes((el as HTMLInputElement).type)));
 }
 
 export function StudioEditor({ draftId }: { draftId: string }) {
@@ -164,13 +165,15 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.key.toLowerCase() === "e") {
+      if (mod && e.code === "KeyE") {
         e.preventDefault();
         setShowExport(true);
-      } else if (mod && !isTyping(e.target) && e.key.toLowerCase() === "z") {
+      } else if (mod && e.code === "KeyZ") {
+        if (isTextField(e.target)) return;
         e.preventDefault();
         e.shiftKey ? hist.redo() : hist.undo();
-      } else if (mod && !isTyping(e.target) && e.key.toLowerCase() === "y") {
+      } else if (mod && e.code === "KeyY") {
+        if (isTextField(e.target)) return;
         e.preventDefault();
         hist.redo();
       } else if (e.altKey && e.code === "KeyL") {
@@ -246,7 +249,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
         <div className="spacer" />
         <span className={`save-state ${status}`}>{status === "saving" ? "Сохраняю…" : status === "error" ? "Не сохранилось" : "Сохранено"}</span>
         <button className="btn ghost" onClick={hist.undo} disabled={!hist.canUndo} title="Отменить (Ctrl+Z)">↶</button>
-        <button className="btn ghost" onClick={hist.redo} disabled={!hist.canRedo} title="Вернуть (Ctrl+Shift+Z)">↷</button>
+        <button className="btn ghost" onClick={hist.redo} disabled={!hist.canRedo} title="Вернуть (Ctrl+Y или Ctrl+Shift+Z)">↷</button>
         <button className="btn ghost" onClick={() => updateData((d) => ({ ...d, example: !d.example }), { separate: true })} title="Удачные посты показываются в студии вверху как примеры">
           {value.data.example ? "Убрать из удачных" : "В удачные"}
         </button>
@@ -257,7 +260,6 @@ export function StudioEditor({ draftId }: { draftId: string }) {
 
       <div className="editor-body">
         <aside className="editor-form">
-          <p className="muted">{template.description}</p>
           <FieldsForm template={template} data={value.data} update={updateData} formatIds={activeFmtIds} assetNames={assetNames} assetCats={assetCats} />
         </aside>
 

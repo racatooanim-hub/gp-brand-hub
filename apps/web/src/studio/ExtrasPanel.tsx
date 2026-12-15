@@ -131,7 +131,6 @@ export function ExtrasPanel({ data, update, formatIds, assetNames, assetCats }: 
           </button>
         ))}
       </div>
-      <small className="ff-hint">Картинка ложится на пост: модель, абстракция или фото. Её можно поставить в слот (места одинаковы во всех постах) или двигать свободно.</small>
       {picker && (
         <AssetPicker
           title={picker.title}

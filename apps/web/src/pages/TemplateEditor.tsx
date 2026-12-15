@@ -15,10 +15,10 @@ import { FieldsPanel, JsonPanel, LayoutPanel, MainPanel, type Mut } from "../tem
 type Tab = "main" | "fields" | "layout" | "json";
 type Sample = "short" | "long";
 
-/** Фокус в поле, где стрелки и Ctrl+Z нужны самому полю. Чекбоксы и кнопки не считаются */
+/** Фокус в текстовом поле, где стрелки и Ctrl+Z нужны самому полю. Чекбоксы, селекты и кнопки не считаются */
 const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement &&
-  (t.isContentEditable || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || (t instanceof HTMLInputElement && !["checkbox", "radio", "button", "range"].includes(t.type)));
+  (t.isContentEditable || t.tagName === "TEXTAREA" || (t instanceof HTMLInputElement && !["checkbox", "radio", "button", "range", "color", "file"].includes(t.type)));
 
 export function TemplateEditor({ id }: { id: string }) {
   const brand = useBrand();
@@ -93,18 +93,25 @@ export function TemplateEditor({ id }: { id: string }) {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.key.toLowerCase() === "s") {
+      if (mod && e.code === "KeyS") {
         e.preventDefault();
         void save();
         return;
       }
-      if (isTyping(e.target)) return;
-      if (mod && e.key.toLowerCase() === "z") {
+      if (mod && e.code === "KeyZ") {
+        if (isTyping(e.target)) return;
         e.preventDefault();
         if (e.shiftKey) hist.redo();
         else hist.undo();
         return;
       }
+      if (mod && e.code === "KeyY") {
+        if (isTyping(e.target)) return;
+        e.preventDefault();
+        hist.redo();
+        return;
+      }
+      if (isTyping(e.target)) return;
       if (tab === "layout" && selected != null && e.key.startsWith("Arrow")) {
         e.preventDefault();
         const step = e.shiftKey ? 0.02 : 0.005;
@@ -233,7 +240,7 @@ export function TemplateEditor({ id }: { id: string }) {
         {designer && (
           <>
             <button className="btn ghost" onClick={hist.undo} disabled={!hist.canUndo} title="Отменить (Ctrl+Z)">↶</button>
-            <button className="btn ghost" onClick={hist.redo} disabled={!hist.canRedo} title="Вернуть (Ctrl+Shift+Z)">↷</button>
+            <button className="btn ghost" onClick={hist.redo} disabled={!hist.canRedo} title="Вернуть (Ctrl+Y или Ctrl+Shift+Z)">↷</button>
             <button className="btn ghost" onClick={() => saved && hist.set(() => structuredClone(saved), { separate: true })} disabled={!dirty}>Сбросить правки</button>
             <button className="btn ghost" onClick={copy}>Копия</button>
             <button className="btn primary" onClick={save} disabled={!dirty || saving || problems.length > 0} title="Ctrl+S">{saving ? "Сохраняю…" : "Сохранить"}</button>
