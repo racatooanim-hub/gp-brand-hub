@@ -23,9 +23,17 @@
       "id": "screenshot",
       "label": "Скриншот интерфейса",
       "type": "asset",
-      "category": "photos",
+      "category": "ui-photos",
       "required": false,
       "hint": "Один фрагмент панели, нужное поле выделено"
+    },
+    {
+      "id": "frame",
+      "label": "Рамка для фото",
+      "type": "asset",
+      "category": "3d",
+      "required": false,
+      "hint": "Выберите 3D-рамку с розовым экраном, чтобы вставить в неё скриншот"
     }
   ],
   "formats": [
@@ -54,6 +62,7 @@
         {
           "type": "image",
           "field": "screenshot",
+          "frameField": "frame",
           "box": {
             "x": 0.074074,
             "y": 0.422222,
@@ -113,6 +122,7 @@
         {
           "type": "image",
           "field": "screenshot",
+          "frameField": "frame",
           "box": {
             "x": 0.074074,
             "y": 0.337778,
@@ -172,6 +182,7 @@
         {
           "type": "image",
           "field": "screenshot",
+          "frameField": "frame",
           "box": {
             "x": 0.074074,
             "y": 0.391667,
@@ -231,6 +242,7 @@
         {
           "type": "image",
           "field": "screenshot",
+          "frameField": "frame",
           "box": {
             "x": 0.5,
             "y": 0.26,
@@ -296,6 +308,7 @@
             {
               "type": "image",
               "field": "screenshot",
+              "frameField": "frame",
               "box": {
                 "x": 0.074074,
                 "y": 0.422222,
@@ -355,6 +368,7 @@
             {
               "type": "image",
               "field": "screenshot",
+              "frameField": "frame",
               "box": {
                 "x": 0.074074,
                 "y": 0.337778,
@@ -414,6 +428,7 @@
             {
               "type": "image",
               "field": "screenshot",
+              "frameField": "frame",
               "box": {
                 "x": 0.074074,
                 "y": 0.391667,
@@ -479,6 +494,7 @@
             {
               "type": "image",
               "field": "screenshot",
+              "frameField": "frame",
               "box": {
                 "x": 0.074074,
                 "y": 0.185185,
@@ -533,6 +549,7 @@
             {
               "type": "image",
               "field": "screenshot",
+              "frameField": "frame",
               "box": {
                 "x": 0.074074,
                 "y": 0.165926,
@@ -587,6 +604,7 @@
             {
               "type": "image",
               "field": "screenshot",
+              "frameField": "frame",
               "box": {
                 "x": 0.074074,
                 "y": 0.391667,

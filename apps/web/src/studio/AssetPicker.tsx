@@ -1,6 +1,8 @@
+import { UploadCategory } from "../components/UploadCategory";
+import { Like } from "../components/Likes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ASSET_CATEGORIES, type AssetMeta } from "@gp/core";
+import { ASSET_CATEGORIES, type AssetCategory, type AssetMeta } from "@gp/core";
 import { CLOUD, assetUrl, fetchAssets } from "../api";
 import { useLive } from "../live";
 import { useToast } from "../toast";
@@ -22,7 +24,9 @@ interface Props {
 export function AssetPicker({ title, category, formatIds, value, onPick, onClose }: Props) {
   const { data: assets, error } = useLive("assets", fetchAssets);
   const { formats } = useBrand();
-  const [onlyFit, setOnlyFit] = useState(true);
+  const [onlyFit, setOnlyFit] = useState(category !== "ui-photos");
+  const [choosing, setChoosing] = useState(false);
+  const target = useRef<AssetCategory>("photos");
   const [q, setQ] = useState("");
 
   useEffect(() => {
@@ -50,12 +54,11 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
   const [uploading, setUploading] = useState(false);
 
   /** Свой файл: кладём в библиотеку в категорию этого поля и сразу выбираем */
-  async function uploadOwn(file: File) {
-    if (!category) return;
+  async function uploadOwn(file: File, category: AssetCategory) {
     setUploading(true);
     try {
       const fd = CLOUD
-        ? (await processAssetUpload(file, category as never, formats.items)).fd
+        ? (await processAssetUpload(file, category, formats.items)).fd
         : (() => {
             const d = new FormData();
             d.append("files", file);
@@ -66,7 +69,7 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
       const body = await res.json().catch(() => ({}));
       const made = body.created?.[0];
       if (made?.id) {
-        toast(`«${made.name}» добавлен в библиотеку, категория «${catLabel}»`);
+        toast(`«${made.name}» добавлен в библиотеку, категория «${ASSET_CATEGORIES.find(c => c.id === category)?.label}»`);
         onPick(made.id);
       } else toast(body.failed?.[0]?.error ?? body.error ?? "Не удалось загрузить файл", "error");
     } catch {
@@ -93,30 +96,38 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
           <button className="btn ghost" onClick={() => onPick(null)}>Убрать выбор</button>
           {category && (
             <>
-              <button className="btn" disabled={uploading} onClick={() => fileRef.current?.click()}>{uploading ? "Загружаю…" : "Загрузить свой файл"}</button>
-              <input ref={fileRef} type="file" hidden accept="image/*,.svg" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadOwn(f); e.target.value = ""; }} />
+              <button className="btn" disabled={uploading} onClick={() => setChoosing(true)}>{uploading ? "Загружаю…" : "Загрузить свой файл"}</button>
+              <input ref={fileRef} type="file" hidden accept="image/*,.svg" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadOwn(f, target.current); e.target.value = ""; }} />
             </>
           )}
         </div>
+        {choosing && <UploadCategory onClose={() => setChoosing(false)} onPick={(id) => {
+          target.current = id;
+          setChoosing(false);
+          fileRef.current?.click();
+        }} />}
         {error && <p className="form-error">{error}</p>}
         <div className="picker-grid">
           {list.map((a) => (
-            <button key={a.id} className={`asset-card ${a.id === value ? "picked" : ""}`} onClick={() => onPick(a.id)} title={a.name}>
-              <div className={`thumb ${a.hasAlpha ? "alpha" : ""}`}>
-                <img src={assetUrl(a.id)} alt={a.name} loading="lazy" />
-              </div>
-              <div className="asset-info">
-                <strong>{a.name}</strong>
-                <span className="muted">{a.width}×{a.height}</span>
-              </div>
-            </button>
+            <div className="like-wrap" key={a.id}>
+              <button className={`asset-card ${a.id === value ? "picked" : ""}`} onClick={() => onPick(a.id)} title={a.name}>
+                <div className={`thumb ${a.hasAlpha ? "alpha" : ""}`}>
+                  <img src={assetUrl(a.id)} alt={a.name} loading="lazy" />
+                </div>
+                <div className="asset-info">
+                  <strong>{a.name}</strong>
+                  <span className="muted">{a.width}×{a.height}</span>
+                </div>
+              </button>
+              <Like kind="asset" id={a.id} />
+            </div>
           ))}
         </div>
         {assets && list.length === 0 && (
           <div className="placeholder">
             В категории «{catLabel}» нет ассетов{onlyFit && hiddenByFormat > 0 ? `, подходящих по формату (скрыто: ${hiddenByFormat})` : ""}.
             <div className="row" style={{ marginTop: 12, justifyContent: "center" }}>
-              {category && <button className="btn primary" onClick={() => fileRef.current?.click()}>Загрузить свой файл</button>}
+              {category && <button className="btn primary" onClick={() => setChoosing(true)}>Загрузить свой файл</button>}
               <a className="btn" href="#/assets" target="_blank" rel="noreferrer">Открыть библиотеку ассетов</a>
             </div>
           </div>

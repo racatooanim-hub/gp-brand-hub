@@ -1,3 +1,4 @@
+import { Like } from "../components/Likes";
 import { useMemo, useState } from "react";
 import { defaultPostData, postTitle, type Template } from "@gp/core";
 import { STATIC, createDraft, deleteDraft, deleteExport, fetchDrafts, fetchExports, fetchTemplates, saveDraft, type DraftDto, type ExportDto } from "../api";
@@ -136,7 +137,7 @@ function StudioHome() {
       {error && <p className="form-error">{error}</p>}
       {examples.length > 0 && (
         <>
-          <h3>Удачные посты<span className="muted"> · {examples.length}</span></h3>
+          <h3>Образцы<span className="muted"> · {examples.length}</span></h3>
           <div className="example-strip">
             {examples.map((d) => (
               <div key={d.id} className="example-card">
@@ -144,8 +145,8 @@ function StudioHome() {
                   {tplById[d.templateId] ? <PostThumb template={tplById[d.templateId]} data={d.data} logos={logos} ready={ready} size={168} /> : <span className="post-thumb" />}
                   <button
                     className="x-del"
-                    title="Убрать из удачных"
-                    aria-label="Убрать из удачных"
+                    title="Убрать из образцов"
+                    aria-label="Убрать из образцов"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
@@ -155,7 +156,8 @@ function StudioHome() {
                     <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg>
                   </button>
                 </a>
-                <strong>{d.name || (tplById[d.templateId] ? postTitle(tplById[d.templateId], d.data) : "Без названия")}</strong>
+                <Like kind="draft" id={d.id} />
+                <strong>{tplById[d.templateId]?.title ?? d.templateId}</strong>
               </div>
             ))}
           </div>
@@ -186,6 +188,7 @@ function StudioHome() {
                 <strong>{d.name || (tplById[d.templateId] ? postTitle(tplById[d.templateId], d.data) : "Без названия")}</strong>
                 <span className="muted">{tplById[d.templateId]?.title ?? d.templateId} · изменён {fmtDate(d.updatedAt)}</span>
               </a>
+              <Like kind="draft" id={d.id} />
               <button className="btn ghost danger" onClick={() => remove(d.id)}>Удалить</button>
             </li>
           ))}
@@ -218,6 +221,7 @@ function StudioHome() {
                 <strong>{x.name || tplById[x.templateId]?.title || x.templateId}</strong>
                 <span className="muted">{fmtDate(x.createdAt)} · файлов: {STATIC ? (x as ExportDto & { count?: number }).count ?? 0 : x.files.length}</span>
               </div>
+              <Like kind="export" id={x.id} />
               {!STATIC && <a className="btn ghost" href={`/api/exports/${x.id}/zip`}>ZIP</a>}
               <button className="btn ghost" onClick={() => reopen(x)}>Открыть как новый черновик</button>
               <button className="btn ghost danger" onClick={() => removeExport(x.id)}>Удалить</button>

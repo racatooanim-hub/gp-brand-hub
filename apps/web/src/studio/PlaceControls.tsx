@@ -21,17 +21,16 @@ export function Range({ label, value, min, max, step, show, onChange }: { label:
 }
 
 /** Ползунок масштаба на логарифмической шкале: значение по умолчанию (center) стоит посередине. В данных хранится само значение. */
-export function LogRange({ label, value, min, max, center, show, onChange, inline }: { label: string; value: number; min: number; max: number; center: number; show: string; onChange: (v: number) => void; inline?: boolean }) {
+export function LogRange({ label, value, min, max, center, show, onChange, inline }: { label: string; value: number; min: number; max: number; center: number; show?: string; onChange: (v: number) => void; inline?: boolean }) {
   const scale = { min: Math.min(min, center * 0.5), center, max: Math.max(max, center * 2) };
   const input = (
     <input type="range" min={0} max={1} step={0.005} value={scaleToPos(value, scale)} onChange={(e) => onChange(posToScale(Number(e.target.value), scale))} onDoubleClick={() => onChange(center)} title="Двойной щелчок: вернуть по умолчанию" />
   );
   if (inline) {
     return (
-      <label className="slider log">
+      <label className="slider">
         <span>{label}</span>
         {input}
-        <output>{show}</output>
       </label>
     );
   }

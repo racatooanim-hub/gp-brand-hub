@@ -365,7 +365,7 @@ export function TemplateEditor({ id }: { id: string }) {
           </div>
         </section>
 
-        <ExamplesRail template={draft} format={tab === "layout" ? stageFormat : null} limit={30} storageKey="template" title="Удачные посты этого шаблона" />
+        <ExamplesRail template={draft} format={tab === "layout" ? stageFormat : null} limit={30} storageKey="template" />
       </div>
     </div>
   );

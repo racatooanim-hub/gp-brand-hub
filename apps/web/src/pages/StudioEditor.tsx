@@ -1,5 +1,6 @@
+import { Like } from "../components/Likes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PostData, type Template } from "@gp/core";
+import { safeRect, carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PostData, type Template } from "@gp/core";
 import { CLOUD, FILES, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchAssets, fetchDraft, localAssetUrl, saveDraft } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
@@ -61,6 +62,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   const [fmtIds, setFmtIds] = useState<string[] | null>(null);
   const [viewLang, setViewLang] = useState<ViewLang>("ru");
   const [showExport, setShowExport] = useState(false);
+  const [guides, setGuides] = useState(false);
   const [big, setBig] = useState<{ format: FormatItem; lang: Lang } | null>(null);
   const [tileIssues, setTileIssues] = useState<Record<string, Issue[]>>({});
   const [zoom, setZoom] = useTileZoom();
@@ -273,8 +275,9 @@ export function StudioEditor({ draftId }: { draftId: string }) {
         <span className={`save-state ${status}`}>{status === "saving" ? "Сохраняю…" : status === "error" ? "Не сохранилось" : "Сохранено"}</span>
         <button className="btn ghost" onClick={hist.undo} disabled={!hist.canUndo} title="Отменить (Ctrl+Z)">↶</button>
         <button className="btn ghost" onClick={hist.redo} disabled={!hist.canRedo} title="Вернуть (Ctrl+Y или Ctrl+Shift+Z)">↷</button>
-        <button className="btn ghost" onClick={() => updateData((d) => ({ ...d, example: !d.example }), { separate: true })} title="Удачные посты показываются в студии вверху как примеры">
-          {value.data.example ? "Убрать из удачных" : "В удачные"}
+        <Like kind="draft" id={draftId} />
+        <button className="btn ghost" onClick={() => updateData((d) => ({ ...d, example: !d.example }), { separate: true })} title="Образцы показываются вверху студии">
+          {value.data.example ? "Убрать из образцов" : "В образцы"}
         </button>
         <button className="btn ghost" onClick={duplicate} title="Создать копию">Копия</button>
         <button className="btn ghost danger" onClick={remove}>Удалить</button>
@@ -295,6 +298,9 @@ export function StudioEditor({ draftId }: { draftId: string }) {
                 </button>
               ))}
             </div>
+            <button className={guides ? "chip on" : "chip"} aria-pressed={guides} title={guides ? "Скрыть направляющие" : "Показать направляющие"} onClick={() => setGuides(!guides)}>
+              Направляющие
+            </button>
             <div className="zoom-ctl" title="Масштаб превью на экране: на экспорт не влияет">
               <button className="btn ghost" onClick={() => setZoom(zoom - ZOOM_STEP)} disabled={zoom <= ZOOM_MIN} aria-label="Уменьшить превью">–</button>
               <input type="range" min={ZOOM_MIN} max={ZOOM_MAX} step={ZOOM_STEP} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label="Масштаб превью" />
@@ -350,6 +356,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
                         args={{ ...base, format: f, lang: l, scale: Math.min(1, Math.max(0.4, (tileW * dpr) / f.width!)), placeholders: true }}
                         onIssues={(i) => onTileIssues(key, i)}
                       />
+                      {guides && <Guides format={f} />}
                     </button>
                     <figcaption>
                       <strong>{f.title}</strong> · {l.toUpperCase()} <small className="muted">{f.width}×{f.height}</small>
@@ -362,13 +369,16 @@ export function StudioEditor({ draftId }: { draftId: string }) {
           </div>
         </section>
 
-        <ExamplesRail template={template} excludeId={draftId} limit={8} storageKey="studio" title="Удачные посты этого шаблона" />
+        <ExamplesRail template={template} excludeId={draftId} limit={8} storageKey="studio" />
       </div>
 
       {big && (
         <div className="modal-backdrop lightbox" onMouseDown={() => setBig(null)}>
           <div onMouseDown={(e) => e.stopPropagation()}>
-            <PostCanvas ready={fontsReady} args={{ ...base, format: big.format, lang: big.lang, scale: bigScale, placeholders: true }} label="Крупный предпросмотр" />
+            <div className="guided-preview">
+              <PostCanvas ready={fontsReady} args={{ ...base, format: big.format, lang: big.lang, scale: bigScale, placeholders: true }} label="Крупный предпросмотр" />
+              {guides && <Guides format={big.format} />}
+            </div>
             <p className="muted center">{big.format.title} · {big.lang.toUpperCase()} · Esc, чтобы закрыть</p>
           </div>
         </div>
@@ -389,5 +399,20 @@ export function StudioEditor({ draftId }: { draftId: string }) {
         />
       )}
     </div>
+  );
+}
+
+function Guides({ format }: { format: FormatItem }) {
+  const { x, y, w, h } = safeRect(format);
+  return (
+    <svg className="preview-guides" aria-hidden="true" viewBox={`0 0 ${format.width} ${format.height}`} preserveAspectRatio="none" fill="none" stroke="#52e6ff">
+      <rect x={x} y={y} width={w} height={h} vectorEffect="non-scaling-stroke" />
+      {[1 / 3, 1 / 2, 2 / 3].map((p) => (
+        <g key={p} strokeDasharray={p === 0.5 ? undefined : "4 4"}>
+          <line x1={format.width! * p} x2={format.width! * p} y2="100%" vectorEffect="non-scaling-stroke" />
+          <line y1={format.height! * p} y2={format.height! * p} x2="100%" vectorEffect="non-scaling-stroke" />
+        </g>
+      ))}
+    </svg>
   );
 }

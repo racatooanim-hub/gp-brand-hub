@@ -12,10 +12,35 @@ export const templatesApi = new Hono<Ctx>();
 const sortTemplates = (list: Template[]) =>
   [...list].sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.title.localeCompare(b.title, "ru"));
 
+function withInterfaceFrame(t: Template): Template {
+  if (t.id !== "ui-settings" || t.fields.some(f => f.id === "frame")) return t;
+  const screenshot = t.fields.find(f => f.id === "screenshot" && f.type === "asset");
+  if (!screenshot) return t;
+  let found = false;
+  for (const layouts of [t.layouts, ...(t.compositions ?? []).map(c => c.layouts)]) {
+    for (const layout of Object.values(layouts)) {
+      for (const el of layout?.elements ?? []) {
+        if (el.type !== "image" || el.field !== screenshot.id || el.frameField) continue;
+        el.frameField = "frame";
+        found = true;
+      }
+    }
+  }
+  if (found) {
+    if (screenshot.category === "photos") screenshot.category = "ui-photos";
+    t.fields.push({ id: "frame", type: "asset", category: "3d", label: "Рамка для фото", required: false,
+      hint: "Выберите 3D-рамку с розовым экраном, чтобы вставить в неё скриншот" });
+  }
+  return t;
+}
+
 const readTemplates = async (env: Env, all = false) =>
   sortTemplates((await readTemplatesAll(env)).filter((t) => t?.id && (all || (t.enabled !== false && !t.archived))));
 
-const readOne = (env: Env, id: string) => (TEMPLATE_ID_RE.test(id) ? getDoc<Template>(env, "template", id) : Promise.resolve(null));
+const readOne = async (env: Env, id: string) => {
+  const t = TEMPLATE_ID_RE.test(id) ? await getDoc<Template>(env, "template", id) : null;
+  return t;
+};
 
 function describeChange(before: Template, after: Template): string {
   if (before.enabled !== false && after.enabled === false) return `Шаблон «${after.title}» скрыт из студии`;
@@ -25,11 +50,11 @@ function describeChange(before: Template, after: Template): string {
   return `Шаблон «${after.title}»: ${diffPaths(before, after).join(", ")}`;
 }
 
-templatesApi.get("/templates", async (c) => c.json(await readTemplates(c.env, c.req.query("all") === "1")));
+templatesApi.get("/templates", async (c) => c.json((await readTemplates(c.env, c.req.query("all") === "1")).map(withInterfaceFrame)));
 
 templatesApi.get("/templates/:id", async (c) => {
   const t = await readOne(c.env, c.req.param("id"));
-  return t ? c.json(t) : c.json({ error: "Шаблон не найден" }, 404);
+  return t ? c.json(withInterfaceFrame(t)) : c.json({ error: "Шаблон не найден" }, 404);
 });
 
 templatesApi.put("/templates/:id", async (c) => {

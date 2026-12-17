@@ -74,6 +74,16 @@ const run = (over: Partial<PostData> = {}, t = tpl("photo"), placeholders = fals
 const px = (c: any, x: number, y: number) => Array.from(c.getContext("2d").getImageData(x | 0, y | 0, 1, 1).data) as number[];
 
 describe.skipIf(!brand)("фото в рамке", () => {
+  it("рамка скриншота работает как рамка события, без неё остаётся исходное фото", () => {
+    const t = tpl();
+    t.layouts.sq!.elements = [{ type: "image", field: "photo", frameField: "frame", box: { x: 0.1, y: 0.1, w: 0.8, h: 0.8 } }];
+    const framed = run({}, t);
+    expect(px(framed, 70, 200)).toEqual(px(run(), 70, 200));
+    expect(px(framed, 200, 200)).toEqual(px(run(), 200, 200));
+    const plain = run({ fields: { photo: { assetId: "photo", scale: 1, dx: 0, dy: 0 } } }, t);
+    expect(px(plain, 70, 200)[2]).toBeGreaterThan(200);
+  });
+
   it("фото видно в экране, рамка серая, угол — фон, розового нет", () => {
     const c = run();
     // центр экрана — синее фото

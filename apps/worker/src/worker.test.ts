@@ -174,6 +174,26 @@ describe("docs-хранилище", () => {
   });
   const call = (path: string, init?: RequestInit) => app.fetch(new Request(`http://t${path}`, { ...init, headers: { Cookie: cookie, ...(init?.headers ?? {}) } }), e);
 
+  it("старый шаблон интерфейса получает рамку без перезаписи в D1", async () => {
+    const { putDoc, getDoc } = await import("./store");
+    const layer = { type: "image", field: "screenshot", box: { x: 0.1, y: 0.4, w: 0.8, h: 0.5 } };
+    const t = { id: "ui-settings", title: "Моя версия", fields: [{ id: "screenshot", type: "asset", category: "photos" }],
+      layouts: {}, compositions: [{ id: "custom", layouts: { square: { elements: [layer] } } }] };
+    await putDoc(e, "template", t.id, t);
+    const result = await (await call("/api/templates/ui-settings")).json() as any;
+    expect(result.fields[1].id).toBe("frame");
+    expect(result.compositions[0].layouts.square.elements[0]).toEqual({ ...layer, frameField: "frame" });
+    expect(await getDoc(e, "template", t.id)).toEqual(t);
+  });
+
+  it("лайки ассетов, черновиков и экспортов независимы", async () => {
+    const mark = (kind: string, liked: boolean) => call("/api/likes/" + kind + "%3Aone", { method: "PUT", body: JSON.stringify({ liked }) });
+    for (const kind of ["draft", "export", "asset"]) expect((await mark(kind, true)).status).toBe(200);
+    await mark("draft", false);
+    expect(((await (await call("/api/likes")).json()) as string[]).sort()).toEqual(["asset:one", "export:one"]);
+    expect((await mark("other", true)).status).toBe(400);
+  });
+
   it("черновик сохраняется и читается обратно", async () => {
     const made = (await (await call("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ templateId: "t1", data: { a: 1 }, name: "Ч" }) })).json()) as any;
     expect(made.id).toMatch(/^d_/);

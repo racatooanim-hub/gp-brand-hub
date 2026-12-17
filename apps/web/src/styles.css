@@ -907,7 +907,18 @@ html[data-theme="light"] input[type="range"] { background: rgba(0,0,0,.18); }
 .tiles.zoomed { align-items: flex-start; }
 .tiles.zoomed .tile { flex: 0 0 auto; min-width: 0; }
 
-.slider.log { grid-template-columns: 62px 1fr 44px; }
-.slider.log output { text-align: right; font-family: var(--font-mono); font-size: 12px; color: var(--c-text); }
 .ff-value .link-btn { font-size: 11px; margin-right: 6px; background: none; border: 0; padding: 0; color: var(--c-text-muted); font-family: inherit; text-decoration: underline; cursor: pointer; }
 .ff-value .link-btn:hover { color: var(--c-text); }
+
+.tile-canvas, .guided-preview, .like-wrap { position: relative; }
+.preview-guides { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 1px 1px #0009); }
+.like-wrap { min-width: 0; }
+.like-wrap > .asset-card { width: 100%; height: 100%; }
+.like { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid #ffffff38; color: white; background: #101510cf; cursor: pointer; }
+.like[aria-pressed=true], .like:hover { color: #1fdb01; }
+.like-wrap > .like, .example-card > .like { position: absolute; left: 8px; top: 8px; }
+.example-card strong, .rail-card strong { white-space: normal; }
+
+.upload-category { background: var(--c-surface); color: var(--c-text); padding: 24px; border: 1px solid #8885; border-radius: 20px; }
+.upload-category::backdrop { background: #0009; }
+.upload-category > div { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 16px 0; }

@@ -27,6 +27,19 @@ interface DraftRow {
 const listDrafts = async (env: Env) =>
   (await listDocs<DraftRow>(env, "draft")).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 200);
 
+studio.get("/likes", async (c) => c.json(await listDocs<string>(c.env, "like")));
+
+studio.put("/likes/:key", async (c) => {
+  const key = c.req.param("key");
+  const body = await c.req.json().catch(() => null);
+  if (!/^(asset|draft|export):.{1,256}$/.test(key) || typeof body?.liked !== "boolean") {
+    return c.json({ error: "Некорректная отметка" }, 400);
+  }
+  if (body.liked) await putDoc(c.env, "like", key, key);
+  else await delDoc(c.env, "like", key);
+  return c.json({ ok: true });
+});
+
 studio.get("/drafts", async (c) => c.json(await listDrafts(c.env)));
 
 studio.get("/drafts/:id", async (c) => {

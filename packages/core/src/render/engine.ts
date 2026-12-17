@@ -545,7 +545,13 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   // Зеркало: объект справа, текст слева. Зеркалим только свободные элементы широких раскладок, вложенное в карточку остаётся как есть
   // По умолчанию (mirror не задан) объект справа, текст слева
   const mirror = data.mirror !== false && !!template.mirrorable && (layoutClassOf(format) === "wide" || layoutClassOf(format) === "banner");
-  const elements = mirror ? layout.elements.map(mirrorElement) : layout.elements;
+  const elements = layout.elements.map((source): Element => {
+    const el = mirror ? mirrorElement(source) : source;
+    if (el.type === "image" && el.frameField && assetRefOf(data, el.frameField)?.assetId) {
+      return { type: "object", field: el.frameField, photoField: el.field, box: el.box, abs: el.abs, parent: el.parent, storyFill: el.storyFill };
+    }
+    return el;
+  });
 
   // Объекты в place-режиме рисуются слоем картинок поста, а не в раскладке
   const placedObjects: PlacedObject[] = elements

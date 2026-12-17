@@ -1,5 +1,6 @@
+import { Like } from "../components/Likes";
 import { useMemo, useState } from "react";
-import { postTitle, type FormatItem, type Template } from "@gp/core";
+import { type FormatItem, type Template } from "@gp/core";
 import { fetchDrafts } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
@@ -23,7 +24,7 @@ interface Props {
 const WIDTH = 320;
 
 /** Правая колонка с удачными постами шаблона: один вертикальный ряд крупных превью, сворачивается. */
-export function ExamplesRail({ template, excludeId, format, limit, storageKey, title = "Удачные посты этого шаблона" }: Props) {
+export function ExamplesRail({ template, excludeId, format, limit, storageKey, title = "Образцы" }: Props) {
   const brand = useBrand();
   const ready = useFontsReady(brand.tokens);
   const logos = useImageMap(useMemo(() => logoUrls(brand), [brand]));
@@ -45,19 +46,22 @@ export function ExamplesRail({ template, excludeId, format, limit, storageKey, t
 
   return (
     <aside className={`examples-rail ${closed ? "closed" : ""}`} aria-label={title}>
-      <button className="rail-head" onClick={toggle} aria-expanded={!closed} title={closed ? "Показать удачные посты" : "Свернуть"}>
+      <button className="rail-head" onClick={toggle} aria-expanded={!closed} title={closed ? "Показать образцы" : "Свернуть"}>
         <b className="rail-chev" aria-hidden />
-        <span>{closed ? "Удачные" : title}</span>
+        <span>{title}</span>
         {!closed && drafts && <small className="muted"> · {items.length}</small>}
       </button>
       {!closed && (
         <div className="rail-list">
-          {drafts && items.length === 0 && <p className="muted small rail-empty">Удачных постов этого шаблона пока нет.</p>}
+          {drafts && items.length === 0 && <p className="muted small rail-empty">Образцов этого шаблона пока нет.</p>}
           {items.map((d) => (
-            <a key={d.id} href={`#/studio/${d.id}`} className="rail-card" title="Открыть пример">
-              <PostThumb template={template} data={d.data} logos={logos} ready={ready} format={format} width={WIDTH} label={d.name || postTitle(template, d.data)} />
-              <strong>{d.name || postTitle(template, d.data)}</strong>
-            </a>
+            <div key={d.id} className="like-wrap">
+              <a href={`#/studio/${d.id}`} className="rail-card" title="Открыть пример">
+                <PostThumb template={template} data={d.data} logos={logos} ready={ready} format={format} width={WIDTH} label={template.title} />
+                <strong>{template.title}</strong>
+              </a>
+              <Like kind="draft" id={d.id} />
+            </div>
           ))}
         </div>
       )}

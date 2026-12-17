@@ -8,6 +8,7 @@ export const ASSET_CATEGORIES = [
   { id: "icons", label: "Иконки" },
   { id: "patterns", label: "Паттерны" },
   { id: "photos", label: "Фото" },
+  { id: "ui-photos", label: "Фото интерфейса" },
   { id: "sounds", label: "Звуки" },
   { id: "sources", label: "Исходники шаблонов" },
 ] as const;

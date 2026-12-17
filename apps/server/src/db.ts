@@ -8,6 +8,7 @@ export const db = new DatabaseSync(path.join(DIRS.data, "app.db"));
 
 db.exec(`
   PRAGMA journal_mode = WAL;
+  CREATE TABLE IF NOT EXISTS likes (id TEXT PRIMARY KEY);
   CREATE TABLE IF NOT EXISTS drafts (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL DEFAULT '',

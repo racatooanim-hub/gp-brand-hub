@@ -2,6 +2,7 @@
 import { STATIC } from "./static/mock";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { LikesProvider } from "./components/Likes";
 import { App } from "./App";
 import { LiveProvider } from "./live";
 import { ToastProvider } from "./toast";
@@ -15,7 +16,7 @@ const app = (
   <LiveProvider>
     <ToastProvider>
       <ConfirmProvider>
-        <App />
+        <LikesProvider><App /></LikesProvider>
       </ConfirmProvider>
     </ToastProvider>
   </LiveProvider>

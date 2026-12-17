@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ASSET_CATEGORIES, colorFamily, type AssetMeta, type AssetStatus } from "@gp/core";
+import { UploadCategory } from "../components/UploadCategory";
+import { Like } from "../components/Likes";
+import { useRef, useEffect, useMemo, useState } from "react";
+import { ASSET_CATEGORIES, colorFamily, type AssetCategory, type AssetMeta, type AssetStatus } from "@gp/core";
 import { CLOUD, STATIC, assetUrl, fetchAssets, patchAsset } from "../api";
 import { useBrand, useDesigner } from "../context";
 import { useLive } from "../live";
@@ -26,62 +28,63 @@ export function AssetsPage() {
   const { formats } = useBrand();
   const designer = useDesigner();
   const toast = useToast();
-  const { data: assets, error } = useLive("assets", fetchAssets);
+  const { data: assets, error, reload } = useLive("assets", fetchAssets);
 
   const [tab, setTab] = useState<Tab>("active");
   const [category, setCategory] = useState("");
   const [q, setQ] = useState("");
   const [format, setFormat] = useState("");
   const [family, setFamily] = useState("");
-  const [uploadCat, setUploadCat] = useState("backgrounds");
+  const [pending, setPending] = useState<File[] | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const uploadCat = useRef<AssetCategory>("photos");
   const [busy, setBusy] = useState("");
   const [dragging, setDragging] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
 
   // ── Загрузка: кнопка, перетаскивание, вставка из буфера ──
-  const upload = useCallback(
-    async (files: File[]) => {
-      const images = files.filter((f) => f.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
-      if (!images.length) return toast("Нужны картинки: PNG, JPG, WebP, GIF или SVG", "error");
-      setBusy(`Загружаю ${images.length} ${images.length === 1 ? "файл" : "файла"}…`);
-      if (CLOUD) {
-        // В облаке картинки перекодирует браузер, сервер только сохраняет готовые файлы
-        let created = 0;
-        for (const f of images) {
-          try {
-            const { fd } = await processAssetUpload(f, (category || uploadCat) as never, formats.items);
-            const res = await fetch("/api/assets", { method: "POST", body: fd });
-            if (res.ok) created++;
-            else toast(`${f.name}: ${(await res.json().catch(() => ({}))).error ?? "не загрузилась"}`, "error");
-          } catch {
-            toast(`${f.name}: не получилось обработать`, "error");
-          }
+  async function upload(files: File[], target: AssetCategory) {
+    const images = files.filter((f) => f.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|svg)$/i.test(f.name));
+    if (!images.length) return toast("Нужны картинки: PNG, JPG, WebP, GIF или SVG", "error");
+    setBusy(`Загружаю ${images.length} ${images.length === 1 ? "файл" : "файла"}…`);
+    if (CLOUD) {
+      // В облаке картинки перекодирует браузер, сервер только сохраняет готовые файлы
+      let created = 0;
+      for (const f of images) {
+        try {
+          const { fd } = await processAssetUpload(f, target, formats.items);
+          const res = await fetch("/api/assets", { method: "POST", body: fd });
+          if (res.ok) created++;
+          else toast(`${f.name}: ${(await res.json().catch(() => ({}))).error ?? "не загрузилась"}`, "error");
+        } catch {
+          toast(`${f.name}: не получилось обработать`, "error");
         }
-        if (created) {
-          toast(`Загружено: ${created}`);
-          setTab("active");
-        }
-        setBusy("");
-        return;
       }
-      const fd = new FormData();
-      for (const f of images) fd.append("files", f);
-      fd.append("category", category || uploadCat);
-      try {
-        const res = await fetch("/api/assets", { method: "POST", body: fd });
-        const body = await res.json();
-        if (body.created?.length) toast(`Загружено: ${body.created.length}`);
-        for (const f of body.failed ?? []) toast(`${f.name}: ${f.error}`, "error");
-        if (!res.ok && !body.failed) toast(body.error ?? "Не удалось загрузить", "error");
-        if (body.created?.length) setTab("active");
-      } catch {
-        toast("Нет связи с сервером", "error");
-      } finally {
-        setBusy("");
+      if (created) {
+        toast(`Загружено: ${created}`);
+        setTab("active");
+        setCategory(target);
+        reload();
       }
-    },
-    [uploadCat, category, toast],
-  );
+      setBusy("");
+      return;
+    }
+    const fd = new FormData();
+    for (const f of images) fd.append("files", f);
+    fd.append("category", target);
+    try {
+      const res = await fetch("/api/assets", { method: "POST", body: fd });
+      const body = await res.json();
+      if (body.created?.length) toast(`Загружено: ${body.created.length}`);
+      for (const f of body.failed ?? []) toast(`${f.name}: ${f.error}`, "error");
+      if (!res.ok && !body.failed) toast(body.error ?? "Не удалось загрузить", "error");
+      if (body.created?.length) { setTab("active"); setCategory(target); reload(); }
+    } catch {
+      toast("Нет связи с сервером", "error");
+    } finally {
+      setBusy("");
+    }
+  }
 
   useEffect(() => {
     let depth = 0;
@@ -94,7 +97,7 @@ export function AssetsPage() {
       e.preventDefault();
       depth = 0;
       setDragging(false);
-      void upload([...e.dataTransfer!.files]);
+      if (!busy) setPending([...e.dataTransfer!.files]);
     };
     const paste = (e: ClipboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -103,7 +106,7 @@ export function AssetsPage() {
       if (!files.length) return;
       e.preventDefault();
       const stamp = new Date().toLocaleString("ru-RU").replace(/[,:]/g, "").replace(/\s+/g, "-");
-      void upload(files.map((f, i) => new File([f], `Вставка-${stamp}-${i + 1}.${f.type.split("/")[1] || "png"}`, { type: f.type })));
+      if (!busy) setPending(files.map((f, i) => new File([f], `Вставка-${stamp}-${i + 1}.${f.type.split("/")[1] || "png"}`, { type: f.type })));
     };
     window.addEventListener("dragenter", enter);
     window.addEventListener("dragleave", leave);
@@ -117,7 +120,7 @@ export function AssetsPage() {
       window.removeEventListener("drop", drop);
       window.removeEventListener("paste", paste);
     };
-  }, [upload]);
+  }, [busy]);
 
   // ── Фильтры ──
   const counts = useMemo(() => {
@@ -164,15 +167,19 @@ export function AssetsPage() {
           </p>
         </div>
         <div className="upload-box">
-          {!category && (
-            <select value={uploadCat} onChange={(e) => setUploadCat(e.target.value)} aria-label="Категория для загрузки">
-              {ASSET_CATEGORIES.map((c) => <option key={c.id} value={c.id}>В «{c.label}»</option>)}
-            </select>
-          )}
-          <label className="btn primary">
-            {busy || "Загрузить файлы"}
-            <input type="file" hidden multiple accept="image/*,.svg" onChange={(e) => { if (e.target.files) void upload([...e.target.files]); e.target.value = ""; }} />
-          </label>
+          <button className="btn primary" disabled={!!busy} onClick={() => setPending([])}>{busy || "Загрузить файлы"}</button>
+          <input ref={input} type="file" hidden multiple accept="image/*,.svg" onChange={(e) => {
+            if (e.target.files?.length) void upload([...e.target.files], uploadCat.current);
+            e.target.value = "";
+          }} />
+          {pending && <UploadCategory onClose={() => setPending(null)} onPick={(target) => {
+            setPending(null);
+            if (pending.length) void upload(pending, target);
+            else {
+              uploadCat.current = target;
+              input.current?.click();
+            }
+          }} />}
         </div>
       </div>
 
@@ -224,15 +231,18 @@ export function AssetsPage() {
       ) : (
         <div className="asset-grid">
           {shown.map((a) => (
-            <button key={a.id} className={`asset-card ${a.status}`} onClick={() => setOpenId(a.id)}>
-              <div className={`thumb ${a.hasAlpha ? "alpha" : ""}`}>
-                <img src={assetUrl(a.id)} alt={a.name} loading="lazy" />
-              </div>
-              <div className="asset-info">
-                <strong title={a.name}>{a.name}</strong>
-                <span className="muted">{catLabel(a.category)} · {a.width}×{a.height}</span>
-              </div>
-            </button>
+            <div className="like-wrap" key={a.id}>
+              <button className={`asset-card ${a.status}`} onClick={() => setOpenId(a.id)}>
+                <div className={`thumb ${a.hasAlpha ? "alpha" : ""}`}>
+                  <img src={assetUrl(a.id)} alt={a.name} loading="lazy" />
+                </div>
+                <div className="asset-info">
+                  <strong title={a.name}>{a.name}</strong>
+                  <span className="muted">{catLabel(a.category)} · {a.width}×{a.height}</span>
+                </div>
+              </button>
+              <Like kind="asset" id={a.id} />
+            </div>
           ))}
         </div>
       )}

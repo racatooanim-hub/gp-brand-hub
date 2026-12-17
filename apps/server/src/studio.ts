@@ -3,12 +3,25 @@ import path from "node:path";
 import { Hono } from "hono";
 import { zipSync } from "fflate";
 import { DIRS, readJson, safeJoin, writeFileAtomic, MIME } from "./config";
-import { drafts, exportsTable, newId, type ExportFile } from "./db";
+import { db, drafts, exportsTable, newId, type ExportFile } from "./db";
 import { logChange } from "./changelog";
 
 export const studio = new Hono();
 
 // ── Черновики ─────────────────────────────────────────────────────────────────
+studio.get("/likes", async (c) => c.json(db.prepare("SELECT id FROM likes").all().map((row) => row.id)));
+
+studio.put("/likes/:key", async (c) => {
+  const key = c.req.param("key");
+  const body = await c.req.json().catch(() => null);
+  if (!/^(asset|draft|export):.{1,256}$/.test(key) || typeof body?.liked !== "boolean") {
+    return c.json({ error: "Некорректная отметка" }, 400);
+  }
+  if (body.liked) db.prepare("INSERT OR IGNORE INTO likes (id) VALUES (?)").run(key);
+  else db.prepare("DELETE FROM likes WHERE id = ?").run(key);
+  return c.json({ ok: true });
+});
+
 studio.get("/drafts", (c) => c.json(drafts.list()));
 
 studio.get("/drafts/:id", (c) => {

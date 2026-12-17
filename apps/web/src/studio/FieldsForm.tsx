@@ -92,7 +92,10 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
   const objectFieldIds = new Set<string>();
   for (const map of [template.layouts, ...(template.compositions ?? []).map((c) => c.layouts)]) {
     for (const l of Object.values(map)) {
-      for (const el of l?.elements ?? []) if (el.type === "object") objectFieldIds.add(el.field);
+      for (const el of l?.elements ?? []) {
+        if (el.type === "object") objectFieldIds.add(el.field);
+        if (el.type === "image" && el.frameField) objectFieldIds.add(el.frameField);
+      }
     }
   }
 
@@ -125,7 +128,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             <strong>{ref.assetId ? assetNames[ref.assetId] ?? "Ассет не найден" : "Не выбрано"}</strong>
             {ref.assetId && !ref.place && (
               <>
-                <LogRange label="Масштаб" inline value={ref.scale} min={0.2} max={5} center={1} show={`×${ref.scale.toFixed(2)}`} onChange={(scale) => set({ scale })} />
+                <LogRange label="Масштаб" inline value={ref.scale} min={0.2} max={5} center={1} onChange={(scale) => set({ scale })} />
                 <label className="slider"><span>Сдвиг X</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dx} onChange={(e) => set({ dx: Number(e.target.value) })} /></label>
                 <label className="slider"><span>Сдвиг Y</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dy} onChange={(e) => set({ dy: Number(e.target.value) })} /></label>
                 <button className="btn ghost small" onClick={() => set({ scale: 1, dx: 0, dy: 0 })}>Сбросить</button>

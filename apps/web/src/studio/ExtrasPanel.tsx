@@ -82,6 +82,7 @@ const ADD: { category: string; label: string; title: string }[] = [
   { category: "3d", label: "Модель", title: "Выберите модель или 3D-объект" },
   { category: "abstract", label: "Абстракция", title: "Выберите абстрактный элемент" },
   { category: "photos", label: "Фото", title: "Выберите фото" },
+  { category: "ui-photos", label: "Фото интерфейса", title: "Выберите фото интерфейса" },
 ];
 
 const newId = () => Math.random().toString(36).slice(2, 8);
