@@ -41,7 +41,9 @@
   "formats": [
     "square",
     "portrait",
-    "story"
+    "story",
+    "wide",
+    "slide"
   ],
   "alignOptions": [
     "left"
@@ -304,6 +306,90 @@
             "y": 0.0,
             "w": 0.243478,
             "h": 0.042105
+          },
+          "align": "left"
+        }
+      ]
+    },
+    "wide": {
+      "elements": [
+        {
+          "type": "object",
+          "field": "mark",
+          "box": {
+            "x": 0.53,
+            "y": 0.2,
+            "w": 0.4,
+            "h": 0.3
+          },
+          "abs": true,
+          "anchor": "center"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0,
+            "y": 0.16,
+            "w": 0.46,
+            "h": 0.6
+          },
+          "noLogoBox": {
+            "x": 0,
+            "y": 0,
+            "w": 0.46,
+            "h": 0.76
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.058,
+                "min": 0.03
+              },
+              "color": "text",
+              "maxLines": 4,
+              "lineHeight": 1.04
+            }
+          ],
+          "logoAvoid": "top"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0.534,
+            "y": 0.56,
+            "w": 0.457,
+            "h": 0.16
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "align": "center",
+          "items": [
+            {
+              "field": "tool",
+              "role": "display",
+              "weight": 900,
+              "size": {
+                "max": 0.05,
+                "min": 0.03
+              },
+              "color": "text",
+              "maxLines": 1
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.095
           },
           "align": "left"
         }

@@ -9,6 +9,7 @@ import { Seg } from "../components/ui";
 import { useHistory } from "../studio/history";
 import { logoUrls, useFontsReady, useImageMap } from "../studio/browser";
 import { PostCanvas } from "../studio/PostCanvas";
+import { ExamplesRail } from "../studio/ExamplesRail";
 import { LayoutStage } from "../templates/LayoutStage";
 import { FieldsPanel, JsonPanel, LayoutPanel, MainPanel, type Mut } from "../templates/panels";
 
@@ -248,7 +249,7 @@ export function TemplateEditor({ id }: { id: string }) {
         )}
       </div>
 
-      <div className="editor-body tpl-ed">
+      <div className="editor-body tpl-ed with-rail">
         <aside className="editor-form">
           {!designer && <p className="notice">Только просмотр. Чтобы менять шаблон, включите «Режим дизайнера» внизу меню.</p>}
           <Seg value={tab} options={[["main", "Основное"], ["fields", "Поля"], ["layout", "Раскладка"], ["json", "JSON"]]} onChange={setTab} />
@@ -363,6 +364,8 @@ export function TemplateEditor({ id }: { id: string }) {
             })}
           </div>
         </section>
+
+        <ExamplesRail template={draft} format={tab === "layout" ? stageFormat : null} limit={30} storageKey="template" title="Удачные посты этого шаблона" />
       </div>
     </div>
   );

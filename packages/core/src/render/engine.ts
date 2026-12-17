@@ -555,25 +555,67 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
 
   drawLayerImages(ctx, env, input, W, H, false, layerObjects);
 
+  // Логотип: у плоских шаблонов стоит в углу (data.logoPos). Режим inline (по умолчанию) вписывает его в рамку
+  // текстового блока: текст стоит на месте при любом угле, лого занимает зарезервированное место рядом с ним.
+  // Режим hang: лого у угла безопасной зоны, блок уступает ему место (прежнее поведение).
+  const logoHidden = data.logoOn === false && !data.partnerLogo;
+  const corner: LogoPos = theme ? data.logoPos ?? "tl" : "tl";
+  const logoEl = layout.elements.find((e): e is Extract<Element, { type: "logo" }> => e.type === "logo");
+  const logoBase = logoEl ? place(logoEl.box, safe) : null;
+  const inlineLogo = !!theme && !logoHidden && !!logoBase && (data.logoMode ?? "inline") === "inline";
+  // Единый модуль отступа: шаг сетки бренда (32 px на холсте 1080), одинаков между лого и текстом
+  const logoGap = (brand.grid?.spacing?.[5] ?? 32) * S;
+  const stackBoxOf = (e: Extract<Element, { type: "stack" }>): Box => {
+    if (e.noLogoBox && logoHidden) return e.noLogoBox;
+    if (!theme || !e.logoAvoid || logoHidden) return e.box;
+    const lr = logoBase;
+    if (inlineLogo && lr && !e.parent) {
+      if (e.logoAvoid === "top") {
+        const y = Math.max(e.box.y, (lr.h + logoGap) / safe.h);
+        return { ...e.box, y, h: Math.max(0.05, e.box.y + e.box.h - y) };
+      }
+      return { ...e.box, h: Math.max(0.05, e.box.h - (lr.h + logoGap) / safe.h) };
+    }
+    if (e.logoAvoid === "top") {
+      // Заголовок не двигается при смене угла логотипа: всегда стоит на своём месте под верхней полосой логотипа
+      const top = lr ? (lr.y - safe.y + lr.h + 8) / safe.h : 0;
+      return corner === "tr" && e.box.y < top ? { ...e.box, y: top, h: Math.max(0.05, e.box.y + e.box.h - top) } : e.box;
+    }
+    if (e.logoAvoid === "bottom" && corner[0] === "b" && lr) return { ...e.box, h: e.box.h - (lr.h + 24) / safe.h };
+    return e.box;
+  };
+  const alignOf = (e: Extract<Element, { type: "stack" }>): Align => (template.alignOptions?.includes(data.align as Align) ? data.align : null) ?? e.align ?? template.defaultAlign ?? "left";
+  /** Прямоугольник логотипа в режиме inline: угол рамки текстового блока, расстояние до текста равно модулю */
+  let inlineRect: Rect | null | undefined;
+  const inlineLogoRect = (r0: Rect): Rect | null => {
+    if (inlineRect !== undefined) return inlineRect;
+    inlineRect = null;
+    const se = elements.find((e): e is Extract<Element, { type: "stack" }> => e.type === "stack" && !e.parent && !!e.logoAvoid);
+    if (!se) return null;
+    const box = place(stackBoxOf(se), safe);
+    const probe = { total: 0 };
+    drawStack(ctx, env, brand, template.fields, data, lang, input, box, se.items, se.gap * W, se.valign, alignOf(se), W, tracking, format.minFont ?? null, [], S, false, probe);
+    const textTop = se.valign === "middle" ? box.y + (box.h - probe.total) / 2 : se.valign === "bottom" ? box.y + box.h - probe.total : box.y;
+    const x = corner.endsWith("l") ? safe.x : safe.x + safe.w - r0.w;
+    const lo = safe.y;
+    const hi = safe.y + safe.h - r0.h;
+    let y = corner[0] === "t" ? safe.y : hi;
+    if (se.logoAvoid === "top" && corner[0] === "b") y = textTop + probe.total + logoGap;
+    else if (se.logoAvoid === "bottom" && corner[0] === "t") y = textTop - logoGap - r0.h;
+    inlineRect = { x, y: Math.max(lo, Math.min(hi, y)), w: r0.w, h: r0.h };
+    return inlineRect;
+  };
+
   // Сторис (tall): объект и картинка заполняют всё свободное место под заголовком
   const isTall = layoutClassOf(format) === "tall";
   // Прямоугольник стека + фактический низ отрисованного текста (probe-замер, как у карточки fit=content)
   const stackRects: { r: Rect; bottom: number }[] = [];
   if (isTall) {
-    const logoHidden = data.logoOn === false && !data.partnerLogo;
-    const lg = elements.find((e) => e.type === "logo");
-    const lr = lg ? place(lg.box, safe) : null;
     for (const e of elements) {
       if (e.type !== "stack" || ("parent" in e && e.parent)) continue;
       // Те же сдвиги бокса, что и при отрисовке: noLogoBox и уступка углу логотипа
-      let sb = e.noLogoBox && logoHidden ? e.noLogoBox : e.box;
-      const corner: LogoPos = data.logoPos ?? "tl";
-      if (e.logoAvoid === "top") {
-        const top = lr ? (lr.y - safe.y + lr.h + 8) / safe.h : 0;
-        sb = corner === "tr" && e.box.y < top ? { ...e.box, y: top, h: Math.max(0.05, e.box.y + e.box.h - top) } : e.box;
-      } else if (e.logoAvoid === "bottom" && corner[0] === "b" && lr) sb = { ...e.box, h: e.box.h - (lr.h + 24) / safe.h };
-      const box = place(sb, safe);
-      const align = (template.alignOptions?.includes(data.align as Align) ? data.align : null) ?? e.align ?? template.defaultAlign ?? "left";
+      const box = place(stackBoxOf(e), safe);
+      const align = alignOf(e);
       const probe = { total: 0 };
       drawStack(ctx, env, brand, template.fields, data, lang, input, box, e.items, e.gap * W, e.valign, align, W, tracking, format.minFont ?? null, [], S, false, probe);
       const startY = e.valign === "middle" ? box.y + (box.h - probe.total) / 2 : e.valign === "bottom" ? box.y + box.h - probe.total : box.y;
@@ -713,8 +755,8 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       case "logo": {
         const r0 = place(el.box, baseFor(el.parent));
         // Угол логотипа: размер из раскладки, место и выравнивание по углу безопасной зоны
-        const corner: LogoPos = theme ? data.logoPos ?? "tl" : "tl";
-        const r: Rect = corner === "tl" ? r0 : { x: corner.endsWith("l") ? safe.x : safe.x + safe.w - r0.w, y: corner[0] === "t" ? safe.y : safe.y + safe.h - r0.h, w: r0.w, h: r0.h };
+        let r: Rect = corner === "tl" ? r0 : { x: corner.endsWith("l") ? safe.x : safe.x + safe.w - r0.w, y: corner[0] === "t" ? safe.y : safe.y + safe.h - r0.h, w: r0.w, h: r0.h };
+        if (inlineLogo && !el.parent) r = inlineLogoRect(r0) ?? r;
         const lAlign = corner === "tl" ? el.align : corner.endsWith("l") ? "left" : "right";
         // Логотип GamePush и, если выбран, логотип партнёра через тонкий разделитель
         const own = data.logoOn === false ? undefined : (theme && input.logos[theme.logo]) || input.logos[el.item];
@@ -853,21 +895,9 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       }
 
       case "stack": {
-        const logoHidden = data.logoOn === false && !data.partnerLogo;
-        let sb = el.noLogoBox && logoHidden ? el.noLogoBox : el.box;
-        if (theme && el.logoAvoid && !logoHidden) {
-          // Блок уступает место логотипу: заголовок сверху поднимается или сужается, нижний блок поднимается над логотипом
-          const corner: LogoPos = data.logoPos ?? "tl";
-          const lg = layout.elements.find((e) => e.type === "logo");
-          const lr = lg ? place(lg.box, safe) : null;
-          if (el.logoAvoid === "top") {
-            // Заголовок не двигается при смене угла логотипа: всегда стоит на своём месте под верхней полосой логотипа
-            const top = lr ? (lr.y - safe.y + lr.h + 8) / safe.h : 0;
-            sb = corner === "tr" && el.box.y < top ? { ...el.box, y: top, h: Math.max(0.05, el.box.y + el.box.h - top) } : el.box;
-          } else if (el.logoAvoid === "bottom" && corner[0] === "b" && lr) sb = { ...el.box, h: el.box.h - (lr.h + 24) / safe.h };
-        }
+        const sb = stackBoxOf(el);
         const box = place(sb, baseFor(el.parent));
-        const align = (template.alignOptions?.includes(data.align as Align) ? data.align : null) ?? el.align ?? template.defaultAlign ?? "left";
+        const align = alignOf(el);
         // Светлое стекло: цвета по умолчанию («текст» и «приглушённый») меняем на тёмные
         const onLight = el.parent === "card" && !!card && data.glassOn !== false && data.glassTone === "light";
         const valign = el.parent === "card" && cardBase ? "top" : el.valign;

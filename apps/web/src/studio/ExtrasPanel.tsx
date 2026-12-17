@@ -6,7 +6,7 @@ import { Section, Seg, Toggle } from "../components/ui";
 import { ColorDots } from "../components/ColorDots";
 import { SlotGrid } from "../components/SlotGrid";
 import { AssetPicker } from "./AssetPicker";
-import { PlaceRows, Range } from "./PlaceControls";
+import { LogRange, PlaceRows } from "./PlaceControls";
 
 type Update = (fn: (d: PostData) => PostData, opts?: { separate?: boolean }) => void;
 
@@ -60,7 +60,7 @@ export function DecorPanel({ template, data, update, assetNames, assetCats }: Pr
                       <SlotGrid value={ov?.slot ?? it.slot} onChange={(slot) => patch(it.id, { slot })} />
                       <div className="xrow-side">
                         {assetCats[it.assetId] === "abstract" && <ColorDots value={ov?.color} onChange={(color) => patch(it.id, { color })} />}
-                        <Range label="Размер" value={size} min={0.1} max={2} step={0.01} show={`${Math.round(size * 100)}%`} onChange={(v) => patch(it.id, { size: v })} />
+                        <LogRange label="Размер" value={size} min={0.1} max={2} center={it.size} show={`${Math.round(size * 100)}%`} onChange={(v) => patch(it.id, { size: v })} />
                         {(ov?.slot || ov?.size || ov?.color) && (
                           <button className="btn ghost small" onClick={() => patch(it.id, null)}>
                             Как в наборе

@@ -75,7 +75,9 @@
   "formats": [
     "square",
     "portrait",
-    "story"
+    "story",
+    "wide",
+    "slide"
   ],
   "alignOptions": [
     "left"
@@ -476,6 +478,136 @@
             "y": 0.0,
             "w": 0.243478,
             "h": 0.042105
+          },
+          "align": "left"
+        }
+      ]
+    },
+    "wide": {
+      "elements": [
+        {
+          "type": "object",
+          "field": "model",
+          "box": {
+            "x": 0.55,
+            "y": 0.3,
+            "w": 0.45,
+            "h": 0.7
+          },
+          "abs": true,
+          "anchor": "bottom-right"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0,
+            "y": 0.76,
+            "w": 0.5,
+            "h": 0.24
+          },
+          "valign": "top",
+          "gap": 0.008,
+          "items": [
+            {
+              "field": "news1",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.026,
+                "min": 0.026
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "news2",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.026,
+                "min": 0.026
+              },
+              "color": "text",
+              "maxLines": 1
+            },
+            {
+              "field": "news3",
+              "role": "text",
+              "weight": 600,
+              "size": {
+                "max": 0.026,
+                "min": 0.026
+              },
+              "color": "text",
+              "maxLines": 1
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0,
+            "y": 0.16,
+            "w": 0.46,
+            "h": 0.33
+          },
+          "noLogoBox": {
+            "x": 0,
+            "y": 0,
+            "w": 0.46,
+            "h": 0.49
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.05,
+                "min": 0.03
+              },
+              "color": "text",
+              "maxLines": 4,
+              "lineHeight": 1.04
+            }
+          ],
+          "logoAvoid": "top"
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0,
+            "y": 0.5,
+            "w": 0.5,
+            "h": 0.24
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "month",
+              "role": "display",
+              "weight": 900,
+              "size": {
+                "max": 0.11,
+                "min": 0.05
+              },
+              "color": "accent",
+              "maxLines": 1,
+              "lineHeight": 0.95
+            }
+          ]
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.095
           },
           "align": "left"
         }

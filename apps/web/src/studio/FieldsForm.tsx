@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoPos, type PostData, type Template, type TextValue } from "@gp/core";
+import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type LogoPos, type PostData, type Template, type TextValue } from "@gp/core";
 import { CLOUD, STATIC, assetUrl, translateReady, translateTexts } from "../api";
 import { useBrand } from "../context";
 import { useToast } from "../toast";
 import { AssetPicker } from "./AssetPicker";
 import { DecorPanel, ExtrasPanel } from "./ExtrasPanel";
-import { FxRows, PlaceRows, type PlaceValue } from "./PlaceControls";
+import { FxRows, LogRange, PlaceRows, type PlaceValue } from "./PlaceControls";
 import { ColorDots } from "../components/ColorDots";
 import { Section, Seg, Toggle } from "../components/ui";
 
@@ -125,7 +125,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             <strong>{ref.assetId ? assetNames[ref.assetId] ?? "Ассет не найден" : "Не выбрано"}</strong>
             {ref.assetId && !ref.place && (
               <>
-                <label className="slider"><span>Масштаб</span><input type="range" min={0.3} max={5} step={0.01} value={ref.scale} onChange={(e) => set({ scale: Number(e.target.value) })} /></label>
+                <LogRange label="Масштаб" inline value={ref.scale} min={0.2} max={5} center={1} show={`×${ref.scale.toFixed(2)}`} onChange={(scale) => set({ scale })} />
                 <label className="slider"><span>Сдвиг X</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dx} onChange={(e) => set({ dx: Number(e.target.value) })} /></label>
                 <label className="slider"><span>Сдвиг Y</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dy} onChange={(e) => set({ dy: Number(e.target.value) })} /></label>
                 <button className="btn ghost small" onClick={() => set({ scale: 1, dx: 0, dy: 0 })}>Сбросить</button>
@@ -439,7 +439,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
 
         {solid && hasLogo && data.logoOn !== false && (
           <div className="ff">
-            {head("Угол логотипа")}
+            {head("Лого: угол и режим")}
             <div className="corner-grid" role="radiogroup" aria-label="Угол логотипа">
               {LOGO_POSITIONS.map((p) => (
                 <button
@@ -453,6 +453,12 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                 />
               ))}
             </div>
+            <Seg
+              value={data.logoMode ?? "inline"}
+              options={LOGO_MODES.map((m) => [m.id, m.title] as [LogoMode, string])}
+              onChange={(v) => update((d) => ({ ...d, logoMode: v }), { separate: true })}
+            />
+            <small className="ff-hint">{(data.logoMode ?? "inline") === "inline" ? "Лого внутри рамки текстового блока, текст стоит на месте при любом угле." : "Лого у угла безопасной зоны, блок текста уступает ему место."}</small>
           </div>
         )}
 

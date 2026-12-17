@@ -143,6 +143,8 @@ export interface PostData {
   example?: boolean;
   /** Угол логотипа (по умолчанию слева сверху). Только для шаблонов с плоским фоном */
   logoPos?: LogoPos;
+  /** Режим логотипа: inline (по умолчанию) вписан в рамку текстового блока, hang висит у угла безопасной зоны */
+  logoMode?: LogoMode;
   /** Абстракции общего набора: false выключает все, по умолчанию включены */
   decorOn?: boolean;
   /** Правки отдельных абстракций набора в этом посте */
@@ -179,6 +181,11 @@ export type BgColor = "dark" | "light" | "green";
 
 /** Угол безопасной зоны, в котором стоит логотип GamePush */
 export type LogoPos = "tl" | "tr" | "bl" | "br";
+export type LogoMode = "inline" | "hang";
+export const LOGO_MODES: { id: LogoMode; title: string }[] = [
+  { id: "inline", title: "Вписанное" },
+  { id: "hang", title: "Висящее" },
+];
 export const LOGO_POSITIONS: { id: LogoPos; title: string }[] = [
   { id: "tl", title: "Сверху слева" },
   { id: "tr", title: "Сверху справа" },

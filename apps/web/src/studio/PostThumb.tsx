@@ -36,10 +36,14 @@ interface Props {
   ready: boolean;
   size?: number;
   label?: string;
+  /** Формат миниатюры вместо квадратного формата шаблона */
+  format?: FormatItem | null;
+  /** Ширина в px: высота считается по пропорциям формата (вместо size) */
+  width?: number;
 }
 
 /** Готовый пост в квадрате: средняя иконка для списков черновиков и экспортов. */
-export function PostThumb({ template, data, logos, ready, size = 96, label }: Props) {
+export function PostThumb({ template, data, logos, ready, size = 96, label, format: formatProp, width }: Props) {
   const brand = useBrand();
   const decorVer = useDecorVersion();
   const ref = useRef<HTMLCanvasElement>(null);
@@ -53,7 +57,9 @@ export function PostThumb({ template, data, logos, ready, size = 96, label }: Pr
     io.observe(el);
     return () => io.disconnect();
   }, [visible]);
-  const format = useMemo(() => squareFormat(brand.formats.items, template), [brand.formats.items, template]);
+  const format = useMemo(() => formatProp ?? squareFormat(brand.formats.items, template), [formatProp, brand.formats.items, template]);
+  const boxW = width ?? size;
+  const boxH = width && format ? Math.round((width * format.height!) / format.width!) : size;
   const urls = useMemo(() => (visible ? imageUrls(data) : {}), [data, visible]);
   const images = useImageMap(urls);
   const loaded = Object.keys(images).length >= Object.keys(urls).length;
@@ -64,16 +70,18 @@ export function PostThumb({ template, data, logos, ready, size = 96, label }: Pr
     let alive = true;
     enqueue(() => {
       if (!alive || !ref.current) return;
-      const scale = (size * Math.max(2, Math.min(3, window.devicePixelRatio || 1))) / Math.max(format.width!, format.height!);
+      const scale = width
+        ? (width * Math.max(1, Math.min(2, window.devicePixelRatio || 1))) / format.width!
+        : (size * Math.max(2, Math.min(3, window.devicePixelRatio || 1))) / Math.max(format.width!, format.height!);
       drawPost(ref.current, { brand: brand.tokens, template, format, lang: "ru", data, images, logos, assets: {}, scale, placeholders: false });
     });
     return () => {
       alive = false;
     };
-  }, [visible, ready, loaded, logosLoaded, format, brand.tokens, template, data, images, logos, size, decorVer]);
+  }, [visible, ready, loaded, logosLoaded, format, brand.tokens, template, data, images, logos, size, width, decorVer]);
 
   return (
-    <span ref={box} className="post-thumb" style={{ width: size, height: size }}>
+    <span ref={box} className="post-thumb" style={{ width: boxW, height: boxH }}>
       {format && <canvas ref={ref} role="img" aria-label={label ?? "Миниатюра поста"} />}
     </span>
   );

@@ -11,10 +11,32 @@ import { FieldsForm } from "../studio/FieldsForm";
 import { useHistory } from "../studio/history";
 import { PostCanvas } from "../studio/PostCanvas";
 import { MotionPlayer } from "../studio/MotionPlayer";
+import { ExamplesRail } from "../studio/ExamplesRail";
 
 type State = { templateId: string; data: PostData };
 type ViewLang = "ru" | "en" | "both";
 const NEXT_LANG: Record<ViewLang, ViewLang> = { ru: "en", en: "both", both: "ru" };
+
+const ZOOM_MIN = 50;
+const ZOOM_MAX = 250;
+const ZOOM_STEP = 10;
+const ZOOM_KEY = "gp.tileZoom";
+/** Ширина плитки превью на 100%: обычные форматы и горизонтальные */
+const TILE_W = 300;
+const TILE_W_WIDE = 560;
+
+function useTileZoom(): [number, (z: number) => void] {
+  const [zoom, setZoom] = useState(() => {
+    const n = Number(localStorage.getItem(ZOOM_KEY));
+    return n >= ZOOM_MIN && n <= ZOOM_MAX ? n : 100;
+  });
+  const set = (z: number) => {
+    const v = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(z / ZOOM_STEP) * ZOOM_STEP));
+    setZoom(v);
+    try { localStorage.setItem(ZOOM_KEY, String(v)); } catch { /* без сохранения */ }
+  };
+  return [zoom, set];
+}
 
 /** Фокус в текстовом поле: там Ctrl+Z отменяет ввод внутри поля. Слайдеры, чекбоксы, селекты и кнопки — не текст, отмена идёт в историю студии. */
 function isTextField(t: EventTarget | null) {
@@ -41,6 +63,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   const [showExport, setShowExport] = useState(false);
   const [big, setBig] = useState<{ format: FormatItem; lang: Lang } | null>(null);
   const [tileIssues, setTileIssues] = useState<Record<string, Issue[]>>({});
+  const [zoom, setZoom] = useTileZoom();
 
   const value = hist.value;
   const template = templates?.find((t) => t.id === value?.templateId) ?? null;
@@ -258,7 +281,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
         <button className="btn primary" onClick={() => setShowExport(true)} title="Ctrl+E">Экспорт</button>
       </div>
 
-      <div className="editor-body">
+      <div className="editor-body with-rail">
         <aside className="editor-form">
           <FieldsForm template={template} data={value.data} update={updateData} formatIds={activeFmtIds} assetNames={assetNames} assetCats={assetCats} />
         </aside>
@@ -271,6 +294,13 @@ export function StudioEditor({ draftId }: { draftId: string }) {
                   {f.title}<small>{f.width}×{f.height}</small>
                 </button>
               ))}
+            </div>
+            <div className="zoom-ctl" title="Масштаб превью на экране: на экспорт не влияет">
+              <button className="btn ghost" onClick={() => setZoom(zoom - ZOOM_STEP)} disabled={zoom <= ZOOM_MIN} aria-label="Уменьшить превью">–</button>
+              <input type="range" min={ZOOM_MIN} max={ZOOM_MAX} step={ZOOM_STEP} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label="Масштаб превью" />
+              <button className="btn ghost" onClick={() => setZoom(zoom + ZOOM_STEP)} disabled={zoom >= ZOOM_MAX} aria-label="Увеличить превью">+</button>
+              <output>{zoom}%</output>
+              <button className="btn ghost" onClick={() => setZoom(100)} disabled={zoom === 100} title="Вернуть 100%">Сброс</button>
             </div>
             <div className="chips seg" title="Alt+L">
               {(["ru", "en", "both"] as ViewLang[]).map((l) => (
@@ -303,19 +333,21 @@ export function StudioEditor({ draftId }: { draftId: string }) {
             <MotionPlayer base={base} formats={shownFormats} lang={langs[0]} config={brand.motion ?? DEFAULT_MOTION} ready={fontsReady} />
           )}
 
-          <div className="tiles">
+          <div className="tiles zoomed">
             {shownFormats.flatMap((f) =>
               langs.map((l) => {
                 const key = `${f.id}:${l}`;
                 const bad = tileIssues[key]?.some((i) => i.severity === "error");
                 const n = tileIssues[key]?.length ?? 0;
+                const tileW = Math.round((f.width! > f.height! ? TILE_W_WIDE : TILE_W) * (zoom / 100));
+                const dpr = Math.min(2, window.devicePixelRatio || 1);
                 return (
-                  <figure key={key} className={`tile ${bad ? "bad" : n ? "warn" : ""}`} style={{ flexBasis: f.width! > f.height! ? "100%" : undefined }}>
+                  <figure key={key} className={`tile ${bad ? "bad" : n ? "warn" : ""}`} style={{ width: tileW }}>
                     <button className="tile-canvas" onClick={() => setBig({ format: f, lang: l })} aria-label={`Открыть ${f.title} ${l.toUpperCase()} крупно`}>
                       <PostCanvas
                         ready={fontsReady}
                         label={`${f.title} ${l.toUpperCase()}`}
-                        args={{ ...base, format: f, lang: l, scale: Math.min(0.5, 560 / f.width!), placeholders: true }}
+                        args={{ ...base, format: f, lang: l, scale: Math.min(1, Math.max(0.4, (tileW * dpr) / f.width!)), placeholders: true }}
                         onIssues={(i) => onTileIssues(key, i)}
                       />
                     </button>
@@ -329,6 +361,8 @@ export function StudioEditor({ draftId }: { draftId: string }) {
             )}
           </div>
         </section>
+
+        <ExamplesRail template={template} excludeId={draftId} limit={8} storageKey="studio" title="Удачные посты этого шаблона" />
       </div>
 
       {big && (

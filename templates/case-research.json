@@ -31,7 +31,9 @@
   "formats": [
     "square",
     "portrait",
-    "story"
+    "story",
+    "wide",
+    "slide"
   ],
   "alignOptions": [
     "left"
@@ -222,6 +224,66 @@
             "y": 0.0,
             "w": 0.243478,
             "h": 0.042105
+          },
+          "align": "left"
+        }
+      ]
+    },
+    "wide": {
+      "elements": [
+        {
+          "type": "image",
+          "field": "visual",
+          "box": {
+            "x": 0.5,
+            "y": 0,
+            "w": 0.5,
+            "h": 1
+          },
+          "abs": true,
+          "radius": "none",
+          "fadeTop": 0.22
+        },
+        {
+          "type": "stack",
+          "box": {
+            "x": 0,
+            "y": 0.16,
+            "w": 0.46,
+            "h": 0.6
+          },
+          "noLogoBox": {
+            "x": 0,
+            "y": 0,
+            "w": 0.46,
+            "h": 0.76
+          },
+          "valign": "top",
+          "gap": 0.01,
+          "items": [
+            {
+              "field": "title",
+              "role": "display",
+              "weight": 700,
+              "size": {
+                "max": 0.062,
+                "min": 0.03
+              },
+              "color": "text",
+              "maxLines": 4,
+              "lineHeight": 1.04
+            }
+          ],
+          "logoAvoid": "top"
+        },
+        {
+          "type": "logo",
+          "item": "primary",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 0.2,
+            "h": 0.095
           },
           "align": "left"
         }
