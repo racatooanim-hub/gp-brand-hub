@@ -1,7 +1,7 @@
 /**
  * Отладочный рендер: шаблоны × форматы × режимы логотипа в PNG.
  * TPL_FILE=путь.json подставляет шаблоны из JSON-словаря id → шаблон (например, выгрузка из облака).
- * Запуск: npx tsx scripts/dev-preview.ts <папка> [шаблоны через запятую] [форматы через запятую] [режимы inline,hang] [углы tl,tr,bl,br] [композиция]
+ * Запуск: npx tsx scripts/dev-preview.ts <папка> [шаблоны через запятую] [форматы через запятую] [режимы inline,hang] [углы tl,tr,bl,br или def = по умолчанию режима] [композиция или all]
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -14,7 +14,7 @@ import type { FormatItem } from "../packages/core/src/library";
 
 const ROOT = path.resolve(process.cwd());
 const readJson = <T>(p: string): T => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8")) as T;
-const [outDir = "D:/tmp/logo_mode", tplArg = "", fmtArg = "square,story,wide", modeArg = "inline,hang", cornerArg = "tl", compArg = ""] = process.argv.slice(2);
+const [outDir = "D:/tmp/logo_mode", tplArg = "", fmtArg = "square,story,wide", modeArg = "inline,hang", cornerArg = "def", compArg = ""] = process.argv.slice(2);
 
 async function main() {
   const brand = readJson<BrandTokens>("brand/brand.json");
@@ -45,17 +45,19 @@ async function main() {
       const format = formats.find((f) => f.id === fid)!;
       for (const mode of modeArg.split(",") as LogoMode[]) {
         for (const corner of cornerArg.split(",") as LogoPos[]) {
+         for (const comp of compArg === "all" ? (t.compositions?.map((c) => c.id) ?? [""]) : [compArg]) {
           const data: PostData = JSON.parse(JSON.stringify(defaultPostData(t)));
           for (const f of t.fields) if (f.type === "asset") data.fields[f.id] = { assetId: "obj", scale: 1, dx: 0, dy: 0 };
           data.logoMode = mode;
-          data.logoPos = corner;
-          if (compArg) data.composition = compArg;
+          if (corner !== ("def" as string)) data.logoPos = corner;
+          if (comp) data.composition = comp;
           const canvas = createCanvas(format.width!, format.height!);
           const { issues } = renderPost(canvas.getContext("2d"), env as any, { brand, template: t, format, lang: "ru", data, images, logos, assets: {} });
-          const name = `${tid}_${fid}_${mode}_${corner}${compArg ? "_" + compArg : ""}.png`;
+          const name = `${tid}_${fid}_${mode}_${corner}${comp ? "_" + comp : ""}.png`;
           fs.writeFileSync(path.join(outDir, name), canvas.toBuffer("image/png"));
           const bad = issues.filter((i) => ["overflow", "smallFont", "tooLong", "error"].includes(i.code) || i.severity === "error");
           if (bad.length) console.log(name, JSON.stringify(bad));
+         }
         }
       }
     }

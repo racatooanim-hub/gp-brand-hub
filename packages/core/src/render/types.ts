@@ -186,6 +186,8 @@ export const LOGO_MODES: { id: LogoMode; title: string }[] = [
   { id: "inline", title: "Вписанное" },
   { id: "hang", title: "Висящее" },
 ];
+/** Угол логотипа: выбранный, иначе справа сверху для inline и слева сверху для hang */
+export const logoCornerOf = (data: { logoPos?: LogoPos; logoMode?: LogoMode }): LogoPos => data.logoPos ?? ((data.logoMode ?? "inline") === "inline" ? "tr" : "tl");
 export const LOGO_POSITIONS: { id: LogoPos; title: string }[] = [
   { id: "tl", title: "Сверху слева" },
   { id: "tr", title: "Сверху справа" },

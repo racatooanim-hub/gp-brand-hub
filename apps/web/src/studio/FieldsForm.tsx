@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type LogoPos, type PostData, type Template, type TextValue } from "@gp/core";
+import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type LogoPos, type PostData, type Template, type TextValue } from "@gp/core";
 import { CLOUD, STATIC, assetUrl, translateReady, translateTexts } from "../api";
 import { useBrand } from "../context";
 import { useToast } from "../toast";
@@ -446,8 +446,8 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                   key={p.id}
                   type="button"
                   role="radio"
-                  aria-checked={(data.logoPos ?? "tl") === p.id}
-                  className={(data.logoPos ?? "tl") === p.id ? "on" : ""}
+                  aria-checked={logoCornerOf(data) === p.id}
+                  className={logoCornerOf(data) === p.id ? "on" : ""}
                   title={p.title}
                   onClick={() => update((d) => ({ ...d, logoPos: p.id as LogoPos }), { separate: true })}
                 />
@@ -458,7 +458,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
               options={LOGO_MODES.map((m) => [m.id, m.title] as [LogoMode, string])}
               onChange={(v) => update((d) => ({ ...d, logoMode: v }), { separate: true })}
             />
-            <small className="ff-hint">{(data.logoMode ?? "inline") === "inline" ? "Лого внутри рамки текстового блока, текст стоит на месте при любом угле." : "Лого у угла безопасной зоны, блок текста уступает ему место."}</small>
+            <small className="ff-hint">{(data.logoMode ?? "inline") === "inline" ? "Лого в углу безопасной зоны (по умолчанию справа сверху), верх лого на уровне верха заголовка; текст стоит на месте при любом угле." : "Маленькое лого над заголовком в верхнем поле холста; текст стоит там же, где при режиме «Вписанное»."}</small>
           </div>
         )}
 
