@@ -563,6 +563,11 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const logoEl = layout.elements.find((e): e is Extract<Element, { type: "logo" }> => e.type === "logo");
   const logoBase = logoEl ? place(logoEl.box, safe) : null;
   const inlineLogo = !!theme && !logoHidden && !!logoBase && (data.logoMode ?? "inline") === "inline";
+  // «В строку»: автор раскладки поставил лого рядом с заголовком на тех же строках (боксы пересекаются по вертикали).
+  // Тогда inline ничего не двигает: текст и верхнее лого стоят как в раскладке
+  const anchorStack = layout.elements.find((e): e is Extract<Element, { type: "stack" }> => e.type === "stack" && !e.parent && !!e.logoAvoid);
+  const anchorBox = anchorStack ? place(anchorStack.box, safe) : null;
+  const rowLogo = !!logoBase && !!anchorBox && logoBase.y < anchorBox.y + anchorBox.h && logoBase.y + logoBase.h > anchorBox.y;
   // Единый модуль отступа: шаг сетки бренда (32 px на холсте 1080), одинаков между лого и текстом
   const logoGap = (brand.grid?.spacing?.[5] ?? 32) * S;
   const stackBoxOf = (e: Extract<Element, { type: "stack" }>): Box => {
@@ -570,8 +575,9 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     if (!theme || !e.logoAvoid || logoHidden) return e.box;
     const lr = logoBase;
     if (inlineLogo && lr && !e.parent) {
+      if (rowLogo) return e.box;
       if (e.logoAvoid === "top") {
-        const y = Math.max(e.box.y, (lr.h + logoGap) / safe.h);
+        const y = (lr.y - safe.y + lr.h + logoGap) / safe.h;
         return { ...e.box, y, h: Math.max(0.05, e.box.y + e.box.h - y) };
       }
       return { ...e.box, h: Math.max(0.05, e.box.h - (lr.h + logoGap) / safe.h) };
@@ -590,6 +596,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const inlineLogoRect = (r0: Rect): Rect | null => {
     if (inlineRect !== undefined) return inlineRect;
     inlineRect = null;
+    if ((rowLogo && corner[0] === "t") || (corner === "tl" && anchorStack?.logoAvoid === "top")) return (inlineRect = r0);
     const se = elements.find((e): e is Extract<Element, { type: "stack" }> => e.type === "stack" && !e.parent && !!e.logoAvoid);
     if (!se) return null;
     const box = place(stackBoxOf(se), safe);

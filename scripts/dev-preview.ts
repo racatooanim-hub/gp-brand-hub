@@ -1,5 +1,6 @@
 /**
  * Отладочный рендер: шаблоны × форматы × режимы логотипа в PNG.
+ * TPL_FILE=путь.json подставляет шаблоны из JSON-словаря id → шаблон (например, выгрузка из облака).
  * Запуск: npx tsx scripts/dev-preview.ts <папка> [шаблоны через запятую] [форматы через запятую] [режимы inline,hang] [углы tl,tr,bl,br] [композиция]
  */
 import fs from "node:fs";
@@ -19,6 +20,10 @@ async function main() {
   const brand = readJson<BrandTokens>("brand/brand.json");
   const formats = readJson<{ items: FormatItem[] }>("formats/formats.json").items;
   const all = fs.readdirSync(path.join(ROOT, "templates")).filter((f) => f.endsWith(".json")).map((f) => readJson<Template>(`templates/${f}`));
+  if (process.env.TPL_FILE) {
+    const extra = JSON.parse(fs.readFileSync(process.env.TPL_FILE, "utf8")) as Record<string, Template>;
+    all.splice(0, all.length, ...Object.values(extra));
+  }
   const picked = tplArg ? tplArg.split(",") : ["new-feature", "events-team", "changelog-month", "promo-offer", "ui-settings", "sdk-update"];
   fs.mkdirSync(outDir, { recursive: true });
   for (const k of ["display", "text"] as const) for (const f of brand.fonts[k].files ?? []) GlobalFonts.registerFromPath(path.join(ROOT, "brand", f.file), brand.fonts[k].family);

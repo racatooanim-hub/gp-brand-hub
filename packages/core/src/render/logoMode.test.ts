@@ -120,10 +120,48 @@ describe("logoMode inline: текст не двигается при смене 
 
   it("у верхнего блока inline не меняет прежнюю раскладку (лого уже над текстом), у нижнего резервирует место", () => {
     const t = templates.find((x) => x.id === "events-team")!;
-    expect(render(t, "square", markLogos(), { logoPos: "tl", logoMode: "hang" }).shot()).toBe(render(t, "square", markLogos(), { logoPos: "tl", logoMode: "inline" }).shot());
+    // лого сверху слева стоит одинаково в обоих режимах
+    const a = markBox(render(t, "square", markLogos(), { logoPos: "tl", logoMode: "hang" }).canvas);
+    const b = markBox(render(t, "square", markLogos(), { logoPos: "tl", logoMode: "inline" }).canvas);
+    expect(a).toEqual(b);
     const hang = render(t, "square", blankLogos(), { logoPos: "tl", logoMode: "hang" }, "full").shot();
     const inline = render(t, "square", blankLogos(), { logoPos: "tl", logoMode: "inline" }, "full").shot();
     expect(inline).not.toBe(hang);
+  });
+});
+
+describe("logoMode inline: лого в одной строке с заголовком (раскладка из облака)", () => {
+  const base = templates.find((x) => x.id === "events-team")!;
+  const rowTpl: Template = JSON.parse(JSON.stringify(base));
+  for (const c of rowTpl.compositions!) {
+    const sq = c.layouts.square!;
+    if (c.id !== "top") continue;
+    for (const e of sq.elements) {
+      if (e.type === "logo") e.box = { x: 0.867, y: 0, w: 0.133, h: 0.078 };
+      if (e.type === "stack") e.box = { x: 0, y: 0, w: 0.789, h: 0.29 };
+    }
+  }
+
+  it("верхнее лого стоит там, где его поставил автор, и совпадает с hang", () => {
+    const inline = render(rowTpl, "square", markLogos(), { logoPos: "tl", logoMode: "inline" }, "top");
+    const hang = render(rowTpl, "square", markLogos(), { logoPos: "tl", logoMode: "hang" }, "top");
+    expect(inline.shot()).toBe(hang.shot());
+    const box = markBox(inline.canvas)!;
+    const s = inline.format.safe!;
+    expect(box.y0).toBeLessThanOrEqual(s.top + 4);
+    expect(box.x1).toBeLessThanOrEqual(inline.format.width! - s.right + 1);
+  });
+
+  it("текст не двигается при смене угла, нижние углы кладут лого под текст внутри безопасной зоны", () => {
+    const shots = CORNERS.map((pos) => render(rowTpl, "square", blankLogos(), { logoPos: pos, logoMode: "inline" }, "top").shot());
+    expect(new Set(shots).size).toBe(1);
+    for (const pos of ["bl", "br"] as LogoPos[]) {
+      const r = render(rowTpl, "square", markLogos(), { logoPos: pos, logoMode: "inline" }, "top");
+      const box = markBox(r.canvas)!;
+      const s = r.format.safe!;
+      expect(box.y0).toBeGreaterThan(s.top + 100);
+      expect(box.y1).toBeLessThanOrEqual(r.format.height! - s.bottom + 1);
+    }
   });
 });
 
