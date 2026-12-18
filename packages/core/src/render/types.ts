@@ -143,7 +143,11 @@ export interface PostData {
   example?: boolean;
   /** Угол логотипа (по умолчанию слева сверху). Только для шаблонов с плоским фоном */
   logoPos?: LogoPos;
-  /** Режим логотипа: inline (по умолчанию) вписан в рамку текстового блока, hang висит у угла безопасной зоны */
+  /** Без угла плашки привязаны к заголовку. */
+  badgeCorner?: LogoPos;
+  badgeLayout?: "column" | "row";
+  badgePosition?: "below" | "above";
+  /** Режим логотипа: inline (по умолчанию) вписан в рамку текстового блока, hang размещает знаки под текстом */
   logoMode?: LogoMode;
   /** Абстракции общего набора: false выключает все, по умолчанию включены */
   decorOn?: boolean;
@@ -169,6 +173,7 @@ export interface PostData {
   logoOn?: boolean;
   /** Логотип партнёра или площадки (ассет): рисуется рядом с логотипом GamePush через разделитель */
   partnerLogo?: string | null;
+  partnerLogos?: string[];
   /** Зеркальная раскладка: объект справа, текст слева (по умолчанию). false: объект слева. Только для шаблонов с mirrorable и широких форматов */
   mirror?: boolean;
   /** Зерно включено (по умолчанию да) */
@@ -181,10 +186,13 @@ export type BgColor = "dark" | "light" | "green";
 
 /** Угол безопасной зоны, в котором стоит логотип GamePush */
 export type LogoPos = "tl" | "tr" | "bl" | "br";
+export function partnerIds(data: PostData): string[] {
+  return [...new Set(data.partnerLogos ?? (data.partnerLogo ? [data.partnerLogo] : []))];
+}
 export type LogoMode = "inline" | "hang";
 export const LOGO_MODES: { id: LogoMode; title: string }[] = [
   { id: "inline", title: "Вписанное" },
-  { id: "hang", title: "Висящее" },
+  { id: "hang", title: "В плашке" },
 ];
 /** Угол логотипа: выбранный, иначе справа сверху для inline и слева сверху для hang */
 export const logoCornerOf = (data: { logoPos?: LogoPos; logoMode?: LogoMode }): LogoPos => data.logoPos ?? ((data.logoMode ?? "inline") === "inline" ? "tr" : "tl");
@@ -205,10 +213,18 @@ export const DECOR_SLOTS = [
 export type DecorSlot = typeof DECOR_SLOTS[number];
 export const BASIC_SLOTS: DecorSlot[] = ["tl", "tc", "tr", "ml", "c", "mr", "bl", "bc", "br"];
 export const DECOR_AXIS = [0, 0.25, 0.5, 0.75, 1] as const;
-export function slotPoint(slot: DecorSlot) {
+/** Крайние направляющие совпадают с обрезом. Вытянутые форматы сгруппированы вокруг иллюстрации. */
+export function decorGridFor(w: number, h: number) {
+  const ratio = w / h;
+  if (ratio < 0.7) return { x: DECOR_AXIS, y: [0, 0.32, 0.5, 0.76, 1] };
+  if (ratio < 0.95) return { x: DECOR_AXIS, y: [0, 0.28, 0.5, 0.76, 1] };
+  if (ratio > 1.2) return { x: [0, 0.22, 0.5, 0.78, 1], y: [0, 0.27, 0.5, 0.77, 1] };
+  return { x: DECOR_AXIS, y: DECOR_AXIS };
+}
+export function slotPoint(slot: DecorSlot, grid = decorGridFor(1, 1)) {
   const idx = DECOR_SLOTS.indexOf(slot);
   const i = idx < 0 ? 12 : idx;
-  return { x: DECOR_AXIS[i % 5], y: DECOR_AXIS[Math.floor(i / 5)] };
+  return { x: grid.x[i % 5], y: grid.y[Math.floor(i / 5)] };
 }
 export const DECOR_SLOT_TITLES = Object.fromEntries(DECOR_SLOTS.map((s, i) => [
   s, s === "c" ? "Центр" : ["Верх", "Выше центра", "Середина", "Ниже центра", "Низ"][Math.floor(i / 5)]
@@ -225,7 +241,7 @@ export interface DecorItem {
   assetId: string;
   slot: DecorSlot;
   color?: DecorColor;
-  /** Ширина в долях ширины холста */
+  /** Длинная сторона абстракции в долях короткой стороны холста. */
   size: number;
   opacity?: number;
   layer?: "back" | "front";
@@ -253,7 +269,7 @@ export interface ExtraImage {
   /** Центр в долях холста (если нет слота) */
   x: number;
   y: number;
-  /** Ширина в долях ширины холста */
+  /** Для абстракции в слоте — доля короткой стороны, иначе доля ширины холста. */
   size: number;
   rotate?: number;
   flip?: boolean;

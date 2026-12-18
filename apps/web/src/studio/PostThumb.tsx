@@ -1,3 +1,4 @@
+import { partnerIds } from "@gp/core";
 import { useAssets } from "../context";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AssetInfo, FormatItem, PostData, Template } from "@gp/core";
@@ -18,7 +19,7 @@ function imageUrls(data: PostData): Record<string, string> {
     if (id) urls[id] = assetUrl(id);
   };
   add(data.backgroundAssetId);
-  add(data.partnerLogo);
+  partnerIds(data).forEach(add);
   for (const ex of data.extras ?? []) add(ex.assetId);
   for (const v of Object.values(data.fields ?? {})) if (v && typeof v === "object" && "assetId" in v) add(v.assetId);
   return urls;

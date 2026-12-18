@@ -57,6 +57,11 @@ export function carryOverData(old: PostData, from: Template, to: Template): Post
   next.logoMode = old.logoMode;
   next.example = old.example;
   next.partnerLogo = old.partnerLogo;
+  next.partnerLogos = old.partnerLogos?.slice();
+  next.badgeCorner = old.badgeCorner;
+  next.badgeLayout = old.badgeLayout;
+  next.badgePosition = old.badgePosition;
+  next.logoPos = old.logoPos;
   if (to.mirrorable) next.mirror = old.mirror;
   // Цвета текста переносим только для полей, которые есть и в новом шаблоне
   if (old.colors) {

@@ -1,8 +1,4 @@
-/**
- * Режим логотипа. inline (по умолчанию): лого в правом верхнем углу безопасной зоны, верх лого на уровне верха заглавных
- * первой строки заголовка, строки рядом с лого уже на ширину лого и единый зазор. hang: маленькое лого висит над заголовком
- * в верхнем поле холста, текст стоит там же, где в inline. Положение текста не зависит ни от режима, ни от угла лого.
- */
+/** Вписанное лого и плашки под заголовком. */
 import fs from "node:fs";
 import path from "node:path";
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
@@ -179,53 +175,114 @@ describe("logoMode inline: верх лого = верх текста, текст
   }
 });
 
-describe("logoMode: текст стоит на месте при переключении inline и hang", () => {
+describe("Плашки логотипов под текстом", () => {
   for (const t of templates) {
-    it(`${t.id}: при углах по умолчанию текст в обоих режимах совпадает пиксель в пиксель`, () => {
-      for (const fid of fmtsOf(t)) {
-        for (const c of compsOf(t)) {
-          const a = render(t, fid, blankLogos(), { logoMode: "inline" }, c);
-          const b = render(t, fid, blankLogos(), { logoMode: "hang" }, c);
-          expect(same(px(a.canvas), px(b.canvas)), `${t.id}/${fid}/${c}`).toBe(true);
-        }
-      }
-    });
-
-    it(`${t.id}: верх текста одинаков во всех режимах и углах, hang висит над текстом`, () => {
-      for (const fid of fmtsOf(t)) {
-        for (const c of compsOf(t)) {
-          if (!anchored(t, fid, c)) continue;
-          const tag = `${t.id}/${fid}/${c}`;
-          const s = formats.find((f) => f.id === fid)!.safe!;
-          const ctr = centeredTitle(t, fid, c);
-          const capWindow = ctr ? undefined : Math.round(0.05 * formats.find((f) => f.id === fid)!.width!);
-          const ref = textTop(render(t, fid, blankLogos(), {}, c).canvas, s.left, capWindow, ctr);
-          expect(ref, tag).toBeGreaterThanOrEqual(s.top - (ctr ? 8 : 2));
-          const tops = new Map<LogoPos, number>();
-          for (const mode of ["inline", "hang"] as LogoMode[]) {
-            for (const pos of CORNERS) {
-              // при левых углах первая строка начинается правее лого и в окне другие буквы: верх ловит выносные элементы (до 8 px)
-              const top = textTop(render(t, fid, blankLogos(), { logoMode: mode, logoPos: pos }, c).canvas, s.left, pos === "tl" ? undefined : capWindow, ctr);
-              if (pos === "tl" || ctr) expect(Math.abs(top - ref), `${tag}/${mode}/${pos}`).toBeLessThanOrEqual(8);
-              else expect(Math.abs(top - s.top), `${tag}/${mode}/${pos}`).toBeLessThanOrEqual(2);
-              if (mode === "inline") tops.set(pos, top);
-              else if (pos !== "tl") expect(top, tag).toBe(tops.get(pos));
-            }
-          }
-          for (const pos of ["tl", "tr"] as LogoPos[]) {
-            const box = markBox(render(t, fid, markLogos(), { logoMode: "hang", logoPos: pos }, c).canvas)!;
-            expect(box.y0, `${tag}/hang/${pos}`).toBeGreaterThanOrEqual(0);
-            expect(box.y1, `${tag}/hang/${pos}`).toBeLessThanOrEqual(ref);
-          }
-        }
+    it(t.id + ": плашки внутри безопасной зоны во всех композициях", () => {
+      for (const fid of fmtsOf(t)) for (const c of compsOf(t)) {
+        const tag = [t.id, fid, c].join("/");
+        const { canvas, format, issues } = render(t, fid, markLogos(), { logoMode: "hang", partnerLogo: "obj" }, c);
+        const box = markBox(canvas)!;
+        const s = format.safe!;
+        expect(box, tag).not.toBeNull();
+        expect(box.y0, tag).toBeGreaterThanOrEqual(s.top);
+        expect(box.y1, tag).toBeLessThanOrEqual(canvas.height - s.bottom);
+        expect(box.x0, tag).toBeGreaterThanOrEqual(s.left);
+        expect(box.x1, tag).toBeLessThanOrEqual(canvas.width - s.right);
+        expect(issues.filter(i => i.code === "overflow"), tag).toEqual([]);
       }
     });
   }
+  it("направление плашек и положение относительно заголовка независимы", () => {
+    const t = templates.find(t => t.id === "guide-doc")!;
+    images.firstPartner = solid("#FF00FF");
+    for (const badgeLayout of ["column", "row"] as const) {
+      for (const badgePosition of ["below", "above"] as const) {
+        const { canvas, format } = render(t, "square", markLogos(), {
+          logoMode: "hang", partnerLogos: ["firstPartner"], badgeLayout, badgePosition,
+        });
+        const b = markBox(canvas)!;
+        expect(b.x1 - b.x0 > b.y1 - b.y0).toBe(badgeLayout === "row");
+        expect(b.y0 < format.safe!.top + 30).toBe(badgePosition === "above");
+      }
+    }
+  });
+  it.each(["square", "portrait", "story", "wide"])("%s: GP и два партнёра стоят столбиком ниже текста во всех углах", (fid) => {
+    const t = templates.find(t => t.id === "guide-doc")!;
+    images.firstPartner = solid("#FF00FF");
+    images.secondPartner = solid("#FF00FF");
+    const text = render(t, fid, blankLogos(), { logoOn: false });
+    const d = px(text.canvas);
+    // В этом макете последняя строка белая, модель зелёная.
+    let last = 0;
+    for (let y = 0; y < text.canvas.height * 0.4; y++) for (let x = 0; x < text.canvas.width; x++) {
+      const i = (y * text.canvas.width + x) * 4;
+      if (d[i] > 170 && d[i + 2] > 170) last = y;
+    }
+    for (const badgeCorner of CORNERS) {
+      const over = { logoMode: "hang" as const, badgeCorner, partnerLogos: ["firstPartner", "secondPartner"] };
+      const { canvas, format, issues } = render(t, fid, markLogos(), over);
+      const b = markBox(canvas)!;
+      const s = format.safe!;
+      const scale = canvas.width / 1080;
+      const dx = badgeCorner.endsWith("l") ? b.x0 - s.left : canvas.width - s.right - b.x1;
+      const k = (b.x1 - b.x0) / (48 * 1.8);
+      expect(Math.abs(dx - 24 * k)).toBeLessThan(2);
+      expect(Math.abs(b.y1 - b.y0 - 240 * k)).toBeLessThan(6);
+      const pixels = px(canvas);
+      const runs: number[] = [];
+      let prev = false;
+      for (let y = b.y0; y < b.y1; y++) {
+        const i = (y * canvas.width + Math.floor((b.x0 + b.x1) / 2)) * 4;
+        const mark = pixels[i] > 240 && pixels[i + 1] < 20 && pixels[i + 2] > 240;
+        if (mark && !prev) runs.push(y);
+        prev = mark;
+      }
+      expect(runs).toHaveLength(3);
+      expect(b.y0 - 16 * k - last).toBeGreaterThanOrEqual(32 * scale - 2);
+      if (badgeCorner.startsWith("b")) expect(Math.abs(canvas.height - s.bottom - b.y1 - 16 * k)).toBeLessThan(2);
+      else expect(Math.abs(b.y0 - 16 * k - last - 1 - 32 * scale)).toBeLessThan(3);
+      expect(issues.filter(i => i.code === "overflow")).toEqual([]);
+    }
+  });
+
+  it("партнёр остаётся в плашке при отключении GP", () => {
+    const t = templates.find(t => t.id === "guide-doc")!;
+    const over = { logoMode: "hang" as const, logoOn: false, partnerLogo: "obj" };
+    const a = render(t, "square", markLogos(), over);
+    expect(markBox(a.canvas)).toBeNull();
+    const partner = solid("#FF00FF");
+    images.partner = partner;
+    const b = render(t, "square", markLogos(), { ...over, partnerLogo: "partner" });
+    expect(markBox(b.canvas)?.x0).toBe(a.format.safe!.left + 24);
+  });
+
+  it("гайд: 32 px от текста, поля 24×16, промежуток 16, угол не влияет на плашки", () => {
+    const t = templates.find(t => t.id === "guide-doc")!;
+    const over = { logoMode: "hang" as const, partnerLogo: "obj" };
+    const a = render(t, "square", markLogos(), { ...over, logoPos: "tr" });
+    const b = render(t, "square", markLogos(), { ...over, logoPos: "bl" });
+    expect(same(px(a.canvas), px(b.canvas))).toBe(true);
+    const box = markBox(a.canvas)!;
+    expect(Math.abs(box.x0 - a.format.safe!.left - 24)).toBeLessThanOrEqual(1);
+    expect(box.y1 - box.y0).toBeCloseTo(48, 0);
+    const d = px(a.canvas);
+    const bg = [d[0], d[1], d[2]];
+    const ink = (x: number, y: number) => isInk(d, (y * a.canvas.width + x) * 4, bg);
+    const mid = box.x0 + 22;
+    expect(ink(mid, box.y0 - 16)).toBe(true);
+    expect(ink(mid, box.y0 - 17)).toBe(false);
+    expect(ink(mid, box.y1 + 15)).toBe(true);
+    expect(ink(mid, box.y1 + 16)).toBe(false);
+    expect(ink(mid, box.y1 + 32)).toBe(true);
+    let last = box.y0 - 17;
+    while (last > 0 && !Array.from({ length: a.canvas.width }, (_, x) => x).some(x => ink(x, last))) last--;
+    expect(Math.abs(box.y0 - 16 - last - 1 - 32)).toBeLessThanOrEqual(2);
+  });
 });
 
 describe("logoMode: лого в любом углу у границ безопасной зоны", () => {
   for (const t of templates) {
-    for (const mode of ["inline", "hang"] as LogoMode[]) {
+    for (const mode of ["inline"] as LogoMode[]) {
       it(`${t.id} (${mode}): углы стоят у границ безопасной зоны`, () => {
         for (const fid of ["square", "story", "wide"].filter((f) => t.formats.includes(f))) {
           for (const c of compsOf(t)) {
@@ -238,9 +295,7 @@ describe("logoMode: лого в любом углу у границ безопа
               expect(box!.x0, tag).toBeGreaterThanOrEqual(s.left - 1);
               expect(box!.x1, tag).toBeLessThanOrEqual(r.format.width! - s.right + 1);
               expect(box!.y1, tag).toBeLessThanOrEqual(r.format.height! - s.bottom + 1);
-              // inline и нижние углы hang целиком в безопасной зоне; верхние углы hang висят в поле над ней
-              if (mode === "inline" || pos[0] === "b" || !anchored(t, fid, c)) expect(box!.y0, tag).toBeGreaterThanOrEqual(s.top - 1);
-              else expect(box!.y0, tag).toBeGreaterThanOrEqual(0);
+              expect(box!.y0, tag).toBeGreaterThanOrEqual(s.top - 1);
               if (pos.endsWith("l")) expect(Math.abs(box!.x0 - s.left), tag).toBeLessThanOrEqual(1);
               else expect(Math.abs(box!.x1 - (r.format.width! - s.right)), tag).toBeLessThanOrEqual(1);
               expect(r.issues.filter((i) => i.code === "overflow"), tag).toEqual([]);

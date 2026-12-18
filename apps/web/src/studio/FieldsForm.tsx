@@ -1,6 +1,6 @@
 import { AssetImage } from "../components/AssetImage";
 import { useEffect, useState, type ReactNode } from "react";
-import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type LogoPos, type PostData, type Template, type TextValue } from "@gp/core";
+import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, partnerIds, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type PostData, type Template, type TextValue } from "@gp/core";
 import { CLOUD, STATIC, assetUrl, translateReady, translateTexts } from "../api";
 import { useBrand } from "../context";
 import { useToast } from "../toast";
@@ -9,6 +9,11 @@ import { DecorPanel, ExtrasPanel } from "./ExtrasPanel";
 import { FxRows, LogRange, PlaceRows, type PlaceValue } from "./PlaceControls";
 import { ColorDots } from "../components/ColorDots";
 import { Section, Seg, Toggle } from "../components/ui";
+
+const belowLabels = {
+  tl: "Сразу под текстом слева", tr: "Сразу под текстом справа",
+  bl: "Под текстом внизу слева", br: "Под текстом внизу справа",
+};
 
 type Update = (fn: (d: PostData) => PostData, opts?: { separate?: boolean }) => void;
 
@@ -229,6 +234,29 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
     );
   };
 
+  const partners = partnerIds(data);
+  const badgeMode = data.logoMode === "hang";
+  const badgeLabels = data.badgePosition === "above"
+    ? { ...belowLabels, tl: "Над текстом слева", tr: "Над текстом справа" }
+    : belowLabels;
+  const activeCorner = badgeMode ? (data.badgeCorner ?? "tl") : logoCornerOf(data);
+  function setPartners(ids: string[]) {
+    const partnerLogos = [...new Set(ids)];
+    update(d => ({ ...d, partnerLogos, partnerLogo: partnerLogos[0] ?? null }), { separate: true });
+  }
+  function pickPartner(index: number) {
+    setPicker({ title: "Логотип партнёра", category: "logos", value: partners[index] ?? null, onPick: id => {
+      if (id && partners.includes(id) && partners[index] !== id) {
+        toast("Этот логотип уже добавлен", "error");
+        return;
+      }
+      const next = [...partners];
+      next.splice(index, 1, ...(id ? [id] : []));
+      setPartners(next);
+      setPicker(null);
+    } });
+  }
+
   const head = (label: string, required?: boolean, right?: ReactNode) => (
     <div className="ff-head">
       <span className="ff-label">{label}{required && <b className="req"> *</b>}</span>
@@ -439,50 +467,67 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           </div>
         )}
 
-        {hasLogo && <Toggle label="Логотип" hint="Фирменный знак GamePush в углу поста" checked={data.logoOn !== false} onChange={(v) => update((d) => ({ ...d, logoOn: v }), { separate: true })} />}
+        {hasLogo && <Toggle label="Логотип" hint="Фирменный знак GamePush" checked={data.logoOn !== false} onChange={(v) => update((d) => ({ ...d, logoOn: v }), { separate: true })} />}
 
-        {solid && hasLogo && data.logoOn !== false && (
+        {solid && hasLogo && (data.logoOn !== false || partners.length > 0) && (
           <div className="ff">
-            {head("Лого: угол и режим")}
-            <div className="corner-grid" role="radiogroup" aria-label="Угол логотипа">
-              {LOGO_POSITIONS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={logoCornerOf(data) === p.id}
-                  className={logoCornerOf(data) === p.id ? "on" : ""}
-                  title={p.title}
-                  onClick={() => update((d) => ({ ...d, logoPos: p.id as LogoPos }), { separate: true })}
-                />
-              ))}
-            </div>
+            {head("Размещение логотипов")}
             <Seg
               value={data.logoMode ?? "inline"}
               options={LOGO_MODES.map((m) => [m.id, m.title] as [LogoMode, string])}
               onChange={(v) => update((d) => ({ ...d, logoMode: v }), { separate: true })}
             />
-            <small className="ff-hint">{(data.logoMode ?? "inline") === "inline" ? "Сверху знак выровнен по заглавным буквам. Заголовок подбирает переносы с учётом места для логотипа." : "Маленькое лого в верхнем поле над заголовком."}</small>
+            {badgeMode && <>
+              <Seg
+                value={data.badgeLayout ?? "column"}
+                options={[["column", "Столбиком"], ["row", "В линию"]]}
+                onChange={(v) => update(d => ({ ...d, badgeLayout: v }), { separate: true })}
+              />
+              <Seg
+                value={data.badgePosition ?? "below"}
+                options={[["below", "Под текстом"], ["above", "Над текстом"]]}
+                onChange={(v) => update(d => ({
+                  ...d, badgePosition: v,
+                  badgeCorner: v === "above" && d.badgeCorner?.startsWith("b")
+                    ? (d.badgeCorner === "br" ? "tr" : "tl") : d.badgeCorner,
+                }), { separate: true })}
+              />
+            </>}
+            <div className="corner-grid" role="radiogroup" aria-label={badgeMode ? "Положение плашек" : "Угол логотипа"}>
+              {LOGO_POSITIONS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={activeCorner === p.id}
+                  className={activeCorner === p.id ? "on" : ""}
+                  aria-label={badgeMode ? badgeLabels[p.id] : p.title}
+                  title={badgeMode ? badgeLabels[p.id] : p.title}
+                  onClick={() => update(d => badgeMode
+                    ? { ...d, badgeCorner: p.id, badgePosition: p.id.startsWith("b") ? "below" : d.badgePosition }
+                    : { ...d, logoPos: p.id }, { separate: true })}
+                />
+              ))}
+            </div>
+            {!badgeMode && <small className="ff-hint">Сверху знак выровнен по заглавным буквам. Заголовок учитывает место для логотипов.</small>}
           </div>
         )}
 
         {hasLogo && (
           <div className="ff">
-            {head("Логотип партнёра")}
-            <div className="asset-field">
-              <button
-                className="asset-slot wide"
-                onClick={() =>
-                  setPicker({ title: "Логотип партнёра", category: "logos", value: data.partnerLogo ?? null, onPick: (id) => { update((d) => ({ ...d, partnerLogo: id }), { separate: true }); setPicker(null); } })
-                }
-              >
-                {data.partnerLogo ? <img src={assetUrl(data.partnerLogo)} alt="" /> : <em>Выбрать или загрузить</em>}
-              </button>
-              <div className="asset-side">
-                <strong>{data.partnerLogo ? assetNames[data.partnerLogo] ?? "Ассет не найден" : "Нет"}</strong>
-                {data.partnerLogo && <button className="btn ghost small" onClick={() => update((d) => ({ ...d, partnerLogo: null }), { separate: true })}>Убрать</button>}
+            {head("Логотипы партнёров")}
+            {partners.map((id, i) => (
+              <div className="asset-field" key={id}>
+                <button className="asset-slot wide" aria-label={"Заменить логотип " + (i + 1)} onClick={() => pickPartner(i)}>
+                  <img src={assetUrl(id)} alt="" />
+                </button>
+                <div className="asset-side">
+                  <strong>{assetNames[id] ?? "Ассет не найден"}</strong>
+                  <button className="btn ghost small" onClick={() => setPartners(partners.filter(p => p !== id))}>Убрать</button>
+                </div>
               </div>
-            </div>
+            ))}
+            <button className="btn" onClick={() => pickPartner(partners.length)}>Добавить логотип партнёра</button>
           </div>
         )}
 

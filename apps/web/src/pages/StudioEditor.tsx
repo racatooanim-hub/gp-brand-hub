@@ -1,7 +1,7 @@
 import { useAssets } from "../context";
 import { Like } from "../components/Likes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DECOR_AXIS, safeRect, carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PostData, type Template } from "@gp/core";
+import { partnerIds, decorGridFor, safeRect, carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PostData, type Template } from "@gp/core";
 import { CLOUD, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchDraft, assetUrl, saveDraft } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
@@ -137,7 +137,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
       if (assetList || assetError) urls[id] = assetUrl(id, "image.webp");
     };
     add(value?.data.backgroundAssetId);
-    add(value?.data.partnerLogo);
+    if (value) partnerIds(value.data).forEach(add);
     for (const ex of value?.data.extras ?? []) add(ex.assetId);
     for (const v of Object.values(value?.data.fields ?? {})) {
       if (v && typeof v === "object" && "assetId" in v) add(v.assetId);
@@ -302,7 +302,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
             <button className={guides ? "chip on" : "chip"} aria-pressed={guides} title={guides ? "Скрыть направляющие" : "Показать направляющие"} onClick={() => setGuides(!guides)}>
               Направляющие
             </button>
-            <button className={decorGrid ? "chip on" : "chip"} aria-pressed={decorGrid} title="Пять позиций по каждой оси внутри безопасной зоны. На экспорт не влияет." onClick={() => setDecorGrid(!decorGrid)}>
+            <button className={decorGrid ? "chip on" : "chip"} aria-pressed={decorGrid} title="Сетка подстраивается под формат. Крайние позиции совпадают с краями кадра. На экспорт не влияет." onClick={() => setDecorGrid(!decorGrid)}>
               Сетка абстракций
             </button>
             <div className="zoom-ctl" title="Масштаб превью на экране: на экспорт не влияет">
@@ -424,17 +424,18 @@ function Guides({ format }: { format: FormatItem }) {
 }
 
 function DecorGrid({ format }: { format: FormatItem }) {
-  const { x, y, w, h } = safeRect(format);
+  const w = format.width!, h = format.height!;
+  const grid = decorGridFor(w, h);
   return (
     <svg className="preview-guides" aria-hidden="true" viewBox={`0 0 ${format.width} ${format.height}`} preserveAspectRatio="none" stroke="#ffe388">
-      {DECOR_AXIS.map(p => (
+      {grid.x.map((p, i) => (
         <g key={p} strokeOpacity={p === 0 || p === 1 ? 0.9 : 0.55} strokeDasharray={p === 0 || p === 1 ? undefined : "3 4"}>
-          <line x1={x + p * w} x2={x + p * w} y1={y} y2={y + h} vectorEffect="non-scaling-stroke" />
-          <line y1={y + p * h} y2={y + p * h} x1={x} x2={x + w} vectorEffect="non-scaling-stroke" />
+          <line x1={p * w} x2={p * w} y1={0} y2={h} vectorEffect="non-scaling-stroke" />
+          <line y1={grid.y[i] * h} y2={grid.y[i] * h} x1={0} x2={w} vectorEffect="non-scaling-stroke" />
         </g>
       ))}
-      {DECOR_AXIS.map(row => DECOR_AXIS.map(col => (
-        <circle key={row + "-" + col} cx={x + col * w} cy={y + row * h} r={Math.min(w, h) * 0.009} fill="#ffe388" stroke="#302711" vectorEffect="non-scaling-stroke" />
+      {grid.y.map(row => grid.x.map(col => (
+        <circle key={row + "-" + col} cx={col * w} cy={row * h} r={Math.min(w, h) * 0.009} fill="#ffe388" stroke="#302711" vectorEffect="non-scaling-stroke" />
       )))}
     </svg>
   );

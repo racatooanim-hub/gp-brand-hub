@@ -1,4 +1,4 @@
-import { safeRect } from "./template";
+import { logoBadges } from "./logoBadge";
 import { isHex, luminance } from "../color";
 import type { BrandTokens } from "../tokens";
 import { colorWithAlpha, cardPath, drawContain, drawCover, opaqueBounds, containRect, drawCoverFocus, drawDefaultBackground, drawGlass, drawNoise, drawSheenSweep, screenKey, type Rect } from "./paint";
@@ -13,7 +13,7 @@ import {
   type DecorColor,
   type DecorItem,
   type DecorSlot,
-  slotPoint,
+  decorGridFor, partnerIds, slotPoint,
   type ExtraImage,
   type LogoPos,
   logoCornerOf,
@@ -175,7 +175,7 @@ export function checkPost(
     }
   }
   if (data.backgroundAssetId) assetApproval(data.backgroundAssetId, "Фон", assets, out, "background");
-  if (data.partnerLogo) assetApproval(data.partnerLogo, "Логотип партнёра", assets, out, "partnerLogo");
+  for (const id of partnerIds(data)) assetApproval(id, "Логотип партнёра", assets, out, "partnerLogo");
   return out;
 }
 
@@ -317,7 +317,7 @@ export function decorRect(area: Rect, slot: DecorSlot, width: number, height: nu
   const bw = width * cos + height * sin;
   const bh = width * sin + height * cos;
   const k = Math.min(1, area.w / bw, area.h / bh);
-  const p = slotPoint(slot);
+  const p = slotPoint(slot, decorGridFor(area.w, area.h));
   return {
     x: area.x + (area.w - bw * k) * p.x + (bw - width) * k / 2,
     y: area.y + (area.h - bh * k) * p.y + (bh - height) * k / 2,
@@ -325,11 +325,16 @@ export function decorRect(area: Rect, slot: DecorSlot, width: number, height: nu
   };
 }
 
-function placedRect(W: number, H: number, o: { slot?: DecorSlot; size: number; x?: number; y?: number; area?: Rect; rotate?: number }, iw: number, ih: number): Rect {
+export function slottedDecor(W: number, H: number, slot: DecorSlot, size: number, iw: number, ih: number, rotate = 0) {
+  const k = size * Math.min(W, H) / Math.max(iw, ih);
+  return decorRect({ x: 0, y: 0, w: W, h: H }, slot, iw * k, ih * k, rotate);
+}
+
+function placedRect(W: number, H: number, o: { slot?: DecorSlot; size: number; x?: number; y?: number; abstract?: boolean; rotate?: number }, iw: number, ih: number): Rect {
   const w = o.size * W;
   const h = (w * ih) / iw;
   if (o.slot) {
-    if (o.area) return decorRect(o.area, o.slot, w, h, o.rotate);
+    if (o.abstract) return slottedDecor(W, H, o.slot, o.size, iw, ih, o.rotate);
     const p = slotPoint(o.slot);
     return { x: (W + 0.36 * w - w) * p.x - 0.18 * w, y: (H + 0.36 * h - h) * p.y - 0.18 * h, w, h };
   }
@@ -354,7 +359,7 @@ function drawPlaced(
   img: any,
   W: number,
   H: number,
-  o: { model?: boolean; slot?: DecorSlot; size: number; x?: number; y?: number; area?: Rect; rotate?: number; flip?: boolean; opacity?: number; color?: DecorColor },
+  o: { model?: boolean; slot?: DecorSlot; size: number; x?: number; y?: number; abstract?: boolean; rotate?: number; flip?: boolean; opacity?: number; color?: DecorColor },
 ) {
   if (o.color) img = tinted(env, img, DECOR_COLORS[o.color]);
   const b = opaqueBounds(env, img);
@@ -461,20 +466,19 @@ function drawObject(
 /** Абстракции набора и картинки поста одного слоя: набор первым, свои картинки поверх него */
 function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number, H: number, front: boolean, objects?: { list: PlacedObject[]; S: number; brand: BrandTokens }) {
   const { data, template } = input;
-  const area = safeRect(input.format);
   if (template.solidBg && !template.noDecor && data.decorOn !== false) {
     for (const it of (input.decor ?? []) as DecorItem[]) {
       const ov = data.decor?.[it.id];
       if (it.enabled === false || ov?.on === false) continue;
       if ((it.layer ?? "back") !== (front ? "front" : "back")) continue;
       const img = input.images[it.assetId];
-      if (img) drawPlaced(ctx, env, img, W, H, { slot: ov?.slot ?? it.slot, size: ov?.size ?? it.size, area, rotate: it.rotate, flip: it.flip, opacity: it.opacity, color: ov?.color ?? it.color });
+      if (img) drawPlaced(ctx, env, img, W, H, { slot: ov?.slot ?? it.slot, size: ov?.size ?? it.size, abstract: true, rotate: it.rotate, flip: it.flip, opacity: it.opacity, color: ov?.color ?? it.color });
     }
   }
   for (const ex of (data.extras ?? []) as ExtraImage[]) {
     if (!!ex.front !== front) continue;
     const img = input.images[ex.assetId];
-    if (img) drawPlaced(ctx, env, img, W, H, { area: input.assets[ex.assetId]?.category === "abstract" ? area : undefined, model: input.assets[ex.assetId]?.category === "3d", slot: ex.slot, x: ex.x, y: ex.y, size: ex.size, rotate: ex.rotate, flip: ex.flip, opacity: ex.opacity, color: ex.color });
+    if (img) drawPlaced(ctx, env, img, W, H, { abstract: input.assets[ex.assetId]?.category === "abstract", model: input.assets[ex.assetId]?.category === "3d", slot: ex.slot, x: ex.x, y: ex.y, size: ex.size, rotate: ex.rotate, flip: ex.flip, opacity: ex.opacity, color: ex.color });
   }
   for (const p of objects?.list ?? []) {
     if (!!p.ref.front !== front || !p.img) continue;
@@ -488,7 +492,7 @@ function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number
     const fDef = template.fields.find((f) => f.id === p.el.field);
     const category = input.assets[p.ref.assetId ?? ""]?.category ?? fDef?.category;
     const model = category === "3d";
-    const r = placedRect(W, H, { area: category === "abstract" ? area : undefined, rotate: p.ref.rotate, slot: pl.mode === "slot" ? pl.slot : undefined, x: pl.x, y: pl.y, size: pl.size }, model ? 1 : iw, model ? 1 : ih);
+    const r = placedRect(W, H, { abstract: category === "abstract", rotate: p.ref.rotate, slot: pl.mode === "slot" ? pl.slot : undefined, x: pl.x, y: pl.y, size: pl.size }, model ? 1 : iw, model ? 1 : ih);
     const pRef = p.el.photoField ? assetRefOf(data, p.el.photoField) : null;
     const pImg = pRef?.assetId ? input.images[pRef.assetId] : undefined;
     const pDef = p.el.photoField ? template.fields.find((f) => f.id === p.el.photoField) : undefined;
@@ -595,15 +599,12 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
 
   drawLayerImages(ctx, env, input, W, H, false, layerObjects);
 
-  // Логотип плоских шаблонов (theme). Позиция текста от логотипа не зависит: ни от режима, ни от угла, ни от его наличия.
-  // Заголовок верхнего блока (logoAvoid: top) стоит у верха безопасной зоны, верх его заглавных букв = верх рамки.
-  // inline (по умолчанию): лого в углу безопасной зоны (по умолчанию справа сверху), верх лого = верх заглавных первой строки,
-  // блоки, пересекающиеся с лого по вертикали, сужаются на ширину лого и единый зазор бренда.
-  // hang: маленькое лого висит над заголовком в верхнем поле холста, текст стоит ровно там же, где в inline.
-  const logoHidden = data.logoOn === false && !data.partnerLogo;
+  const partners = partnerIds(data);
+  const logoHidden = data.logoOn === false && !partners.length;
   const inlineMode = (data.logoMode ?? "inline") === "inline";
-  const corner: LogoPos = theme ? logoCornerOf(data) : "tl";
-  const logoEl = layout.elements.find((e): e is Extract<Element, { type: "logo" }> => e.type === "logo");
+  const badgeCorner = !inlineMode && theme ? data.badgeCorner : undefined;
+  const corner: LogoPos = badgeCorner ?? (theme ? logoCornerOf(data) : "tl");
+  const logoEl = elements.find((e): e is Extract<Element, { type: "logo" }> => e.type === "logo");
   const themedLogo = !!theme && !logoHidden && !!logoEl && !logoEl.parent;
   // Единый модуль отступа: шаг сетки бренда (32 px на холсте 1080), одинаков между лого и текстом
   const logoGap = (brand.grid?.spacing?.[5] ?? 32) * S;
@@ -614,14 +615,14 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   };
   const alignOf = (e: Extract<Element, { type: "stack" }>): Align => (template.alignOptions?.includes(data.align as Align) ? data.align : null) ?? e.align ?? template.defaultAlign ?? "left";
   const probeStack = (e: Extract<Element, { type: "stack" }>, box: Rect, avoid: Rect | null) => {
-    const probe: { total: number; capOffset?: number } = { total: 0 };
+    const probe: { total: number; capOffset?: number; tail?: number } = { total: 0 };
     drawStack(ctx, env, brand, template.fields, data, lang, input, box, e.items, e.gap * W, e.valign, alignOf(e), W, tracking, format.minFont ?? null, [], S, false, probe, undefined, isAnchor(e), avoid);
     const startY = (e.valign === "middle" ? box.y + (box.h - probe.total) / 2 : e.valign === "bottom" ? box.y + box.h - probe.total : box.y) - (probe.capOffset ?? 0);
-    return { total: probe.total, top: startY, glyphTop: startY + (probe.capOffset ?? 0) };
+    return { total: probe.total, tail: probe.tail ?? 0, top: startY, glyphTop: startY + (probe.capOffset ?? 0) };
   };
 
   const ownLogo = data.logoOn === false ? undefined : (theme && input.logos[theme.logo]) || (logoEl ? input.logos[logoEl.item] : undefined);
-  const partnerLogo = logoEl && !logoEl.parent && data.partnerLogo ? input.images[data.partnerLogo] : undefined;
+  const partnerImages = logoEl && !logoEl.parent ? partners.map(id => input.images[id]).filter(Boolean) : [];
   const fitLogo = (img: any, maxW: number, maxH: number) => {
     const iw = img.width ?? img.naturalWidth;
     const ih = img.height ?? img.naturalHeight;
@@ -631,9 +632,15 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   };
   /** Фигуры логотипа (GamePush и партнёр через разделитель) в рамке r: размеры, зазор разделителя, общая ширина и высота */
   const logoPieces = (r: { w: number; h: number }) => {
-    const pieces = [ownLogo && fitLogo(ownLogo, r.w, r.h), partnerLogo && fitLogo(partnerLogo, r.h * 2.8, r.h * 0.9)].filter(Boolean) as { img: any; w: number; h: number }[];
+    const pieces = [ownLogo && fitLogo(ownLogo, r.w, r.h), ...partnerImages.map(img => fitLogo(img, r.h * 2.8, r.h * 0.9))].filter(Boolean) as { img: any; w: number; h: number }[];
     const gap = r.h * 0.45;
-    return { pieces, gap, total: pieces.reduce((a, p) => a + p.w, 0) + Math.max(0, pieces.length - 1) * gap * 2, h: Math.max(0, ...pieces.map((p) => p.h)) };
+    const raw = pieces.reduce((n, p) => n + p.w, 0) + Math.max(0, pieces.length - 1) * gap * 2;
+    if (partnerImages.length > 1 && raw > safe.w * 0.42) {
+      const k = safe.w * 0.42 / raw;
+      for (const p of pieces) { p.w *= k; p.h *= k; }
+      return { pieces, gap: gap * k, total: raw * k, h: Math.max(...pieces.map(p => p.h)) };
+    }
+    return { pieces, gap, total: raw, h: Math.max(0, ...pieces.map((p) => p.h)) };
   };
 
   // Верх заглавных букв первой строки заголовка: общая для обоих режимов точка отсчёта лого
@@ -646,36 +653,58 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     const lp = logoPieces({ w: bw, h: bw / (own ? own.w / own.h : 1.8) });
     return { x: c.endsWith("r") ? safe.x + safe.w - lp.total : safe.x, y: c[0] === "t" ? anchorTop ?? safe.y : safe.y + safe.h - lp.h, w: lp.total, h: lp.h };
   };
-  // Место под лого, которое уступает текст. Одинаково в обоих режимах, чтобы текст не менял перенос и размер при переключении:
-  // в hang верхний угол резервируется справа, как у inline по умолчанию
-  let slotRect: Rect | null = null;
-  let logoRect: Rect | null = null;
-  if (themedLogo && logoEl) {
-    slotRect = inlineRectOf(inlineMode || corner[0] === "b" ? corner : "tr");
-    if (inlineMode) logoRect = slotRect;
-    else {
-      const right = corner.endsWith("r");
-      const top = corner[0] === "t";
-      const base = place(logoEl.box, safe);
-      let lp = logoPieces(base);
-      let y = top ? safe.y : safe.y + safe.h - lp.h;
-      if (top && anchorTop !== null) {
-        // Лого висит над заголовком в верхнем поле холста; если места мало, уменьшается
-        const gap = 10 * S;
-        const avail = anchorTop - gap - 0.2 * safeIn.top;
-        if (avail > 0 && lp.h > avail) lp = logoPieces({ w: base.w * (avail / lp.h), h: base.h * (avail / lp.h) });
-        y = anchorTop - gap - lp.h;
-      } else if (corner === "tl") y = base.y;
-      logoRect = { x: right ? safe.x + safe.w - lp.total : safe.x, y, w: lp.total, h: lp.h };
-    }
+  const badgeTitle = themedLogo && !inlineMode ? elements.find((e): e is Extract<Element, { type: "stack" }> =>
+    e.type === "stack" && !e.parent && e.items.some(i => i.field === "title")) : undefined;
+  const badgeGP = ownLogo && (input.logos.onGreen ?? ownLogo);
+  const bottomTitle = badgeTitle?.valign === "bottom";
+  const following = badgeTitle && !bottomTitle ? elements.filter((e): e is Extract<Element, { type: "stack" }> =>
+    e.type === "stack" && !e.parent && e.box.y > badgeTitle.box.y && e.box.x < badgeTitle.box.x + badgeTitle.box.w &&
+    e.box.x + e.box.w > badgeTitle.box.x) : [];
+  const fixedList = following.find(e => e.items.length > 1 && e.items.every(i => i.size?.min === i.size?.max));
+  let badges: ReturnType<typeof logoBadges> = null;
+  const above = data.badgePosition === "above";
+  const row = data.badgeLayout === "row";
+  // Для верхнего заголовка резервируем полосу до расчёта всех текстовых блоков.
+  if (above && badgeTitle && theme && !bottomTitle) {
+    badges = logoBadges(env, input.brand, theme, S, badgeGP, partnerImages,
+      { ...safe, h: safe.h * 0.27 }, badgeCorner?.endsWith("r") ? "right" : "left", safe.w, row);
   }
+  const band = badges ? badges.rect.h + logoGap : 0;
+  const content = { ...safe, y: safe.y + band, h: safe.h - band };
+  const lowBadges = !above && badgeCorner?.startsWith("b") && !bottomTitle;
+  const slotRect = themedLogo && !badgeTitle ? inlineRectOf(corner) : null;
 
   // Прямоугольник и фактический вертикальный размер блока текста с учётом лого (сужение по ширине, если они пересекаются)
-  const extentCache = new Map<object, { r: Rect; top: number; total: number; avoid: Rect | null }>();
+  const extentCache = new Map<object, { r: Rect; top: number; total: number; tail: number; avoid: Rect | null }>();
   const stackExtent = (e: Extract<Element, { type: "stack" }>) => {
     const hit = extentCache.get(e);
     if (hit) return hit;
-    let r = place(textBoxOf(e), baseFor(e.parent));
+    let r = place(textBoxOf(e), band && !e.parent ? content : baseFor(e.parent));
+    const singleLine = e.items.length === 1 && e.items[0].maxLines === 1;
+    if (band && (e === fixedList || (!e.parent && singleLine))) {
+      const h = place(textBoxOf(e), safe).h;
+      r = { ...r, y: Math.min(r.y, content.y + content.h - h), h };
+    }
+    if (!band && badges && e !== badgeTitle && !e.parent && badgeTitle) {
+      const b = badges.rect;
+      const title = extentCache.get(badgeTitle)!;
+      if (following.includes(e) && r.y < b.y + b.h + logoGap && r.y + r.h > b.y - logoGap &&
+          r.x < b.x + b.w + logoGap && r.x + r.w > b.x - logoGap) {
+        const left = b.x + b.w / 2 < r.x + r.w / 2;
+        const x = left ? b.x + b.w + logoGap : r.x;
+        const end = left ? r.x + r.w : b.x - logoGap;
+        if (lowBadges && (singleLine || (e === fixedList && layoutClassOf(format) !== "wide"))) {
+          r = { ...r, y: b.y - logoGap - r.h };
+        } else {
+          r = { ...r, x, w: Math.max(10, end - x) };
+        }
+      } else if (fixedList && lowBadges && following.includes(e) && e !== fixedList) {
+        const list = stackExtent(fixedList).r;
+        r = { ...r, h: Math.max(10, Math.min(r.h, list.y - logoGap - r.y)) };
+      } else if (bottomTitle && r.y < title.top && r.y + r.h > (above ? b.y : title.top) - logoGap) {
+        r = { ...r, y: (above ? b.y : title.top) - logoGap - r.h };
+      }
+    }
     const lr = slotRect;
     const v = 4 * S;
     const slot = lr && !e.parent ? { x: lr.x - logoGap, y: lr.y - v, w: lr.w + logoGap * 2, h: lr.h + v * 2 } : null;
@@ -692,10 +721,32 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         m = probeStack(e, r, null);
       }
     }
-    const out = { r, top: m.top, total: m.total, avoid };
+    const out = { r, top: m.top, total: m.total, tail: m.tail, avoid };
     extentCache.set(e, out);
     return out;
   };
+
+  if (badgeTitle && theme && !band) {
+    const title = stackExtent(badgeTitle);
+    const align = badgeCorner ? (badgeCorner.endsWith("r") ? "right" : "left") : alignOf(badgeTitle);
+    const column = badgeCorner ? safe : title.r;
+    const end = safe.y + safe.h;
+    const bottom = title.top + title.total - title.tail;
+    const shared = following.map(e => place(e.box, safe)).filter(r =>
+      align === "right" ? r.x + r.w >= column.x + column.w - logoGap : r.x <= column.x + logoGap);
+    const maxWidth = shared.length ? Math.min(...shared.map(r => r.w * 0.32)) : column.w;
+    const maxHeight = bottomTitle ? Math.min(safe.h * 0.3, title.top - safe.y - logoGap)
+      : end - bottom - logoGap;
+    badges = logoBadges(env, input.brand, theme, S, badgeGP, partnerImages,
+      { ...column, h: Math.max(1, Math.min(safe.h * 0.4, maxHeight)) }, align, maxWidth, row);
+    if (badges) {
+      const b = badges.rect;
+      const dy = bottomTitle && !above ? Math.min(0, end - b.h - logoGap - bottom) : 0;
+      title.r = { ...title.r, y: title.r.y + dy };
+      title.top += dy;
+      b.y = above ? title.top - logoGap - b.h : lowBadges ? end - b.h : bottom + dy + logoGap;
+    }
+  }
 
   // Сторис (tall): объект и картинка заполняют всё свободное место под заголовком
   const isTall = layoutClassOf(format) === "tall";
@@ -705,23 +756,56 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     for (const e of elements) {
       if (e.type !== "stack" || ("parent" in e && e.parent)) continue;
       const x = stackExtent(e);
-      stackRects.push({ r: x.r, bottom: x.total > 0 ? Math.max(x.r.y, x.top + x.total) : x.r.y + x.r.h });
+      stackRects.push({ r: x.r, bottom: badges && !above && !lowBadges && e === badgeTitle ? badges.rect.y + badges.rect.h : x.total > 0 ? Math.max(x.r.y, x.top + x.total) : x.r.y + x.r.h });
     }
   }
-  const wideVisual = (r: Rect) => {
-    if (!logoRect || !anchorEl || corner !== "br" || layoutClassOf(format) !== "wide") return r;
+  const visualRect = (r: Rect, story = false) => {
+    if (badges && badgeTitle) {
+      const b = badges.rect;
+      const title = stackExtent(badgeTitle);
+      if (!story && r.h >= H * 0.98) return r;
+      if (band && !story) {
+        const scale = content.h / safe.h;
+        return { ...r, y: content.y + (r.y - safe.y) * scale, h: r.h * scale };
+      }
+      if (bottomTitle) {
+        const end = (above ? b.y : title.top) - logoGap;
+        return { ...r, h: Math.max(10, Math.min(r.h, end - r.y)) };
+      }
+      if (r.x >= b.x + b.w + logoGap || r.x + r.w <= b.x - logoGap || r.y >= b.y + b.h + logoGap || r.y + r.h <= b.y - logoGap) return r;
+      const start = lowBadges ? r.y : b.y + b.h + logoGap;
+      const end = lowBadges ? b.y - logoGap : r.y + r.h;
+      const right = b.x + b.w / 2 > safe.x + safe.w / 2;
+      const x = right ? r.x : b.x + b.w + logoGap;
+      const w = (right ? b.x - logoGap : r.x + r.w) - x;
+      if (w > 0 && (w / r.w > (end - start) / r.h || (w > r.w * 0.5 && layoutClassOf(format) === "wide"))) {
+        return { ...r, x, w };
+      }
+      const startY = lowBadges && end - start < r.h * 0.35
+        ? Math.max(title.top + title.total + logoGap, end - r.h * 0.6) : start;
+      return { ...r, y: startY, h: Math.max(10, end - startY) };
+    }
+    if (!slotRect || !anchorEl || corner !== "br" || layoutClassOf(format) !== "wide") return r;
     const title = place(textBoxOf(anchorEl), safe);
-    if (r.y < title.y + title.h || r.y + r.h <= logoRect.y - logoGap) return r;
-    const x = Math.max(safe.x, Math.min(r.x, logoRect.x - logoGap - r.w));
-    return { ...r, x, w: Math.min(r.w, Math.max(1, logoRect.x - logoGap - x)) };
+    if (r.y < title.y + title.h || r.y + r.h <= slotRect.y - logoGap) return r;
+    const x = Math.max(safe.x, Math.min(r.x, slotRect.x - logoGap - r.w));
+    return { ...r, x, w: Math.min(r.w, Math.max(1, slotRect.x - logoGap - x)) };
   };
+  // В сторис при нижнем декоре оставляем место у края, иначе крупная модель полностью закрывает линии.
+  const lowerSlot = (slot?: DecorSlot) => slot && slotPoint(slot).y === 1;
+  const bottomDecor = isTall && (
+    (data.extras ?? []).some(ex => lowerSlot(ex.slot) && input.assets[ex.assetId]?.category === "abstract") ||
+    (template.solidBg && !template.noDecor && data.decorOn !== false && (input.decor ?? []).some(it =>
+      it.enabled !== false && data.decor?.[it.id]?.on !== false && lowerSlot(data.decor?.[it.id]?.slot ?? it.slot))) ||
+    placedObjects.some(({ ref }) => ref.place?.mode === "slot" && lowerSlot(ref.place.slot) && ref.assetId && input.assets[ref.assetId]?.category === "abstract")
+  );
   const storyFillRect = (r: Rect, anchor: "center" | "bottom" | "bottom-right" | undefined): Rect => {
     // Верх — фактический нижний край текста самого низкого блока выше объекта (+ зазор), низ — край холста
     let bound = safe.y;
     for (const s of stackRects) if (s.r.y < r.y) bound = Math.max(bound, s.bottom);
-    const y = bound + 0.02 * H;
+    const y = bound + (badges ? logoGap : 0.02 * H);
     // По ширине разрешён вылет за край холста до 25% W с каждой стороны (объект масштабируется по высоте)
-    const ov = 0.25 * W;
+    const ov = bottomDecor ? 0 : 0.25 * W;
     let x0 = r.x - ov;
     let x1 = r.x + r.w + ov;
     if (anchor === "bottom-right") x1 = r.x + r.w;
@@ -732,7 +816,12 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         else if (s.r.x >= r.x + r.w) x1 = Math.min(x1, s.r.x - 0.02 * W);
       }
     }
-    return { x: x0, y, w: Math.max(10, x1 - x0), h: H - y };
+    if (bottomDecor) {
+      x0 = Math.max(x0, safe.x);
+      x1 = Math.min(x1, safe.x + safe.w);
+    }
+    const end = bottomDecor ? H - Math.min(safeIn.bottom, W * 0.24) : H;
+    return { x: x0, y, w: Math.max(10, x1 - x0), h: Math.max(10, end - y) };
   };
 
   for (const el of elements) {
@@ -772,10 +861,10 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         const def = fieldDef(el.field);
         const ref = assetRefOf(data, el.field);
         if (ref?.place) break; // place-режим: объект рисуется слоем картинок поста
-        const r0 = el.abs ? wideVisual(place(el.box, full)) : place(el.box, baseFor(el.parent));
+        const r0 = el.abs || (badges && !el.parent) ? visualRect(place(el.box, el.abs ? full : safe)) : place(el.box, baseFor(el.parent));
         // Парение: покачивание вверх-вниз; в сторис объект заполняет свободное место под заголовком
         let r = ms?.float != null ? { ...r0, y: r0.y + ms.float * r0.h * 0.035 } : r0;
-        if (isTall && el.storyFill !== false && !el.parent) r = storyFillRect(r, el.anchor);
+        if (isTall && !(badges && bottomTitle) && el.storyFill !== false && !el.parent) r = lowBadges ? visualRect(storyFillRect(r0, el.anchor), true) : storyFillRect(r, el.anchor);
         let img = ref?.assetId ? input.images[ref.assetId] : undefined;
         if (img && ref?.color) img = tinted(env, img, DECOR_COLORS[ref.color]);
         const pDef = el.photoField ? fieldDef(el.photoField) : undefined;
@@ -846,12 +935,13 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       }
 
       case "logo": {
+        if (badges && el === logoEl) { badges.draw(ctx); break; }
         const r0 = place(el.box, baseFor(el.parent));
         // Угол логотипа: у плоских шаблонов рамку считает раскладка выше (режим inline/hang), иначе размер из раскладки
         let r: Rect;
         let lAlign: "left" | "right" | "center" | undefined;
-        if (logoRect && el === logoEl) {
-          r = logoRect;
+        if (slotRect && el === logoEl) {
+          r = slotRect;
           lAlign = corner.endsWith("l") ? "left" : "right";
         } else {
           r = corner === "tl" ? r0 : { x: corner.endsWith("l") ? safe.x : safe.x + safe.w - r0.w, y: corner[0] === "t" ? safe.y : safe.y + safe.h - r0.h, w: r0.w, h: r0.h };
@@ -889,13 +979,14 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       }
 
       case "image": {
-        let r = el.abs ? wideVisual(place(el.box, full)) : place(el.box, baseFor(el.parent));
+        let r = el.abs || (badges && !el.parent) ? visualRect(place(el.box, el.abs ? full : safe)) : place(el.box, baseFor(el.parent));
         // Сторис: картинка заполняет безопасную зону по ширине и тянется вверх до заголовка
-        if (isTall && el.storyFill !== false && !el.parent) {
+        if (isTall && !(badges && bottomTitle) && el.storyFill !== false && !el.parent) {
           let bound = safe.y;
           for (const s of stackRects) if (s.r.y < r.y) bound = Math.max(bound, s.bottom);
-          const y = bound + 0.02 * H;
+          const y = bound + (badges ? logoGap : 0.02 * H);
           r = { x: safe.x, y, w: safe.w, h: Math.max(10, r.y + r.h - y) };
+          if (lowBadges) r = visualRect(r, true);
         }
         const ref = assetRefOf(data, el.field);
         const img = ref?.assetId ? input.images[ref.assetId] : undefined;
@@ -1091,7 +1182,7 @@ function drawStack(
   issues: Issue[],
   S: number,
   onLight = false,
-  measureOnly?: { total: number; capOffset?: number },
+  measureOnly?: { total: number; capOffset?: number; tail?: number },
   ms?: MotionState | null,
   capAlign = false,
   avoid: Rect | null = null,
@@ -1236,6 +1327,12 @@ function drawStack(
   if (measureOnly) {
     measureOnly.total = total;
     measureOnly.capOffset = capOffset;
+    const last = placed[placed.length - 1];
+    if (data.logoMode === "hang" && last?.lines.length) {
+      setFont(ctx, last.entry, last.size, tracking);
+      const descent = ctx.measureText(last.lines[last.lines.length - 1]).actualBoundingBoxDescent;
+      if (Number.isFinite(descent)) measureOnly.tail = last.size * (last.entry.lh / 2 - 0.3) - descent;
+    }
     return;
   }
   if (!result.ok) {
