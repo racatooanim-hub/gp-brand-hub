@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import {
-  ASSET_CATEGORIES,
+  replacedAsset, ASSET_CATEGORIES,
   ASSET_STATUSES,
   formatsForSize,
   rgbToHex,
@@ -94,12 +94,12 @@ export interface CreateAssetInput {
   createdAt?: string;
 }
 
-export async function createAsset(input: CreateAssetInput): Promise<AssetMeta> {
+export async function createAsset(input: CreateAssetInput, previous?: AssetMeta): Promise<AssetMeta> {
   const ext = (path.extname(input.filename).slice(1) || "bin").toLowerCase();
   const isSvg = ext === "svg";
   const baseName = input.name?.trim() || path.basename(input.filename, path.extname(input.filename));
   const id = `${slugify(input.filename) || "asset"}-${crypto.randomBytes(3).toString("hex")}`;
-  const dir = path.join(DIRS.assets, id);
+  const dir = path.join(DIRS.assets, previous ? ".replace-" + id : id);
   await fs.promises.mkdir(dir, { recursive: true });
 
   try {
@@ -143,6 +143,21 @@ export async function createAsset(input: CreateAssetInput): Promise<AssetMeta> {
       dominant: await dominantColor(previewBuf),
       bytes: input.buf.length,
     };
+    if (previous) {
+      const next = replacedAsset(previous, meta);
+      const target = path.join(DIRS.assets, previous.id);
+      const backup = path.join(DIRS.trash, previous.id + "-" + id);
+      await writeFileAtomic(path.join(dir, "meta.json"), JSON.stringify(next, null, 2));
+      await fs.promises.mkdir(DIRS.trash, { recursive: true });
+      await fs.promises.rename(target, backup);
+      try {
+        await fs.promises.rename(dir, target);
+      } catch (error) {
+        await fs.promises.rename(backup, target);
+        throw error;
+      }
+      return next;
+    }
     // meta.json пишем последним: по нему интерфейс узнаёт, что ассет готов
     await writeFileAtomic(path.join(dir, "meta.json"), JSON.stringify(meta, null, 2));
     return meta;
@@ -167,7 +182,7 @@ export async function migrateInbox(): Promise<number> {
     return 0;
   }
   for (const e of entries) {
-    if (!e.isDirectory()) continue;
+    if (!e.isDirectory() || e.name.startsWith(".")) continue;
     const file = path.join(DIRS.assets, e.name, "meta.json");
     try {
       const m = await readJson<AssetMeta>(file);
@@ -191,7 +206,7 @@ export async function listAssets(): Promise<AssetMeta[]> {
   }
   const out: AssetMeta[] = [];
   for (const e of entries) {
-    if (!e.isDirectory()) continue;
+    if (!e.isDirectory() || e.name.startsWith(".")) continue;
     try {
       out.push(normalizeMeta(await readJson<AssetMeta>(path.join(DIRS.assets, e.name, "meta.json"))));
     } catch {

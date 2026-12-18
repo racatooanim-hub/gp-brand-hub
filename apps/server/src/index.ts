@@ -61,6 +61,10 @@ app.post("/api/assets", async (c) => {
   const files = (Array.isArray(raw) ? raw : raw ? [raw] : []).filter((f): f is File => f instanceof File);
   if (files.length === 0) return c.json({ error: "Не передано ни одного файла" }, 400);
 
+  const target = String(form["replaceId"] ?? "");
+  const previous = target ? await getAsset(target) : null;
+  if (target && !previous) return c.json({ error: "Ассет не найден" }, 404);
+  if (previous && files.length !== 1) return c.json({ error: "Выберите один файл" }, 400);
   const category = typeof form["category"] === "string" ? form["category"] : undefined;
   const author = typeof form["author"] === "string" ? form["author"] : "";
   const created = [];
@@ -73,13 +77,14 @@ app.post("/api/assets", async (c) => {
         category,
         author,
         status: "approved",
-      });
+      }, previous ?? undefined);
       created.push(meta);
     } catch (e) {
       failed.push({ name: file.name, error: `Не удалось обработать картинку: ${(e as Error).message}` });
     }
   }
-  if (created.length) await logChange("assets", `Загружено: ${created.map((m) => m.name).join(", ")}`);
+  if (previous && created.length) await logChange("assets", "Заменено: " + previous.name);
+  else if (created.length) await logChange("assets", `Загружено: ${created.map((m) => m.name).join(", ")}`);
   return c.json({ created, failed }, created.length ? 201 : 400);
 });
 
@@ -112,7 +117,7 @@ async function sendFile(c: any, base: string, rel: string) {
     const body = await fs.promises.readFile(full);
     return c.body(body, 200, {
       "Content-Type": MIME[path.extname(full).toLowerCase()] ?? "application/octet-stream",
-      "Cache-Control": "no-cache",
+      "Cache-Control": base === DIRS.assets && c.req.query("v") ? "private, max-age=31536000, immutable" : "no-cache",
     });
   } catch {
     return c.notFound();

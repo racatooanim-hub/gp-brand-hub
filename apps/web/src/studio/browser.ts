@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { renderPost, type BrandTokens, type DecorItem, type FormatItem, type Lang, type MotionConfig, type PostData, type RenderEnv, type Template } from "@gp/core";
-import { FILES, localAssetUrl, logoPngUrl, type BrandBundle } from "../api";
+import { assetUrl, logoPngUrl, type BrandBundle } from "../api";
 
 export const env: RenderEnv = {
   createCanvas(w, h) {
@@ -40,7 +40,7 @@ export function loadImage(url: string): Promise<HTMLImageElement | undefined> {
     p = new Promise((resolve) => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = () => resolve(undefined);
+      img.onerror = () => { imageCache.delete(url); resolve(undefined); };
       img.src = url;
     });
     imageCache.set(url, p);
@@ -74,14 +74,19 @@ const bump = () => {
   decorSubs.forEach((f) => f());
 };
 
+let decorSignature = "";
 export function setDecorKit(items: DecorItem[]) {
-  if (JSON.stringify(items) === JSON.stringify(decorKit)) return;
+  const signature = JSON.stringify(items.map(i => [i, assetUrl(i.assetId, "image.webp")]));
+  if (signature === decorSignature) return;
+  decorSignature = signature;
+  decorImages = {};
   decorKit = items;
   bump();
   for (const it of items) {
     if (decorImages[it.assetId]) continue;
-    const url = localAssetUrl(it.assetId, "image.webp") ?? `${FILES}/library/${it.assetId}/image.webp`;
+    const url = assetUrl(it.assetId, "image.webp");
     void loadImage(url).then((img) => {
+      if (signature !== decorSignature) return;
       decorImages = { ...decorImages, [it.assetId]: img };
       bump();
     });

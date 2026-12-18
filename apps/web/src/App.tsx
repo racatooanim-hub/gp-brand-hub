@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { CLOUD, STATIC, brandFileUrl, fetchBrand, sessionLogout } from "./api";
+import { CLOUD, STATIC, assetUrl, brandFileUrl, fetchAssets, fetchBrand, sessionLogout } from "./api";
 import { resetStatic } from "./static/mock";
 import { logout } from "./static/session";
 import { useConfirm } from "./confirm";
-import { BrandCtx, DesignerCtx } from "./context";
+import { AssetsCtx, BrandCtx, DesignerCtx } from "./context";
 import { Aurora } from "./components/Aurora";
 import { useConnected, useLive } from "./live";
 import { setDecorKit } from "./studio/browser";
@@ -40,11 +40,19 @@ export function App() {
   const { data: brand, error } = useLive("brand", fetchBrand);
   const [designer, setDesigner] = useState(() => localStorage.getItem("gp-designer") === "1");
   const [theme, setTheme] = useTheme();
+  const library = useLive("assets", fetchAssets);
+  useEffect(() => {
+    if (route !== "assets" || !library.data) return;
+    for (const a of library.data.filter(a => a.status !== "archived").slice(0, 8)) {
+      const img = new Image();
+      img.src = assetUrl(a.id);
+    }
+  }, [route, library.data]);
   useBrandTheme(brand?.tokens);
 
   useEffect(() => {
-    setDecorKit(brand?.decor?.items ?? []);
-  }, [brand?.decor]);
+    if (library.data || library.error) setDecorKit(brand?.decor?.items ?? []);
+  }, [brand?.decor, library.data, library.error]);
 
   useEffect(() => {
     localStorage.setItem("gp-designer", designer ? "1" : "0");
@@ -63,7 +71,7 @@ export function App() {
   if (!brand) return <div className="boot">Загрузка…</div>;
 
   return (
-    <BrandCtx.Provider value={brand}>
+    <AssetsCtx.Provider value={library}><BrandCtx.Provider value={brand}>
       <DesignerCtx.Provider value={designer}>
         <div className="shell">
           <Aurora />
@@ -112,6 +120,6 @@ export function App() {
           </main>
         </div>
       </DesignerCtx.Provider>
-    </BrandCtx.Provider>
+    </BrandCtx.Provider></AssetsCtx.Provider>
   );
 }

@@ -143,30 +143,34 @@ export interface FileStore {
   list(env: Env, prefix: string): Promise<string[]>;
 }
 
+export function fileStatements(env: Env, key: string, bytes: Uint8Array | ArrayBuffer, mime: string) {
+  const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const stmts: D1PreparedStatement[] = [env.DB.prepare("DELETE FROM blobs WHERE key = ?").bind(key)];
+  const chunks = Math.max(1, Math.ceil(buf.byteLength / FILE_CHUNK));
+  for (let i = 0; i < chunks; i++) {
+    const part = buf.slice(i * FILE_CHUNK, (i + 1) * FILE_CHUNK);
+    stmts.push(env.DB.prepare("INSERT INTO blobs (key, idx, data) VALUES (?,?,?)").bind(key, i, part.buffer as ArrayBuffer));
+  }
+  // meta — последним выражением последнего batch: читатель видит файл только целиком записанным
+  stmts.push(env.DB.prepare("INSERT OR REPLACE INTO blob_meta (key, size, type, chunks, updated_at) VALUES (?,?,?,?,?)")
+    .bind(key, buf.byteLength, mime, chunks, Date.now()));
+  return stmts;
+}
+
 /** Бинарное хранилище поверх D1: ключи вида library/<id>/image.webp, brand/logos/x.png, exports/<id>/x. */
 export const fileStore: FileStore = {
   async put(env, key, bytes, mime) {
-    const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-    await env.DB.prepare("DELETE FROM blobs WHERE key = ?").bind(key).run();
-    const stmts: D1PreparedStatement[] = [];
-    const chunks = Math.max(1, Math.ceil(buf.byteLength / FILE_CHUNK));
-    for (let i = 0; i < chunks; i++) {
-      const part = buf.slice(i * FILE_CHUNK, (i + 1) * FILE_CHUNK);
-      stmts.push(env.DB.prepare("INSERT INTO blobs (key, idx, data) VALUES (?,?,?)").bind(key, i, part.buffer as ArrayBuffer));
-    }
-    // meta — последним выражением последнего batch: читатель видит файл только целиком записанным
-    stmts.push(env.DB.prepare("INSERT OR REPLACE INTO blob_meta (key, size, type, chunks, updated_at) VALUES (?,?,?,?,?)")
-      .bind(key, buf.byteLength, mime, chunks, Date.now()));
+    const stmts = fileStatements(env, key, bytes, mime);
     for (let i = 0; i < stmts.length; i += FILE_BATCH) await env.DB.batch(stmts.slice(i, i + FILE_BATCH));
   },
 
   async get(env, key) {
-    const meta = await env.DB.prepare("SELECT size, type FROM blob_meta WHERE key = ?")
-      .bind(key)
-      .first<{ size: number; type: string }>();
+    const { results } = await env.DB.prepare(
+      "SELECT m.size, m.type, b.data FROM blobs b JOIN blob_meta m ON m.key = b.key WHERE b.key = ? ORDER BY b.idx"
+    ).bind(key).all<{ size: number; type: string; data: unknown }>();
+    const meta = results[0];
     if (!meta) return null;
-    const { results } = await env.DB.prepare("SELECT data FROM blobs WHERE key = ? ORDER BY idx").bind(key).all<{ data: unknown }>();
-    const parts = (results ?? []).map((r) => toBytes(r.data));
+    const parts = results.map((r) => toBytes(r.data));
     const out = new Uint8Array(meta.size);
     let off = 0;
     for (const p of parts) {

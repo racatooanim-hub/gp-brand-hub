@@ -1,7 +1,7 @@
+import { useAssets } from "../context";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLive } from "../live";
 import type { AssetInfo, FormatItem, PostData, Template } from "@gp/core";
-import { FILES, fetchAssets, localAssetUrl } from "../api";
+import { assetUrl } from "../api";
 import { useBrand } from "../context";
 import { drawPost, useDecorVersion, useImageMap } from "./browser";
 
@@ -15,7 +15,7 @@ function squareFormat(formats: FormatItem[], t: Template): FormatItem | null {
 function imageUrls(data: PostData): Record<string, string> {
   const urls: Record<string, string> = {};
   const add = (id?: string | null) => {
-    if (id) urls[id] = localAssetUrl(id, "image.webp") ?? `${FILES}/library/${id}/image.webp`;
+    if (id) urls[id] = assetUrl(id);
   };
   add(data.backgroundAssetId);
   add(data.partnerLogo);
@@ -31,7 +31,7 @@ const enqueue = (job: () => void) => {
 };
 
 export function useThumbAssets() {
-  const { data } = useLive("assets", fetchAssets);
+  const { data } = useAssets();
   return useMemo(() => Object.fromEntries((data ?? []).map(a => [a.id, a])), [data]);
 }
 
@@ -67,7 +67,7 @@ export function PostThumb({ assets, template, data, logos, ready, size = 96, lab
   const format = useMemo(() => formatProp ?? squareFormat(brand.formats.items, template), [formatProp, brand.formats.items, template]);
   const boxW = width ?? size;
   const boxH = width && format ? Math.round((width * format.height!) / format.width!) : size;
-  const urls = useMemo(() => (visible ? imageUrls(data) : {}), [data, visible]);
+  const urls = useMemo(() => (visible && Object.keys(assets).length ? imageUrls(data) : {}), [data, visible, assets]);
   const images = useImageMap(urls);
   const loaded = Object.keys(images).length >= Object.keys(urls).length;
   const logosLoaded = Object.keys(logos).length > 0 || brand.logos.items.every((l) => !l.file);

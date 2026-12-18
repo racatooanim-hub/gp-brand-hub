@@ -1,6 +1,7 @@
+import { useAssets } from "../context";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { colorFamily, contrastPairs, DECOR_SLOT_TITLES, hexToRgb, isHex, rgbToCmyk, type BrandTokens, type DecorItem } from "@gp/core";
-import { STATIC, assetUrl, brandFileUrl, fetchAssets, fetchChanges, logoPngUrl, putFile, type LogoItem } from "../api";
+import { STATIC, assetUrl, brandFileUrl, fetchChanges, logoPngUrl, putFile, type LogoItem } from "../api";
 import { GlassCube } from "../components/GlassCube";
 import { CornerDemo, MaterialDemo } from "../components/MaterialDemo";
 import { useBrand, useDesigner } from "../context";
@@ -112,7 +113,7 @@ export function BrandPage() {
 
 // ── Иконки ───────────────────────────────────────────────────────────────────
 function IconsSection() {
-  const { data } = useLive(["assets"], fetchAssets);
+  const { data } = useAssets();
   const [q, setQ] = useState("");
   const all = (data ?? []).filter((a) => a.status !== "archived" && a.category === "icons");
   const items = all.filter((a) => a.name.toLowerCase().includes(q.trim().toLowerCase()));
@@ -469,7 +470,7 @@ function DecorSection() {
   const designer = useDesigner();
   const toast = useToast();
   const [picker, setPicker] = useState(false);
-  const { data: assets } = useLive(["assets"], fetchAssets);
+  const { data: assets } = useAssets();
   const cats = useMemo(() => Object.fromEntries((assets ?? []).map((a) => [a.id, a.category])), [assets]);
   const [items, setItems] = useState<DecorItem[]>(brand.decor?.items ?? []);
   const dirty = useRef(false);

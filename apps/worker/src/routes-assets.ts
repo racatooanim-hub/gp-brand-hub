@@ -3,9 +3,9 @@
 // multipart-поля image (webp) + preview (webp) + meta (JSON). Оригинал не храним —
 // на бесплатном D1 место дороже, «Скачать исходник» отдаёт image.webp.
 import { Hono } from "hono";
-import { ASSET_CATEGORIES, ASSET_STATUSES, type AssetMeta, type AssetStatus } from "@gp/core";
+import { replacedAsset, ASSET_CATEGORIES, ASSET_STATUSES, type AssetMeta, type AssetStatus } from "@gp/core";
 import { logChange } from "./changelog";
-import { fileStore, getDoc, putDoc, listDocs, type Env } from "./store";
+import { fileStatements, getDoc, putDoc, listDocs, type Env } from "./store";
 
 type Ctx = { Bindings: Env; Variables: { user: string } };
 
@@ -48,7 +48,11 @@ assetsApi.post("/assets", async (c) => {
     return c.json({ error: "Некорректные метаданные" }, 400);
   }
   const origin = String(meta.source?.origin ?? meta.origin ?? image.name ?? "asset");
-  const id = newAssetId(origin);
+  const target = String(form["replaceId"] ?? "");
+  const previous = target ? await getAsset(c.env, target) : null;
+  if (target && !previous) return c.json({ error: "Ассет не найден" }, 404);
+  if (!ib.byteLength || !pb.byteLength) return c.json({ error: "Пустая картинка" }, 400);
+  const id = previous?.id ?? newAssetId(origin);
   const now = new Date().toISOString();
   const doc: AssetMeta = {
     id,
@@ -69,11 +73,15 @@ assetsApi.post("/assets", async (c) => {
     dominant: typeof meta.dominant === "string" ? meta.dominant : "#808080",
     bytes: ib.byteLength,
   };
-  await fileStore.put(c.env, `library/${id}/image.webp`, ib, "image/webp");
-  await fileStore.put(c.env, `library/${id}/preview.webp`, pb, "image/webp");
-  await putDoc(c.env, "asset", id, doc);
-  await logChange(c.env, "assets", `Загружено: ${doc.name}`, c.get("user"));
-  return c.json({ created: [doc], failed: [] }, 201);
+  const saved = previous ? replacedAsset(previous, doc) : doc;
+  await c.env.DB.batch([
+    ...fileStatements(c.env, "library/" + id + "/image.webp", ib, "image/webp"),
+    ...fileStatements(c.env, "library/" + id + "/preview.webp", pb, "image/webp"),
+    c.env.DB.prepare("INSERT OR REPLACE INTO docs (kind, id, data, updated_at) VALUES (?,?,?,?)")
+      .bind("asset", id, JSON.stringify(saved), Date.now()),
+  ]);
+  await logChange(c.env, "assets", (previous ? "Заменено: " : "Загружено: ") + saved.name, c.get("user"));
+  return c.json({ created: [saved], failed: [] }, previous ? 200 : 201);
 });
 
 assetsApi.patch("/assets/:id", async (c) => {

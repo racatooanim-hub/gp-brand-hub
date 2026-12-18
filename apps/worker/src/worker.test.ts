@@ -67,7 +67,7 @@ function mockDb() {
   const select = (sql: string, binds: unknown[]): Row[] => {
     if (sql.includes("FROM blobs")) {
       const out = [...chunks.values()].filter((r) => r.key === binds[0]).sort((a, b) => a.idx - b.idx);
-      return out.map((r) => ({ data: r.data }) as unknown as Row);
+      return out.map((r) => ({ ...metas.get(r.key), data: r.data }) as unknown as Row);
     }
     if (sql.includes("FROM blob_meta")) {
       const out = [...metas.values()].filter((r) => (sql.includes("LIKE") ? likeMatch(r.key, binds[0]) : r.key === binds[0])).sort((a, b) => a.key.localeCompare(b.key));
@@ -220,6 +220,23 @@ describe("docs-хранилище", () => {
     expect(bytes.length).toBe(png.length);
     expect(bytes[0]).toBe(7);
     expect(bytes[bytes.length - 1]).toBe(7);
+    fd.set("replaceId", "missing-id");
+    expect((await call("/api/assets", { method: "POST", body: fd })).status).toBe(404);
+    fd.set("replaceId", created.id);
+    fd.set("meta", JSON.stringify({ name: "Другое", category: "photos", width: 120, height: 45 }));
+    fd.set("image", new File([new Uint8Array([5, 6])], "image.webp"));
+    fd.set("preview", new File([new Uint8Array([4])], "preview.webp"));
+    const replacement = await call("/api/assets", { method: "POST", body: fd });
+    expect(replacement.status).toBe(200);
+    const saved = ((await replacement.json()) as any).created[0];
+    expect(saved).toMatchObject({ id: created.id, name: "Тест", category: "abstract", createdAt: created.createdAt, width: 120, height: 45 });
+    expect(await (await call("/api/assets")).json()).toEqual([saved]);
+    const preview = await call("/files/library/" + saved.id + "/preview.webp?v=" + saved.updatedAt);
+    expect(preview.headers.get("Cache-Control")).toContain("private");
+    expect(preview.headers.get("Cache-Control")).toContain("immutable");
+    expect([...new Uint8Array(await preview.arrayBuffer())]).toEqual([4]);
+    const full = await call("/files/library/" + saved.id + "/image.webp");
+    expect([...new Uint8Array(await full.arrayBuffer())]).toEqual([5, 6]);
   });
 
   it("fileStore: границы чанков — 0 байт, ровно чанк, чанк+1, несколько чанков", async () => {

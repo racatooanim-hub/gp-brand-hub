@@ -1,11 +1,11 @@
+import { useAssets } from "../context";
 import { AssetImage, assetSize } from "../components/AssetImage";
 import { UploadCategory } from "../components/UploadCategory";
 import { Like } from "../components/Likes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ASSET_CATEGORIES, type AssetCategory, type AssetMeta } from "@gp/core";
-import { CLOUD, fetchAssets } from "../api";
-import { useLive } from "../live";
+import { CLOUD, rememberAsset } from "../api";
 import { useToast } from "../toast";
 import { useBrand } from "../context";
 import { processAssetUpload } from "../cloud/imageProcess";
@@ -23,7 +23,7 @@ interface Props {
 
 /** Выбор ассета из библиотеки. Архив не показываем. */
 export function AssetPicker({ title, category, formatIds, value, onPick, onClose }: Props) {
-  const { data: assets, error } = useLive("assets", fetchAssets);
+  const { data: assets, error, reload, setData } = useAssets();
   const { formats } = useBrand();
   const [onlyFit, setOnlyFit] = useState(category !== "ui-photos");
   const [choosing, setChoosing] = useState(false);
@@ -70,6 +70,9 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
       const body = await res.json().catch(() => ({}));
       const made = body.created?.[0];
       if (made?.id) {
+        rememberAsset(made);
+        setData(list => [made, ...(list ?? []).filter(a => a.id !== made.id)]);
+        reload();
         toast(`«${made.name}» добавлен в библиотеку, категория «${ASSET_CATEGORIES.find(c => c.id === category)?.label}»`);
         onPick(made.id);
       } else toast(body.failed?.[0]?.error ?? body.error ?? "Не удалось загрузить файл", "error");

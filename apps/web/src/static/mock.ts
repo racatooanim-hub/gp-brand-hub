@@ -4,7 +4,7 @@
  * Исходные данные лежат в data.bin рядом с index.html (зашифрованный снимок, его собирает scripts/build-static.mjs),
  * правки пользователя хранятся в localStorage, загруженные картинки в IndexedDB. У каждого браузера свои правки.
  */
-import { formatsForSize, type AssetMeta } from "@gp/core";
+import { replacedAsset, formatsForSize, type AssetMeta } from "@gp/core";
 import { onUnlock, openSealed } from "./session";
 
 export const STATIC = import.meta.env.VITE_STATIC === "1";
@@ -131,14 +131,15 @@ async function toWebp(bmp: ImageBitmap, max: number, q: number): Promise<Blob> {
   c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("Не удалось сжать картинку"))), "image/webp", q));
 }
-async function createLocalAsset(file: File, category: string): Promise<AssetMeta> {
+async function createLocalAsset(file: File, category: string, target?: string): Promise<AssetMeta> {
   const bmp = await createImageBitmap(file);
   const image = await toWebp(bmp, 4096, 0.9);
   const preview = await toWebp(bmp, 640, 0.8);
   const base = file.name.replace(/\.[^.]+$/, "");
-  const id = `${base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "asset"}-${Math.random().toString(16).slice(2, 8)}`;
+  const id = target || `${base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "asset"}-${Math.random().toString(16).slice(2, 8)}`;
   await idbPut(`${id}/image.webp`, image);
   await idbPut(`${id}/preview.webp`, preview);
+  for (const url of Object.values(localFiles[id] ?? {})) URL.revokeObjectURL(url);
   localFiles[id] = { "image.webp": URL.createObjectURL(image), "preview.webp": URL.createObjectURL(preview) };
   const now = new Date().toISOString();
   const meta = {
@@ -332,6 +333,16 @@ async function route(method: string, url: URL, init: RequestInit | undefined): P
     const files = (fd?.getAll("files") ?? []).filter((f): f is File => f instanceof File);
     if (!files.length) return fail("Не передано ни одного файла");
     const category = String(fd?.get("category") ?? "");
+    const target = String(fd?.get("replaceId") ?? "");
+    if (target) {
+      const i = state.assets.findIndex(a => a.id === target);
+      if (i < 0 || files.length !== 1) return fail("Нужен один файл и существующий ассет");
+      const next = replacedAsset(state.assets[i], await createLocalAsset(files[0], category, target));
+      state.assets[i] = next;
+      save("assets");
+      emit("assets");
+      return ok({ created: [next], failed: [] });
+    }
     const created: AssetMeta[] = [];
     const failed: { name: string; error: string }[] = [];
     for (const f of files) {
@@ -508,7 +519,7 @@ async function init(key: CryptoKey) {
   state.changes = load("changes", []);
   if (rebuilt) {
     // Снимок обновился: правки к ассетам снимка устарели вместе с ним, свои файлы оставляем
-    state.assets = [...uploaded, ...snap.assets];
+    state.assets = [...uploaded, ...snap.assets.filter(a => !uploadedIds.has(a.id))];
     localStorage.setItem(LS + "assets", JSON.stringify(state.assets));
   } else {
     state.assets = load("assets", snap.assets);

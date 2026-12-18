@@ -7,9 +7,11 @@ export const assetSize = (a: AssetMeta) => a.category === "3d" ? `${MODEL_SIZE}Ã
 
 export function AssetImage({ id, category, alt = "", large = false }: { id: string; category?: string; alt?: string; large?: boolean }) {
   const src = assetUrl(id, large ? "image.webp" : "preview.webp");
+  const [failed, setFailed] = useState("");
+  const [loaded, setLoaded] = useState("");
   const [square, setSquare] = useState<{ src: string; url: string }>();
   useEffect(() => {
-    if (category !== "3d") return;
+    if (category !== "3d" || loaded !== src) return;
     let active = true;
     let url: string | undefined;
     loadImage(src).then(img => {
@@ -25,8 +27,8 @@ export function AssetImage({ id, category, alt = "", large = false }: { id: stri
       active = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [src, category, large]);
-  return <img src={category === "3d" && square?.src === src ? square.url : src} alt={alt} loading="lazy" />;
+  }, [src, category, large, loaded]);
+  return <img key={src} className={loaded === src || failed === src ? "" : "asset-loading"} decoding="async" onLoad={() => setLoaded(src)} onError={() => setFailed(src)} src={category === "3d" && square?.src === src ? square.url : src} alt={alt} loading={large ? "eager" : "lazy"} />;
 }
 
 export async function downloadModel(asset: AssetMeta) {

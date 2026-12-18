@@ -1,11 +1,11 @@
+import { useAssets } from "../context";
 import { AssetImage, assetSize, downloadModel } from "../components/AssetImage";
 import { UploadCategory } from "../components/UploadCategory";
 import { Like } from "../components/Likes";
 import { useRef, useEffect, useMemo, useState } from "react";
 import { ASSET_CATEGORIES, colorFamily, type AssetCategory, type AssetMeta, type AssetStatus } from "@gp/core";
-import { CLOUD, STATIC, assetUrl, fetchAssets, patchAsset } from "../api";
+import { CLOUD, STATIC, assetUrl, rememberAsset, patchAsset } from "../api";
 import { useBrand, useDesigner } from "../context";
-import { useLive } from "../live";
 import { useToast } from "../toast";
 import { processAssetUpload } from "../cloud/imageProcess";
 import { useConfirm } from "../confirm";
@@ -29,7 +29,7 @@ export function AssetsPage() {
   const { formats } = useBrand();
   const designer = useDesigner();
   const toast = useToast();
-  const { data: assets, error, reload } = useLive("assets", fetchAssets);
+  const { data: assets, error, reload } = useAssets();
 
   const [tab, setTab] = useState<Tab>("active");
   const [category, setCategory] = useState("");
@@ -258,6 +258,32 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
   const { formats } = useBrand();
   const toast = useToast();
   const ask = useConfirm();
+  const { reload, setData } = useAssets();
+  const [replacing, setReplacing] = useState(false);
+  const replacement = useRef<HTMLInputElement>(null);
+
+  async function replace(file: File) {
+    if (!await ask("Заменить «" + asset.name + "» файлом «" + file.name + "»? Картинка обновится во всех макетах с этим ассетом. Скачанные файлы останутся прежними.")) return;
+    setReplacing(true);
+    try {
+      const fd = CLOUD ? (await processAssetUpload(file, asset.category, formats.items)).fd : new FormData();
+      if (!CLOUD) fd.append("files", file);
+      fd.set("replaceId", asset.id);
+      fd.set("category", asset.category);
+      const res = await fetch("/api/assets", { method: "POST", body: fd });
+      const result = await res.json();
+      const saved = result.created?.[0] as AssetMeta | undefined;
+      if (!res.ok || saved?.id !== asset.id) throw new Error(result.error ?? result.failed?.[0]?.error ?? "Не удалось заменить картинку");
+      rememberAsset(saved);
+      setData(list => list?.map(a => a.id === saved.id ? saved : a) ?? null);
+      reload();
+      toast("Картинка заменена");
+    } catch (e) {
+      toast((e as Error).message, "error");
+    } finally {
+      setReplacing(false);
+    }
+  }
   const [name, setName] = useState(asset.name);
   const [author, setAuthor] = useState(asset.author);
 
@@ -270,6 +296,7 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
   const save = async (patch: Partial<AssetMeta>, message = "Сохранено") => {
     try {
       await patchAsset(asset.id, patch);
+      reload();
       toast(message);
     } catch (e) {
       toast((e as Error).message, "error");
@@ -280,7 +307,7 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
   async function remove() {
     if (!(await ask(`Удалить «${asset.name}»? Файлы уйдут в library/.trash, при необходимости их можно вернуть вручную.`))) return;
     const res = await fetch(`/api/assets/${asset.id}`, { method: "DELETE" });
-    if (res.ok) { toast("Удалено"); onClose(); } else toast("Не удалось удалить", "error");
+    if (res.ok) { reload(); toast("Удалено"); onClose(); } else toast("Не удалось удалить", "error");
   }
 
 
@@ -339,11 +366,17 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
         </dl>
 
         <div className="row wrap">
+          <input ref={replacement} hidden type="file" accept="image/*" onChange={e => {
+            const file = e.currentTarget.files?.[0];
+            e.currentTarget.value = "";
+            if (file) void replace(file);
+          }} />
+          <button className="btn primary" disabled={replacing} onClick={() => replacement.current?.click()}>{replacing ? "Заменяю…" : "Заменить картинку"}</button>
           <a className="btn" href={assetUrl(asset.id, asset.original)} download>Скачать исходник</a>
           {asset.category === "3d"
             ? <button className="btn" onClick={() => downloadModel(asset).catch(e => toast(e.message, "error"))}>Скачать WebP {assetSize(asset)}</button>
             : <a className="btn" href={assetUrl(asset.id, "image.webp")} download>Скачать WebP</a>}
-          <button className="btn danger" onClick={remove}>Удалить</button>
+          <button className="btn danger" disabled={replacing} onClick={remove}>Удалить</button>
         </div>
       </aside>
     </div>

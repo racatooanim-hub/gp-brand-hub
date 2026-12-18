@@ -40,7 +40,7 @@ async function assetsFile(env: Env, path: string): Promise<Response | null> {
 function cacheHeaders(url: URL, isJson: boolean): string {
   // Картинки библиотеки меняются редко; при ?v= (версия) можно кэшировать надолго
   if (isJson) return "no-store";
-  return url.searchParams.has("v") ? "public, max-age=31536000, immutable" : "no-cache";
+  return url.searchParams.has("v") ? "private, max-age=31536000, immutable" : "no-cache";
 }
 
 /** GET /files/*: D1 → сборка. kind-префикс: library/<id>/<file>, brand/<rel>, exports/<id>/<name>. */

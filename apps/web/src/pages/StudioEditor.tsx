@@ -1,7 +1,8 @@
+import { useAssets } from "../context";
 import { Like } from "../components/Likes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DECOR_AXIS, safeRect, carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PostData, type Template } from "@gp/core";
-import { CLOUD, FILES, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchAssets, fetchDraft, localAssetUrl, saveDraft } from "../api";
+import { CLOUD, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchDraft, assetUrl, saveDraft } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
 import { useToast } from "../toast";
@@ -53,7 +54,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   // Берём и скрытые шаблоны: черновик со скрытым или архивным шаблоном должен открываться
   const { data: allTemplates } = useLive("templates", fetchAllTemplates);
   const templates = useMemo(() => allTemplates?.filter((t) => (t.enabled !== false && !t.archived) || t.id === hist.value?.templateId) ?? null, [allTemplates, hist.value?.templateId]);
-  const { data: assetList } = useLive("assets", fetchAssets);
+  const { data: assetList, error: assetError } = useAssets();
   const fontsReady = useFontsReady(brand.tokens);
 
   const [name, setName] = useState("");
@@ -133,8 +134,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
     const urls: Record<string, string> = {};
     const add = (id?: string | null) => {
       if (!id) return;
-      const meta = assetList?.find((a) => a.id === id);
-      urls[id] = localAssetUrl(id, "image.webp") ?? `${FILES}/library/${id}/image.webp${meta ? `?v=${encodeURIComponent(meta.updatedAt)}` : ""}`;
+      if (assetList || assetError) urls[id] = assetUrl(id, "image.webp");
     };
     add(value?.data.backgroundAssetId);
     add(value?.data.partnerLogo);
@@ -143,7 +143,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
       if (v && typeof v === "object" && "assetId" in v) add(v.assetId);
     }
     return urls;
-  }, [value?.data, assetList]);
+  }, [value?.data, assetList, assetError]);
   const images = useImageMap(imageUrls);
   const logos = useImageMap(useMemo(() => logoUrls(brand), [brand]));
   const assets = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, { id: a.id, name: a.name, status: a.status, category: a.category }])), [assetList]);

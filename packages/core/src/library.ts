@@ -58,6 +58,14 @@ export interface AssetMeta {
   bytes: number;
 }
 
+export function replacedAsset(previous: AssetMeta, image: AssetMeta): AssetMeta {
+  return {
+    ...previous, width: image.width, height: image.height, bytes: image.bytes,
+    original: image.original, dominant: image.dominant, hasAlpha: image.hasAlpha,
+    updatedAt: image.updatedAt, source: { ...previous.source, ...image.source },
+  };
+}
+
 export interface FormatItem {
   id: string;
   title: string;
