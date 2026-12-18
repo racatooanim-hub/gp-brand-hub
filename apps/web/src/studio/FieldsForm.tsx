@@ -1,3 +1,4 @@
+import { AssetImage } from "../components/AssetImage";
 import { useEffect, useState, type ReactNode } from "react";
 import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type LogoPos, type PostData, type Template, type TextValue } from "@gp/core";
 import { CLOUD, STATIC, assetUrl, translateReady, translateTexts } from "../api";
@@ -122,7 +123,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
               setPicker({ title: def.label, category: def.category ?? "3d", value: ref.assetId, onPick: (id) => { set({ assetId: id, scale: 1, dx: 0, dy: 0 }); setPicker(null); } })
             }
           >
-            {ref.assetId ? <img src={assetUrl(ref.assetId)} alt="" /> : <em>Выбрать</em>}
+            {ref.assetId ? <AssetImage id={ref.assetId} category={assetCats[ref.assetId]} /> : <em>Выбрать</em>}
           </button>
           <div className="asset-side">
             <strong>{ref.assetId ? assetNames[ref.assetId] ?? "Ассет не найден" : "Не выбрано"}</strong>
@@ -461,7 +462,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
               options={LOGO_MODES.map((m) => [m.id, m.title] as [LogoMode, string])}
               onChange={(v) => update((d) => ({ ...d, logoMode: v }), { separate: true })}
             />
-            <small className="ff-hint">{(data.logoMode ?? "inline") === "inline" ? "Лого в углу безопасной зоны (по умолчанию справа сверху), верх лого на уровне верха заголовка; текст стоит на месте при любом угле." : "Маленькое лого над заголовком в верхнем поле холста; текст стоит там же, где при режиме «Вписанное»."}</small>
+            <small className="ff-hint">{(data.logoMode ?? "inline") === "inline" ? "Сверху знак выровнен по заглавным буквам. Заголовок подбирает переносы с учётом места для логотипа." : "Маленькое лого в верхнем поле над заголовком."}</small>
           </div>
         )}
 

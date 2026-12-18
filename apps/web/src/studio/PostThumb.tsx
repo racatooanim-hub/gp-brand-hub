@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { FormatItem, PostData, Template } from "@gp/core";
-import { FILES, localAssetUrl } from "../api";
+import { useLive } from "../live";
+import type { AssetInfo, FormatItem, PostData, Template } from "@gp/core";
+import { FILES, fetchAssets, localAssetUrl } from "../api";
 import { useBrand } from "../context";
 import { drawPost, useDecorVersion, useImageMap } from "./browser";
 
@@ -29,7 +30,13 @@ const enqueue = (job: () => void) => {
   queue = queue.then(() => new Promise<void>((done) => setTimeout(() => { try { job(); } finally { done(); } }, 0)));
 };
 
+export function useThumbAssets() {
+  const { data } = useLive("assets", fetchAssets);
+  return useMemo(() => Object.fromEntries((data ?? []).map(a => [a.id, a])), [data]);
+}
+
 interface Props {
+  assets: Record<string, AssetInfo>;
   template: Template;
   data: PostData;
   logos: Record<string, HTMLImageElement | undefined>;
@@ -43,7 +50,7 @@ interface Props {
 }
 
 /** Готовый пост в квадрате: средняя иконка для списков черновиков и экспортов. */
-export function PostThumb({ template, data, logos, ready, size = 96, label, format: formatProp, width }: Props) {
+export function PostThumb({ assets, template, data, logos, ready, size = 96, label, format: formatProp, width }: Props) {
   const brand = useBrand();
   const decorVer = useDecorVersion();
   const ref = useRef<HTMLCanvasElement>(null);
@@ -73,12 +80,12 @@ export function PostThumb({ template, data, logos, ready, size = 96, label, form
       const scale = width
         ? (width * Math.max(1, Math.min(2, window.devicePixelRatio || 1))) / format.width!
         : (size * Math.max(2, Math.min(3, window.devicePixelRatio || 1))) / Math.max(format.width!, format.height!);
-      drawPost(ref.current, { brand: brand.tokens, template, format, lang: "ru", data, images, logos, assets: {}, scale, placeholders: false });
+      drawPost(ref.current, { brand: brand.tokens, template, format, lang: "ru", data, images, logos, assets, scale, placeholders: false });
     });
     return () => {
       alive = false;
     };
-  }, [visible, ready, loaded, logosLoaded, format, brand.tokens, template, data, images, logos, size, width, decorVer]);
+  }, [assets, visible, ready, loaded, logosLoaded, format, brand.tokens, template, data, images, logos, size, width, decorVer]);
 
   return (
     <span ref={box} className="post-thumb" style={{ width: boxW, height: boxH }}>

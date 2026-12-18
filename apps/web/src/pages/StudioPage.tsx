@@ -8,7 +8,7 @@ import { useToast } from "../toast";
 import { useConfirm } from "../confirm";
 import { logoUrls, useFontsReady, useImageMap } from "../studio/browser";
 import { PostCanvas } from "../studio/PostCanvas";
-import { PostThumb } from "../studio/PostThumb";
+import { PostThumb, useThumbAssets } from "../studio/PostThumb";
 import { StudioEditor } from "./StudioEditor";
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleString("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -63,6 +63,7 @@ function StudioHome() {
   const ask = useConfirm();
   const ready = useFontsReady(brand.tokens);
   const { data: templates, error } = useLive("templates", fetchTemplates);
+  const assets = useThumbAssets();
   const { data: drafts, reload: reloadDrafts } = useLive([], fetchDrafts);
   const { data: exports, reload: reloadExports } = useLive([], fetchExports);
   const [busy, setBusy] = useState(false);
@@ -142,7 +143,7 @@ function StudioHome() {
             {examples.map((d) => (
               <div key={d.id} className="example-card">
                 <a href={`#/studio/${d.id}`} className="thumb-link" title="Открыть пример">
-                  {tplById[d.templateId] ? <PostThumb template={tplById[d.templateId]} data={d.data} logos={logos} ready={ready} size={168} /> : <span className="post-thumb" />}
+                  {tplById[d.templateId] ? <PostThumb assets={assets} template={tplById[d.templateId]} data={d.data} logos={logos} ready={ready} size={168} /> : <span className="post-thumb" />}
                   <button
                     className="x-del"
                     title="Убрать из образцов"
@@ -182,7 +183,7 @@ function StudioHome() {
           {plain.map((d) => (
             <li key={d.id}>
               <a href={`#/studio/${d.id}`} className="thumb-link" tabIndex={-1} aria-hidden>
-                {tplById[d.templateId] ? <PostThumb template={tplById[d.templateId]} data={d.data} logos={logos} ready={ready} /> : <span className="post-thumb" />}
+                {tplById[d.templateId] ? <PostThumb assets={assets} template={tplById[d.templateId]} data={d.data} logos={logos} ready={ready} /> : <span className="post-thumb" />}
               </a>
               <a href={`#/studio/${d.id}`} className="row-main">
                 <strong>{d.name || (tplById[d.templateId] ? postTitle(tplById[d.templateId], d.data) : "Без названия")}</strong>
@@ -211,7 +212,7 @@ function StudioHome() {
           return (
             <li key={x.id}>
               {tplById[x.templateId] ? (
-                <PostThumb template={tplById[x.templateId]} data={x.data} logos={logos} ready={ready} />
+                <PostThumb assets={assets} template={tplById[x.templateId]} data={x.data} logos={logos} ready={ready} />
               ) : (
                 <div className="thumbs">
                   {thumbs.map((f) => <img key={f.name} src={`/files/exports/${x.id}/${encodeURIComponent(f.name)}`} alt="" loading="lazy" />)}

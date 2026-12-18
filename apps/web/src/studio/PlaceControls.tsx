@@ -76,8 +76,8 @@ export function PlaceRows({ v, patch, showColor, showFront }: { v: PlaceValue; p
     <>
       {v.slot ? (
         <div className="xrow-body">
-          <SlotGrid value={v.slot} onChange={(slot) => patch({ slot })} />
-          <small className="ff-hint">{DECOR_SLOT_TITLES[v.slot]}. Крайние места чуть уходят за край холста.</small>
+          <SlotGrid abstract={!!showColor} value={v.slot} onChange={(slot) => patch({ slot })} />
+          <small className="ff-hint">{DECOR_SLOT_TITLES[v.slot]}. {showColor && "Элемент остаётся в безопасной зоне даже при повороте."}</small>
         </div>
       ) : (
         <>

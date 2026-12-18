@@ -1,3 +1,4 @@
+import { safeRect } from "./template";
 import { isHex, luminance } from "../color";
 import type { BrandTokens } from "../tokens";
 import { colorWithAlpha, cardPath, drawContain, drawCover, opaqueBounds, containRect, drawCoverFocus, drawDefaultBackground, drawGlass, drawNoise, drawSheenSweep, screenKey, type Rect } from "./paint";
@@ -12,6 +13,7 @@ import {
   type DecorColor,
   type DecorItem,
   type DecorSlot,
+  slotPoint,
   type ExtraImage,
   type LogoPos,
   logoCornerOf,
@@ -257,6 +259,23 @@ function wrap(ctx: Ctx, text: string, maxW: number | ((lineIdx: number) => numbe
   return out;
 }
 
+function balanceTitle(ctx: Ctx, lines: string[], widths: number[]) {
+  const width = (line: string) => ctx.measureText(line).width;
+  for (let i = lines.length - 1; i > 0; i--) {
+    const pair = lines[i - 1] + " " + lines[i];
+    let best = Math.abs(width(lines[i - 1]) - width(lines[i]));
+    for (let at = pair.indexOf(" "); at >= 0; at = pair.indexOf(" ", at + 1)) {
+      const left = pair.slice(0, at), right = pair.slice(at + 1);
+      const a = width(left), b = width(right);
+      if (a > widths[i - 1]) break;
+      if (b > widths[i] || Math.abs(a - b) >= best) continue;
+      lines[i - 1] = left;
+      lines[i] = right;
+      best = Math.abs(a - b);
+    }
+  }
+}
+
 function inset(r: Rect, p: number): Rect {
   return { x: r.x + p, y: r.y + p, w: Math.max(0, r.w - p * 2), h: Math.max(0, r.h - p * 2) };
 }
@@ -266,10 +285,6 @@ const radiusOf = (brand: BrandTokens, r: "none" | "s" | "m" | "l" | "xl" | undef
 function place(box: Box, base: Rect): Rect {
   return { x: base.x + box.x * base.w, y: base.y + box.y * base.h, w: box.w * base.w, h: box.h * base.h };
 }
-
-const SLOT_POS: Record<DecorSlot, ["l" | "c" | "r", "t" | "m" | "b"]> = {
-  tl: ["l", "t"], tc: ["c", "t"], tr: ["r", "t"], ml: ["l", "m"], c: ["c", "m"], mr: ["r", "m"], bl: ["l", "b"], bc: ["c", "b"], br: ["r", "b"],
-};
 
 /** Кэш перекрашенных картинок: исходник → цвет → canvas. source-in заливает только непрозрачные пиксели. */
 const tintedCache = new WeakMap<object, Map<string, any>>();
@@ -296,16 +311,27 @@ function tinted(env: RenderEnv, img: any, color: string) {
   return c;
 }
 
-/** Прямоугольник картинки в слоте 3 на 3 (крайние слоты чуть уходят за край) или в свободной точке. */
-function placedRect(W: number, H: number, o: { slot?: DecorSlot; size: number; x?: number; y?: number; bleed?: number }, iw: number, ih: number): Rect {
+export function decorRect(area: Rect, slot: DecorSlot, width: number, height: number, degrees = 0): Rect {
+  const angle = degrees * Math.PI / 180;
+  const cos = Math.abs(Math.cos(angle)), sin = Math.abs(Math.sin(angle));
+  const bw = width * cos + height * sin;
+  const bh = width * sin + height * cos;
+  const k = Math.min(1, area.w / bw, area.h / bh);
+  const p = slotPoint(slot);
+  return {
+    x: area.x + (area.w - bw * k) * p.x + (bw - width) * k / 2,
+    y: area.y + (area.h - bh * k) * p.y + (bh - height) * k / 2,
+    w: width * k, h: height * k,
+  };
+}
+
+function placedRect(W: number, H: number, o: { slot?: DecorSlot; size: number; x?: number; y?: number; area?: Rect; rotate?: number }, iw: number, ih: number): Rect {
   const w = o.size * W;
   const h = (w * ih) / iw;
-  const bleed = o.bleed ?? 0.18;
   if (o.slot) {
-    const [col, row] = SLOT_POS[o.slot];
-    const x = col === "l" ? -bleed * w : col === "r" ? W - w + bleed * w : (W - w) / 2;
-    const y = row === "t" ? -bleed * h : row === "b" ? H - h + bleed * h : (H - h) / 2;
-    return { x, y, w, h };
+    if (o.area) return decorRect(o.area, o.slot, w, h, o.rotate);
+    const p = slotPoint(o.slot);
+    return { x: (W + 0.36 * w - w) * p.x - 0.18 * w, y: (H + 0.36 * h - h) * p.y - 0.18 * h, w, h };
   }
   return { x: (o.x ?? 0.5) * W - w / 2, y: (o.y ?? 0.5) * H - h / 2, w, h };
 }
@@ -321,24 +347,25 @@ function objFx(ctx: Ctx, r: Rect, o: { rotate?: number; flip?: boolean; opacity?
   return { x: -r.w / 2, y: -r.h / 2, w: r.w, h: r.h };
 }
 
-/** Картинка в слоте 3 на 3 (крайние слоты чуть уходят за край) или в свободной точке. Размер: ширина в долях холста. */
+/** Картинка в слоте или в свободной точке. Размер: ширина в долях холста. */
 function drawPlaced(
   ctx: Ctx,
   env: RenderEnv,
   img: any,
   W: number,
   H: number,
-  o: { slot?: DecorSlot; size: number; x?: number; y?: number; bleed?: number; rotate?: number; flip?: boolean; opacity?: number; color?: DecorColor },
+  o: { model?: boolean; slot?: DecorSlot; size: number; x?: number; y?: number; area?: Rect; rotate?: number; flip?: boolean; opacity?: number; color?: DecorColor },
 ) {
   if (o.color) img = tinted(env, img, DECOR_COLORS[o.color]);
   const b = opaqueBounds(env, img);
   const iw = b?.w ?? img.width ?? img.naturalWidth;
   const ih = b?.h ?? img.height ?? img.naturalHeight;
   if (!iw || !ih) return;
-  const r = placedRect(W, H, o, iw, ih);
+  const r = placedRect(W, H, o, o.model ? 1 : iw, o.model ? 1 : ih);
   ctx.save();
   const inner = objFx(ctx, r, o);
-  if (b) ctx.drawImage(img, b.x, b.y, b.w, b.h, inner.x, inner.y, inner.w, inner.h);
+  if (o.model) drawContain(ctx, img, inner, 1, 0, 0, "center", b);
+  else if (b) ctx.drawImage(img, b.x, b.y, b.w, b.h, inner.x, inner.y, inner.w, inner.h);
   else ctx.drawImage(img, inner.x, inner.y, inner.w, inner.h);
   ctx.restore();
 }
@@ -434,19 +461,20 @@ function drawObject(
 /** Абстракции набора и картинки поста одного слоя: набор первым, свои картинки поверх него */
 function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number, H: number, front: boolean, objects?: { list: PlacedObject[]; S: number; brand: BrandTokens }) {
   const { data, template } = input;
+  const area = safeRect(input.format);
   if (template.solidBg && !template.noDecor && data.decorOn !== false) {
     for (const it of (input.decor ?? []) as DecorItem[]) {
       const ov = data.decor?.[it.id];
       if (it.enabled === false || ov?.on === false) continue;
       if ((it.layer ?? "back") !== (front ? "front" : "back")) continue;
       const img = input.images[it.assetId];
-      if (img) drawPlaced(ctx, env, img, W, H, { slot: ov?.slot ?? it.slot, size: ov?.size ?? it.size, bleed: it.bleed, rotate: it.rotate, flip: it.flip, opacity: it.opacity, color: ov?.color ?? it.color });
+      if (img) drawPlaced(ctx, env, img, W, H, { slot: ov?.slot ?? it.slot, size: ov?.size ?? it.size, area, rotate: it.rotate, flip: it.flip, opacity: it.opacity, color: ov?.color ?? it.color });
     }
   }
   for (const ex of (data.extras ?? []) as ExtraImage[]) {
     if (!!ex.front !== front) continue;
     const img = input.images[ex.assetId];
-    if (img) drawPlaced(ctx, env, img, W, H, { slot: ex.slot, x: ex.x, y: ex.y, size: ex.size, rotate: ex.rotate, flip: ex.flip, opacity: ex.opacity, color: ex.color });
+    if (img) drawPlaced(ctx, env, img, W, H, { area: input.assets[ex.assetId]?.category === "abstract" ? area : undefined, model: input.assets[ex.assetId]?.category === "3d", slot: ex.slot, x: ex.x, y: ex.y, size: ex.size, rotate: ex.rotate, flip: ex.flip, opacity: ex.opacity, color: ex.color });
   }
   for (const p of objects?.list ?? []) {
     if (!!p.ref.front !== front || !p.img) continue;
@@ -457,11 +485,13 @@ function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number
     const ih = b?.h ?? img.height ?? img.naturalHeight;
     if (!iw || !ih) continue;
     const pl = p.ref.place!;
-    const r = placedRect(W, H, { slot: pl.mode === "slot" ? pl.slot : undefined, x: pl.x, y: pl.y, size: pl.size }, iw, ih);
+    const fDef = template.fields.find((f) => f.id === p.el.field);
+    const category = input.assets[p.ref.assetId ?? ""]?.category ?? fDef?.category;
+    const model = category === "3d";
+    const r = placedRect(W, H, { area: category === "abstract" ? area : undefined, rotate: p.ref.rotate, slot: pl.mode === "slot" ? pl.slot : undefined, x: pl.x, y: pl.y, size: pl.size }, model ? 1 : iw, model ? 1 : ih);
     const pRef = p.el.photoField ? assetRefOf(data, p.el.photoField) : null;
     const pImg = pRef?.assetId ? input.images[pRef.assetId] : undefined;
     const pDef = p.el.photoField ? template.fields.find((f) => f.id === p.el.photoField) : undefined;
-    const fDef = template.fields.find((f) => f.id === p.el.field);
     ctx.save();
     const inner = objFx(ctx, r, p.ref);
     drawObject(ctx, env, img, inner, {
@@ -678,6 +708,13 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       stackRects.push({ r: x.r, bottom: x.total > 0 ? Math.max(x.r.y, x.top + x.total) : x.r.y + x.r.h });
     }
   }
+  const wideVisual = (r: Rect) => {
+    if (!logoRect || !anchorEl || corner !== "br" || layoutClassOf(format) !== "wide") return r;
+    const title = place(textBoxOf(anchorEl), safe);
+    if (r.y < title.y + title.h || r.y + r.h <= logoRect.y - logoGap) return r;
+    const x = Math.max(safe.x, Math.min(r.x, logoRect.x - logoGap - r.w));
+    return { ...r, x, w: Math.min(r.w, Math.max(1, logoRect.x - logoGap - x)) };
+  };
   const storyFillRect = (r: Rect, anchor: "center" | "bottom" | "bottom-right" | undefined): Rect => {
     // Верх — фактический нижний край текста самого низкого блока выше объекта (+ зазор), низ — край холста
     let bound = safe.y;
@@ -735,7 +772,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         const def = fieldDef(el.field);
         const ref = assetRefOf(data, el.field);
         if (ref?.place) break; // place-режим: объект рисуется слоем картинок поста
-        const r0 = place(el.box, el.abs ? full : baseFor(el.parent));
+        const r0 = el.abs ? wideVisual(place(el.box, full)) : place(el.box, baseFor(el.parent));
         // Парение: покачивание вверх-вниз; в сторис объект заполняет свободное место под заголовком
         let r = ms?.float != null ? { ...r0, y: r0.y + ms.float * r0.h * 0.035 } : r0;
         if (isTall && el.storyFill !== false && !el.parent) r = storyFillRect(r, el.anchor);
@@ -852,7 +889,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       }
 
       case "image": {
-        let r = place(el.box, el.abs ? full : baseFor(el.parent));
+        let r = el.abs ? wideVisual(place(el.box, full)) : place(el.box, baseFor(el.parent));
         // Сторис: картинка заполняет безопасную зону по ширине и тянется вверх до заголовка
         if (isTall && el.storyFill !== false && !el.parent) {
           let bound = safe.y;
@@ -1095,7 +1132,7 @@ function drawStack(
     const asc = ctx.measureText("H").actualBoundingBoxAscent;
     return (e.lh * size - size) / 2 + size * 0.8 - (asc > 0 ? asc : size * 0.71);
   };
-  const measure = (f: number) => {
+  const measure = (f: number, column = true) => {
     const placed: Placed[] = [];
     let total = 0;
     let ok = true;
@@ -1115,7 +1152,9 @@ function drawStack(
         if (avoid && valign === "top") {
           const yy = top0 + total + li * lineH;
           const a = yy + (lineH - size) / 2;
-          if (a < avoid.y + avoid.h && a + size > avoid.y) {
+          const leftLogo = avoid.x + avoid.w / 2 <= box.x + box.w / 2;
+          const keepColumn = column && capAlign && leftLogo && avoid.y <= box.y && avoid.w < box.w * 0.4;
+          if (keepColumn || (a < avoid.y + avoid.h && a + size > avoid.y)) {
             if (avoid.x + avoid.w / 2 > box.x + box.w / 2) x1 = Math.min(x1, avoid.x);
             else x0 = Math.max(x0, avoid.x + avoid.w);
           }
@@ -1127,6 +1166,9 @@ function drawStack(
         return Math.max(1, sp.x1 - sp.x0);
       });
       const spans = lines.map((_, li) => spanOf(li));
+      if (capAlign && avoid && avoid.y <= box.y && e.field === "title" && !e.text.includes("\n") && lines.length > 1 && lines.length <= 5 && e.text.length <= 180) {
+        balanceTitle(ctx, lines, spans.map(sp => sp.x1 - sp.x0));
+      }
       // Когда шрифт уже на минимуме, строка, укороченная лого, не должна ломать лимит строк
       const extra = size <= e.minPx + 0.01 && spans.some((sp) => sp.x1 - sp.x0 < box.w - indent - 0.5) ? 1 : 0;
       if (e.maxLines && lines.length > e.maxLines + extra) ok = false;
@@ -1149,10 +1191,37 @@ function drawStack(
   };
 
   let f = 1;
+  let column = true;
   let result = measure(f);
   while (!result.ok && f > 0.05) {
     f *= 0.96;
-    result = measure(f);
+    if (column && f < 0.7 && capAlign && avoid && avoid.x < box.x && avoid.y <= box.y) {
+      column = false;
+      f = 1;
+    }
+    result = measure(f, column);
+  }
+  if (result.ok && capAlign && avoid && avoid.y <= box.y && entries.length === 1 && entries[0].field === "title" && !entries[0].text.includes("\n")) {
+    const score = (p: Placed) => {
+      setFont(ctx, p.entry, p.size, tracking);
+      const lengths = p.lines.map(l => ctx.measureText(l).width);
+      return Math.min(...lengths) / Math.max(1, ...lengths);
+    };
+    const first = result.placed[0];
+    const initial = score(first);
+    if (initial < 0.6 && first.lines.length >= 2) {
+      for (let k = 0.98; k >= 0.75; k -= 0.02) {
+        if (f * k < 0.7) break;
+        const candidate = measure(f * k, column);
+        const p = candidate.placed[0];
+        if (p.size === first.size) break;
+        if (candidate.ok && score(p) >= Math.max(0.65, initial + 0.15)) {
+          f *= k;
+          result = candidate;
+          break;
+        }
+      }
+    }
   }
   const { placed, total } = result;
   // Выравнивание по верху заглавных: блок сдвигается вверх на расстояние от верха строки до верха заглавных первой строки

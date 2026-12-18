@@ -1,9 +1,10 @@
+import { AssetImage, assetSize } from "../components/AssetImage";
 import { UploadCategory } from "../components/UploadCategory";
 import { Like } from "../components/Likes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ASSET_CATEGORIES, type AssetCategory, type AssetMeta } from "@gp/core";
-import { CLOUD, assetUrl, fetchAssets } from "../api";
+import { CLOUD, fetchAssets } from "../api";
 import { useLive } from "../live";
 import { useToast } from "../toast";
 import { useBrand } from "../context";
@@ -40,7 +41,7 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
     const active = inCat.filter((a) => a.status !== "archived");
     const text = q.trim().toLowerCase();
     const matchText = (a: AssetMeta) => !text || a.name.toLowerCase().includes(text);
-    const fits = (a: AssetMeta) => !formatIds.length || !a.formats.length || a.formats.some((f) => formatIds.includes(f));
+    const fits = (a: AssetMeta) => a.category === "3d" || !formatIds.length || !a.formats.length || a.formats.some((f) => formatIds.includes(f));
     const byText = active.filter(matchText);
     return {
       list: onlyFit ? byText.filter(fits) : byText,
@@ -112,11 +113,11 @@ export function AssetPicker({ title, category, formatIds, value, onPick, onClose
             <div className="like-wrap" key={a.id}>
               <button className={`asset-card ${a.id === value ? "picked" : ""}`} onClick={() => onPick(a.id)} title={a.name}>
                 <div className={`thumb ${a.hasAlpha ? "alpha" : ""}`}>
-                  <img src={assetUrl(a.id)} alt={a.name} loading="lazy" />
+                  <AssetImage id={a.id} category={a.category} alt={a.name} />
                 </div>
                 <div className="asset-info">
                   <strong>{a.name}</strong>
-                  <span className="muted">{a.width}×{a.height}</span>
+                  <span className="muted">{assetSize(a)}</span>
                 </div>
               </button>
               <Like kind="asset" id={a.id} />

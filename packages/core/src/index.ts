@@ -11,5 +11,5 @@ export * from "./render/snap";
 export * from "./generation";
 export * from "./render/shape";
 export * from "./render/motion";
-export { blobPalette, drawBlobsBackground, drawDefaultBackground, drawGlass, drawSheenSweep, type BackgroundStyle, type GlassKind, type GlassStyle, type GlassTone } from "./render/paint";
+export { MODEL_SIZE, modelSquare, blobPalette, drawBlobsBackground, drawDefaultBackground, drawGlass, drawSheenSweep, type BackgroundStyle, type GlassKind, type GlassStyle, type GlassTone } from "./render/paint";
 export * from "./logScale";

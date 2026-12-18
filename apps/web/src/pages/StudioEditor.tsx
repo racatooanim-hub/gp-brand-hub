@@ -1,6 +1,6 @@
 import { Like } from "../components/Likes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { safeRect, carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PostData, type Template } from "@gp/core";
+import { DECOR_AXIS, safeRect, carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PostData, type Template } from "@gp/core";
 import { CLOUD, FILES, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchAssets, fetchDraft, localAssetUrl, saveDraft } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
@@ -62,6 +62,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   const [fmtIds, setFmtIds] = useState<string[] | null>(null);
   const [viewLang, setViewLang] = useState<ViewLang>("ru");
   const [showExport, setShowExport] = useState(false);
+  const [decorGrid, setDecorGrid] = useState(false);
   const [guides, setGuides] = useState(false);
   const [big, setBig] = useState<{ format: FormatItem; lang: Lang } | null>(null);
   const [tileIssues, setTileIssues] = useState<Record<string, Issue[]>>({});
@@ -145,7 +146,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   }, [value?.data, assetList]);
   const images = useImageMap(imageUrls);
   const logos = useImageMap(useMemo(() => logoUrls(brand), [brand]));
-  const assets = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, { id: a.id, name: a.name, status: a.status }])), [assetList]);
+  const assets = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, { id: a.id, name: a.name, status: a.status, category: a.category }])), [assetList]);
   const assetNames = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, a.name])), [assetList]);
   const assetCats = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, a.category])), [assetList]);
 
@@ -301,6 +302,9 @@ export function StudioEditor({ draftId }: { draftId: string }) {
             <button className={guides ? "chip on" : "chip"} aria-pressed={guides} title={guides ? "Скрыть направляющие" : "Показать направляющие"} onClick={() => setGuides(!guides)}>
               Направляющие
             </button>
+            <button className={decorGrid ? "chip on" : "chip"} aria-pressed={decorGrid} title="Пять позиций по каждой оси внутри безопасной зоны. На экспорт не влияет." onClick={() => setDecorGrid(!decorGrid)}>
+              Сетка абстракций
+            </button>
             <div className="zoom-ctl" title="Масштаб превью на экране: на экспорт не влияет">
               <button className="btn ghost" onClick={() => setZoom(zoom - ZOOM_STEP)} disabled={zoom <= ZOOM_MIN} aria-label="Уменьшить превью">–</button>
               <input type="range" min={ZOOM_MIN} max={ZOOM_MAX} step={ZOOM_STEP} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} aria-label="Масштаб превью" />
@@ -357,6 +361,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
                         onIssues={(i) => onTileIssues(key, i)}
                       />
                       {guides && <Guides format={f} />}
+                      {decorGrid && <DecorGrid format={f} />}
                     </button>
                     <figcaption>
                       <strong>{f.title}</strong> · {l.toUpperCase()} <small className="muted">{f.width}×{f.height}</small>
@@ -378,6 +383,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
             <div className="guided-preview">
               <PostCanvas ready={fontsReady} args={{ ...base, format: big.format, lang: big.lang, scale: bigScale, placeholders: true }} label="Крупный предпросмотр" />
               {guides && <Guides format={big.format} />}
+              {decorGrid && <DecorGrid format={big.format} />}
             </div>
             <p className="muted center">{big.format.title} · {big.lang.toUpperCase()} · Esc, чтобы закрыть</p>
           </div>
@@ -413,6 +419,23 @@ function Guides({ format }: { format: FormatItem }) {
           <line y1={format.height! * p} y2={format.height! * p} x2="100%" vectorEffect="non-scaling-stroke" />
         </g>
       ))}
+    </svg>
+  );
+}
+
+function DecorGrid({ format }: { format: FormatItem }) {
+  const { x, y, w, h } = safeRect(format);
+  return (
+    <svg className="preview-guides" aria-hidden="true" viewBox={`0 0 ${format.width} ${format.height}`} preserveAspectRatio="none" stroke="#ffe388">
+      {DECOR_AXIS.map(p => (
+        <g key={p} strokeOpacity={p === 0 || p === 1 ? 0.9 : 0.55} strokeDasharray={p === 0 || p === 1 ? undefined : "3 4"}>
+          <line x1={x + p * w} x2={x + p * w} y1={y} y2={y + h} vectorEffect="non-scaling-stroke" />
+          <line y1={y + p * h} y2={y + p * h} x1={x} x2={x + w} vectorEffect="non-scaling-stroke" />
+        </g>
+      ))}
+      {DECOR_AXIS.map(row => DECOR_AXIS.map(col => (
+        <circle key={row + "-" + col} cx={x + col * w} cy={y + row * h} r={Math.min(w, h) * 0.009} fill="#ffe388" stroke="#302711" vectorEffect="non-scaling-stroke" />
+      )))}
     </svg>
   );
 }

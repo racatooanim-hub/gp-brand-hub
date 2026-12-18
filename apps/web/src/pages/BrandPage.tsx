@@ -494,7 +494,7 @@ function DecorSection() {
   const remove = (id: string) => commit(items.filter((i) => i.id !== id));
   const add = (assetId: string | null) => {
     setPicker(false);
-    if (assetId) commit([...items, { id: newDecorId(), assetId, slot: "tr", size: 0.5, layer: "back" }]);
+    if (assetId) commit([...items, { id: newDecorId(), assetId, slot: "bl", size: 0.32, layer: "back" }]);
   };
   const dnd = useDragReorder((from, to) => commit(moveInList(items, from, to)), designer);
 
@@ -502,7 +502,7 @@ function DecorSection() {
     <Section
       id="decor"
       title="Абстракции"
-      hint={brand.decor?.note ?? "Общий набор абстрактных элементов: они встают в одни и те же места во всех постах серии (сетка 3 на 3 по холсту). В посте каждый элемент можно выключить или сдвинуть."}
+      hint={brand.decor?.note ?? "Общий набор абстрактных элементов: они встают в одни и те же места во всех постах серии (сетка 5 × 5 внутри безопасной зоны). В посте каждый элемент можно выключить или сдвинуть."}
     >
       {items.length === 0 && <p className="placeholder">Пока пусто. Загрузите абстрактные элементы в «Ассеты» → «Абстрактные элементы» и добавьте их здесь{designer ? "" : " (нужен режим дизайнера)"}.</p>}
       {items.map((it, i) => {

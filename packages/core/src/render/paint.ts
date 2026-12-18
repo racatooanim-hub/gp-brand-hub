@@ -627,6 +627,7 @@ export interface Bounds {
   w: number;
   h: number;
 }
+export const MODEL_SIZE = 2048;
 const boundsCache = new WeakMap<object, Bounds | null>();
 export function opaqueBounds(env: { createCanvas(w: number, h: number): any }, img: any): Bounds | null {
   if (!img || typeof img !== "object") return null;
@@ -636,27 +637,30 @@ export function opaqueBounds(env: { createCanvas(w: number, h: number): any }, i
     const iw = img.width ?? img.naturalWidth;
     const ih = img.height ?? img.naturalHeight;
     if (iw && ih) {
-      const k = Math.min(1, 256 / Math.max(iw, ih));
+      const k = Math.min(1, 512 / Math.max(iw, ih));
       const sw = Math.max(1, Math.round(iw * k));
       const sh = Math.max(1, Math.round(ih * k));
       const cv = env.createCanvas(sw, sh);
       const cx = cv.getContext("2d");
       cx.drawImage(img, 0, 0, sw, sh);
       const d = cx.getImageData(0, 0, sw, sh).data;
+      let peak = 0;
+      for (let i = 3; i < d.length; i += 4) peak = Math.max(peak, d[i]);
+      const threshold = Math.min(48, peak * 0.2);
       let x0 = sw, y0 = sh, x1 = -1, y1 = -1;
       for (let y = 0; y < sh; y++)
         for (let x = 0; x < sw; x++)
-          if (d[(y * sw + x) * 4 + 3] > 16) {
+          if (d[(y * sw + x) * 4 + 3] > threshold) {
             if (x < x0) x0 = x;
             if (x > x1) x1 = x;
             if (y < y0) y0 = y;
             if (y > y1) y1 = y;
           }
       // Совсем пустая картинка или почти без полей: рисуем как есть
-      if (x1 >= x0 && y1 >= y0 && (x1 - x0 + 1 < sw * 0.97 || y1 - y0 + 1 < sh * 0.97)) {
-        const pad = 0.012 * Math.max(sw, sh);
+      if (x1 >= x0 && y1 >= y0 && (x0 || y0 || x1 < sw - 1 || y1 < sh - 1)) {
+        const pad = 1;
         const bx = Math.max(0, x0 - pad), by = Math.max(0, y0 - pad);
-        const bx1 = Math.min(sw, x1 + 1 + pad), by1 = Math.min(sh, y1 + 1);
+        const bx1 = Math.min(sw, x1 + 1 + pad), by1 = Math.min(sh, y1 + 1 + pad);
         out = { x: (bx / sw) * iw, y: (by / sh) * ih, w: ((bx1 - bx) / sw) * iw, h: ((by1 - by) / sh) * ih };
       }
     }
@@ -665,6 +669,14 @@ export function opaqueBounds(env: { createCanvas(w: number, h: number): any }, i
   }
   boundsCache.set(img, out);
   return out;
+}
+
+export function modelSquare(env: { createCanvas(w: number, h: number): any }, img: any, side = MODEL_SIZE) {
+  const canvas = env.createCanvas(side, side);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  drawContain(ctx, img, { x: 0, y: 0, w: side, h: side }, 1, 0, 0, "center", opaqueBounds(env, img));
+  return canvas;
 }
 
 /** Преобразование drawContain в числах: src-окно картинки (crop или вся) → dest-прямоугольник в рамке. */

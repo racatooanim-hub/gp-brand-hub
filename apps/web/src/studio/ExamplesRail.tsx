@@ -5,7 +5,7 @@ import { fetchDrafts } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
 import { logoUrls, useFontsReady, useImageMap } from "./browser";
-import { PostThumb } from "./PostThumb";
+import { PostThumb, useThumbAssets } from "./PostThumb";
 
 interface Props {
   /** Шаблон, чьи удачные посты показываем; для превью берётся именно он (в редакторе шаблона это несохранённая версия) */
@@ -28,6 +28,7 @@ export function ExamplesRail({ template, excludeId, format, limit, storageKey, t
   const brand = useBrand();
   const ready = useFontsReady(brand.tokens);
   const logos = useImageMap(useMemo(() => logoUrls(brand), [brand]));
+  const assets = useThumbAssets();
   const { data: drafts } = useLive("drafts", fetchDrafts);
   const key = `gp.rail.${storageKey}`;
   const [closed, setClosed] = useState(() => localStorage.getItem(key) === "1");
@@ -57,7 +58,7 @@ export function ExamplesRail({ template, excludeId, format, limit, storageKey, t
           {items.map((d) => (
             <div key={d.id} className="like-wrap">
               <a href={`#/studio/${d.id}`} className="rail-card" title="Открыть пример">
-                <PostThumb template={template} data={d.data} logos={logos} ready={ready} format={format} width={WIDTH} label={template.title} />
+                <PostThumb assets={assets} template={template} data={d.data} logos={logos} ready={ready} format={format} width={WIDTH} label={template.title} />
                 <strong>{template.title}</strong>
               </a>
               <Like kind="draft" id={d.id} />

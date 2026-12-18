@@ -1,3 +1,4 @@
+import { AssetImage, assetSize, downloadModel } from "../components/AssetImage";
 import { UploadCategory } from "../components/UploadCategory";
 import { Like } from "../components/Likes";
 import { useRef, useEffect, useMemo, useState } from "react";
@@ -144,7 +145,7 @@ export function AssetsPage() {
     return (assets ?? []).filter((a) => {
       if ((tab === "archived") !== (a.status === "archived")) return false;
       if (category && a.category !== category) return false;
-      if (format && !a.formats.includes(format)) return false;
+      if (format && a.category !== "3d" && !a.formats.includes(format)) return false;
       if (family && colorFamily(a.dominant) !== family) return false;
       if (needle && !a.name.toLowerCase().includes(needle)) return false;
       return true;
@@ -234,11 +235,11 @@ export function AssetsPage() {
             <div className="like-wrap" key={a.id}>
               <button className={`asset-card ${a.status}`} onClick={() => setOpenId(a.id)}>
                 <div className={`thumb ${a.hasAlpha ? "alpha" : ""}`}>
-                  <img src={assetUrl(a.id)} alt={a.name} loading="lazy" />
+                  <AssetImage id={a.id} category={a.category} alt={a.name} />
                 </div>
                 <div className="asset-info">
                   <strong title={a.name}>{a.name}</strong>
-                  <span className="muted">{catLabel(a.category)} · {a.width}×{a.height}</span>
+                  <span className="muted">{catLabel(a.category)} · {assetSize(a)}</span>
                 </div>
               </button>
               <Like kind="asset" id={a.id} />
@@ -294,7 +295,7 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
           <button className="btn ghost" onClick={onClose}>Закрыть</button>
         </header>
         <div className={`drawer-preview ${asset.hasAlpha ? "alpha" : ""}`}>
-          <img src={assetUrl(asset.id, "image.webp")} alt={asset.name} />
+          <AssetImage id={asset.id} category={asset.category} alt={asset.name} large />
         </div>
 
         <div className="row wrap">
@@ -327,7 +328,8 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
         </div>
 
         <dl className="info">
-          <dt>Размер</dt><dd>{asset.width} × {asset.height}, {(asset.bytes / 1024).toFixed(0)} КБ{asset.hasAlpha ? ", с прозрачностью" : ""}</dd>
+          {asset.category === "3d" && <><dt>В шаблоне</dt><dd>{assetSize(asset)} · без растяжения</dd></>}
+          <dt>Исходник</dt><dd>{asset.width} × {asset.height}, {(asset.bytes / 1024).toFixed(0)} КБ{asset.hasAlpha ? ", с прозрачностью" : ""}</dd>
           <dt>Цвет</dt><dd><i className="dot-inline" style={{ background: asset.dominant }} />{asset.dominant}</dd>
           <dt>Источник</dt><dd>{asset.source.type === "uploaded" ? "Загружен" : asset.source.type === "generated" ? "Сгенерирован" : "Из старого прототипа"}{asset.source.origin ? `: ${asset.source.origin}` : ""}</dd>
           {asset.source.model && <><dt>Модель</dt><dd>{asset.source.model}</dd></>}
@@ -338,7 +340,9 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
 
         <div className="row wrap">
           <a className="btn" href={assetUrl(asset.id, asset.original)} download>Скачать исходник</a>
-          <a className="btn" href={assetUrl(asset.id, "image.webp")} download>Скачать WebP</a>
+          {asset.category === "3d"
+            ? <button className="btn" onClick={() => downloadModel(asset).catch(e => toast(e.message, "error"))}>Скачать WebP {assetSize(asset)}</button>
+            : <a className="btn" href={assetUrl(asset.id, "image.webp")} download>Скачать WebP</a>}
           <button className="btn danger" onClick={remove}>Удалить</button>
         </div>
       </aside>

@@ -195,12 +195,25 @@ export const LOGO_POSITIONS: { id: LogoPos; title: string }[] = [
   { id: "br", title: "Снизу справа" },
 ];
 
-/** Места, где абстракции и картинки встают автоматически: сетка 3 на 3 по краям и центру холста */
-export type DecorSlot = "tl" | "tc" | "tr" | "ml" | "c" | "mr" | "bl" | "bc" | "br";
-export const DECOR_SLOTS: DecorSlot[] = ["tl", "tc", "tr", "ml", "c", "mr", "bl", "bc", "br"];
-export const DECOR_SLOT_TITLES: Record<DecorSlot, string> = {
-  tl: "Верх слева", tc: "Верх по центру", tr: "Верх справа", ml: "Слева", c: "Центр", mr: "Справа", bl: "Низ слева", bc: "Низ по центру", br: "Низ справа",
-};
+export const DECOR_SLOTS = [
+  "tl", "t25", "tc", "t75", "tr",
+  "u25l", "u25x25", "u25c", "u25x75", "u25r",
+  "ml", "m25", "c", "m75", "mr",
+  "d75l", "d75x25", "d75c", "d75x75", "d75r",
+  "bl", "b25", "bc", "b75", "br",
+] as const;
+export type DecorSlot = typeof DECOR_SLOTS[number];
+export const BASIC_SLOTS: DecorSlot[] = ["tl", "tc", "tr", "ml", "c", "mr", "bl", "bc", "br"];
+export const DECOR_AXIS = [0, 0.25, 0.5, 0.75, 1] as const;
+export function slotPoint(slot: DecorSlot) {
+  const idx = DECOR_SLOTS.indexOf(slot);
+  const i = idx < 0 ? 12 : idx;
+  return { x: DECOR_AXIS[i % 5], y: DECOR_AXIS[Math.floor(i / 5)] };
+}
+export const DECOR_SLOT_TITLES = Object.fromEntries(DECOR_SLOTS.map((s, i) => [
+  s, s === "c" ? "Центр" : ["Верх", "Выше центра", "Середина", "Ниже центра", "Низ"][Math.floor(i / 5)]
+    + " · " + ["слева", "левее центра", "по центру", "правее центра", "справа"][i % 5],
+])) as Record<DecorSlot, string>;
 
 /** Перекраска одноцветной абстракции при отрисовке. Без цвета рисуется как есть. */
 export type DecorColor = "green" | "white" | "dark";
@@ -218,7 +231,7 @@ export interface DecorItem {
   layer?: "back" | "front";
   flip?: boolean;
   rotate?: number;
-  /** Какая доля элемента выходит за край холста у крайних слотов (по умолчанию 0.18) */
+  /** Устаревший параметр старых наборов, не влияет на сетку абстракций. */
   bleed?: number;
   enabled?: boolean;
 }
@@ -277,6 +290,7 @@ export interface RenderEnv {
 export type ImageLike = any;
 
 export interface AssetInfo {
+  category?: string;
   id: string;
   name: string;
   status: string;

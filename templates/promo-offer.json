@@ -52,8 +52,7 @@
     "square",
     "portrait",
     "story",
-    "wide",
-    "slide"
+    "wide"
   ],
   "alignOptions": [
     "left"
@@ -376,13 +375,13 @@
           "box": {
             "x": 0,
             "y": 0,
-            "w": 0.46,
+            "w": 0.51,
             "h": 0.49
           },
           "noLogoBox": {
             "x": 0,
             "y": 0,
-            "w": 0.46,
+            "w": 0.51,
             "h": 0.49
           },
           "valign": "top",
@@ -393,7 +392,7 @@
               "role": "display",
               "weight": 700,
               "size": {
-                "max": 0.05,
+                "max": 0.067,
                 "min": 0.03
               },
               "color": "text",

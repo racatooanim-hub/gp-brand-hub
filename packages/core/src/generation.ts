@@ -94,7 +94,8 @@ export interface BuildPromptInput {
 export function buildPrompt(i: BuildPromptInput): BuiltPrompt {
   const missing: string[] = [];
   const subject = i.subject.trim() || i.prompt.defaultSubject?.trim() || "";
-  const hint = i.core.formatHints[i.layoutClass] ?? i.core.formatHints.square ?? "";
+  const flat = i.prompt.purpose === "abstract";
+  const hint = flat ? "" : i.core.formatHints[i.layoutClass] ?? i.core.formatHints.square ?? "";
   const vars: Record<string, string> = {
     ...brandVars(i.brand),
     subject,
@@ -102,7 +103,7 @@ export function buildPrompt(i: BuildPromptInput): BuiltPrompt {
     refs_count: String(i.refsCount ?? 0),
   };
   const parts: PromptPart[] = [];
-  parts.push({ label: "Стилевое ядро", text: interpolate(i.core.text, vars, missing) });
+  if (!flat) parts.push({ label: "Стилевое ядро", text: interpolate(i.core.text, vars, missing) });
 
   let body = i.prompt.text;
   if (!/\{subject\}/.test(body) && subject) body += " {subject}";

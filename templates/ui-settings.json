@@ -40,8 +40,7 @@
     "square",
     "portrait",
     "story",
-    "wide",
-    "slide"
+    "wide"
   ],
   "alignOptions": [
     "left"
@@ -244,10 +243,10 @@
           "field": "screenshot",
           "frameField": "frame",
           "box": {
-            "x": 0.5,
-            "y": 0.26,
-            "w": 0.44,
-            "h": 0.62
+            "x": 0.405,
+            "y": 0.46,
+            "w": 0.5325,
+            "h": 0.45
           },
           "abs": true,
           "radius": "l"
@@ -257,14 +256,14 @@
           "box": {
             "x": 0,
             "y": 0,
-            "w": 0.46,
-            "h": 0.76
+            "w": 0.855,
+            "h": 0.405
           },
           "noLogoBox": {
             "x": 0,
             "y": 0,
-            "w": 0.46,
-            "h": 0.76
+            "w": 0.855,
+            "h": 0.405
           },
           "valign": "top",
           "gap": 0.01,
@@ -274,7 +273,7 @@
               "role": "display",
               "weight": 700,
               "size": {
-                "max": 0.062,
+                "max": 0.082,
                 "min": 0.03
               },
               "color": "text",

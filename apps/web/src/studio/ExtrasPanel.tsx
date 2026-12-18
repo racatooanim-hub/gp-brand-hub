@@ -1,3 +1,4 @@
+import { AssetImage } from "../components/AssetImage";
 import { useState } from "react";
 import { type DecorColor, type DecorSlot, type ExtraImage, type PostData, type Template } from "@gp/core";
 import { assetUrl } from "../api";
@@ -100,7 +101,7 @@ export function ExtrasPanel({ data, update, formatIds, assetNames, assetCats }: 
         extras: [
           ...(d.extras ?? []),
           category === "abstract"
-            ? { id: newId(), assetId, slot: "tr" as DecorSlot, x: 0.5, y: 0.5, size: 0.5 }
+            ? { id: newId(), assetId, slot: "bl" as DecorSlot, x: 0.5, y: 0.5, size: 0.32 }
             : { id: newId(), assetId, x: 0.5, y: 0.7, size: 0.6, front: true },
         ],
       }),
@@ -111,7 +112,7 @@ export function ExtrasPanel({ data, update, formatIds, assetNames, assetCats }: 
       {extras.map((ex) => (
         <div key={ex.id} className="xrow">
           <div className="xrow-head">
-            <img src={assetUrl(ex.assetId)} alt="" />
+            <AssetImage id={ex.assetId} category={assetCats[ex.assetId]} />
             <strong>{assetNames[ex.assetId] ?? "Картинка"}</strong>
             <button className="btn ghost small" onClick={() => remove(ex.id)}>
               Убрать

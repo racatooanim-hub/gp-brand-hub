@@ -198,14 +198,18 @@ describe("logoMode: текст стоит на месте при переклю�
           const tag = `${t.id}/${fid}/${c}`;
           const s = formats.find((f) => f.id === fid)!.safe!;
           const ctr = centeredTitle(t, fid, c);
-          const ref = textTop(render(t, fid, blankLogos(), {}, c).canvas, s.left, undefined, ctr);
-          expect(textTop(render(t, fid, blankLogos(), {}, c).canvas, s.left, ctr ? undefined : Math.round(0.05 * formats.find((f) => f.id === fid)!.width!), ctr), tag).toBeGreaterThanOrEqual(s.top - (ctr ? 8 : 2));
+          const capWindow = ctr ? undefined : Math.round(0.05 * formats.find((f) => f.id === fid)!.width!);
+          const ref = textTop(render(t, fid, blankLogos(), {}, c).canvas, s.left, capWindow, ctr);
+          expect(ref, tag).toBeGreaterThanOrEqual(s.top - (ctr ? 8 : 2));
+          const tops = new Map<LogoPos, number>();
           for (const mode of ["inline", "hang"] as LogoMode[]) {
             for (const pos of CORNERS) {
               // при левых углах первая строка начинается правее лого и в окне другие буквы: верх ловит выносные элементы (до 8 px)
-              const top = textTop(render(t, fid, blankLogos(), { logoMode: mode, logoPos: pos }, c).canvas, s.left, undefined, ctr);
+              const top = textTop(render(t, fid, blankLogos(), { logoMode: mode, logoPos: pos }, c).canvas, s.left, pos === "tl" ? undefined : capWindow, ctr);
               if (pos === "tl" || ctr) expect(Math.abs(top - ref), `${tag}/${mode}/${pos}`).toBeLessThanOrEqual(8);
-              else expect(top, `${tag}/${mode}/${pos}`).toBe(ref);
+              else expect(Math.abs(top - s.top), `${tag}/${mode}/${pos}`).toBeLessThanOrEqual(2);
+              if (mode === "inline") tops.set(pos, top);
+              else if (pos !== "tl") expect(top, tag).toBe(tops.get(pos));
             }
           }
           for (const pos of ["tl", "tr"] as LogoPos[]) {
@@ -246,4 +250,39 @@ describe("logoMode: лого в любом углу у границ безопа
       });
     }
   }
+});
+
+it("гайд: две строки без одинокого акцента при обоих верхних углах, крупный заголовок 16:9", () => {
+  const t = templates.find(t => t.id === "guide-doc")!;
+  expect(t.formats).toContain("wide");
+  expect(t.formats).not.toContain("slide");
+  for (const fid of ["square", "wide"]) {
+    for (const logoPos of ["tl", "tr"] as const) {
+      const { canvas, format } = render(t, fid, blankLogos(), { logoPos });
+      const d = px(canvas);
+      const bg = [d[0], d[1], d[2]];
+      const rows: { top: number; bottom: number; left: number; right: number }[] = [];
+      for (let y = 0; y < format.height! * 0.4; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+          if (!isInk(d, (y * canvas.width + x) * 4, bg)) continue;
+          let row = rows[rows.length - 1];
+          if (!row || row.bottom + 5 < y) rows.push(row = { top: y, bottom: y, left: x, right: x });
+          row.bottom = y;
+          row.left = Math.min(row.left, x);
+          row.right = Math.max(row.right, x);
+        }
+      }
+      expect(rows, fid + logoPos).toHaveLength(2);
+      expect(Math.abs(rows[0].left - rows[1].left)).toBeLessThan(12);
+      for (const row of rows) expect(row.right - row.left).toBeGreaterThan(canvas.width * 0.52);
+    }
+  }
+});
+
+it("в широком гайде нижний правый угол свободен от модели", () => {
+  const t = templates.find(t => t.id === "guide-doc")!;
+  const over = { logoPos: "br" as const };
+  const box = markBox(render(t, "wide", markLogos(), over).canvas)!;
+  const { canvas } = render(t, "wide", blankLogos(), over);
+  expect(inkIn(canvas, { ...box, x0: box.x0 - 20 })).toBeNull();
 });

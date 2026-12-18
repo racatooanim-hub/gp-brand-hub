@@ -1,0 +1,15 @@
+{
+  "id": "object-accents",
+  "title": "Линейные акценты для 3D-объектов",
+  "purpose": "abstract",
+  "models": [
+    "openai",
+    "gemini"
+  ],
+  "transparent": true,
+  "version": 1,
+  "text": "Create ONE isolated flat graphic accent for a GamePush product post. Motif — {subject} It will sit behind a silver 3D object. Draw only the accent, leaving an open side facing the object. If a reference is supplied, use its perspective and corner radii as a guide, omit the object itself. Use 2–3 parallel paths with consistent 12 px strokes, rounded caps, generous 44 px gaps and smooth tangent bends. Use exactly one solid color #1FDB01. Keep the silhouette simple and legible at thumbnail size. Transparent 2048 × 2048 PNG, entire motif centered with at least 8% clear margins. No panels, gradients, shadows, glow, bevels, texture, letters, logos, arrows, checkerboard or contact sheet.",
+  "defaultSubject": "Two shallow parallel elliptical arcs that follow the underside of an isometric hub, open at the upper right. One shorter echo arc ends before the bend.",
+  "notes": "Генерируйте по одному элементу. Варианты для поля «Сюжет» — дуги под основанием хаба, две дорожки с плавным разветвлением для коннектора, открытый скруглённый угол для рамки, короткая изометрическая ступень для стопки модулей или три расходящихся штриха для награды. В студии начните с 25–35% под объектом и поверните открытой стороной к модели.",
+  "rating": null
+}
