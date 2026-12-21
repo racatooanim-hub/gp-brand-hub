@@ -1,0 +1,27 @@
+{
+  "id": "hnw-bg-17",
+  "name": "Новый год 17 · Морозные узоры",
+  "category": "backgrounds",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон",
+    "минимализм"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T12:26:32.760Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-17.svg"
+  },
+  "original": "original.svg",
+  "hasAlpha": false,
+  "dominant": "#111311",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 3385,
+  "updatedAt": "2026-12-21T12:27:09.269Z"
+}

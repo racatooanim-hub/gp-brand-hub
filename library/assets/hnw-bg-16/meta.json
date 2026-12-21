@@ -1,0 +1,27 @@
+{
+  "id": "hnw-bg-16",
+  "name": "Новый год 16 · Зимний лес",
+  "category": "backgrounds",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон",
+    "минимализм"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T12:26:30.787Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-16.svg"
+  },
+  "original": "original.svg",
+  "hasAlpha": false,
+  "dominant": "#111311",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 1402,
+  "updatedAt": "2026-12-21T12:27:07.732Z"
+}

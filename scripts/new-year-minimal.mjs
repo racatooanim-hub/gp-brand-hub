@@ -1,3 +1,4 @@
+import { largeDesigns } from "./winter-large.mjs";
 import fs from "node:fs/promises";
 import { renderVector } from "./vector-assets.mjs";
 
@@ -47,6 +48,7 @@ const designs = [
   ["Плавный подъём", p => step(p,true)],
   ["Диагональ", slope],
   ["Орбита", orbit],
+  ...largeDesigns,
 ];
 
 for (const [i,[title,design]] of designs.entries()) {
@@ -56,7 +58,8 @@ for (const [i,[title,design]] of designs.entries()) {
   const old = await fs.readFile(dir+"/meta.json","utf8").then(JSON.parse).catch(err => {
     if (err.code !== "ENOENT") throw err;
   });
-  const svg = p => `<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048">
+  const size = i < 5 ? 2048 : 3072;
+  const svg = p => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 2048 2048">
 <rect width="2048" height="2048" fill="${p.base}"/>
 ${design(p)}
 </svg>\n`;
