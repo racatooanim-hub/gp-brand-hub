@@ -1,3 +1,4 @@
+import { FeedPreview } from "../studio/FeedPreview";
 import { useAssets } from "../context";
 import { Like } from "../components/Likes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -65,6 +66,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   const [showExport, setShowExport] = useState(false);
   const [decorGrid, setDecorGrid] = useState(false);
   const [guides, setGuides] = useState(false);
+  const [feed, setFeed] = useState<{format: FormatItem; lang: Lang} | null>(null);
   const [big, setBig] = useState<{ format: FormatItem; lang: Lang } | null>(null);
   const [tileIssues, setTileIssues] = useState<Record<string, Issue[]>>({});
   const [zoom, setZoom] = useTileZoom();
@@ -366,6 +368,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
                     <figcaption>
                       <strong>{f.title}</strong> · {l.toUpperCase()} <small className="muted">{f.width}×{f.height}</small>
                       {n > 0 && <span className={`badge ${bad ? "bad" : "warn"}`}>{n}</span>}
+                      <button className="chip" style={{marginLeft:8}} onClick={() => setFeed({format:f, lang:l})}>В ленте</button>
                     </figcaption>
                   </figure>
                 );
@@ -377,6 +380,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
         <ExamplesRail template={template} excludeId={draftId} limit={8} storageKey="studio" />
       </div>
 
+      {feed && <FeedPreview ready={fontsReady} args={{...base,...feed,scale:1,placeholders:false}} close={() => setFeed(null)} />}
       {big && (
         <div className="modal-backdrop lightbox" onMouseDown={() => setBig(null)}>
           <div onMouseDown={(e) => e.stopPropagation()}>

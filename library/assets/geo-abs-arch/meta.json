@@ -1,0 +1,25 @@
+{
+  "id": "geo-abs-arch",
+  "name": "Геометрия · Арка",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "Геометрия",
+    "фигура"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T07:20:53.230Z",
+  "updatedAt": "2026-12-21T07:20:53.230Z",
+  "source": {
+    "type": "generated",
+    "origin": "geo-abs-arch.svg"
+  },
+  "original": "original.svg",
+  "width": 1360,
+  "height": 2048,
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "bytes": 172
+}

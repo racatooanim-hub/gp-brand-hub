@@ -1,3 +1,5 @@
+import { pipeline } from "../../pipeline";
+import type { PipelineTask } from "@gp/core";
 // Черновики и история экспорта: docs kind="draft"/"export".
 // Файлы экспорта лежат в D1 exports/<id>/<имя>; ZIP собирается fflate.
 import { Hono } from "hono";
@@ -9,6 +11,19 @@ import { fileStore, getDoc, putDoc, delDoc, listDocs, type Env } from "./store";
 type Ctx = { Bindings: Env; Variables: { user: string } };
 
 export const studio = new Hono<Ctx>();
+
+studio.route("/pipeline", pipeline<Env>(env => ({
+  list: () => listDocs<PipelineTask>(env, "pipeline"),
+  get: id => getDoc<PipelineTask>(env, "pipeline", id),
+  isExample: async id => (await getDoc<{data:{example?:boolean}}>(env, "draft", id))?.data?.example === true,
+  save: async (task, revision) => {
+    const data = JSON.stringify(task);
+    const stmt = revision
+      ? env.DB.prepare("UPDATE docs SET data=?, updated_at=? WHERE kind='pipeline' AND id=? AND json_extract(data,'$.revision')=?").bind(data, Date.now(), task.id, revision)
+      : env.DB.prepare("INSERT INTO docs(kind,id,data,updated_at) VALUES('pipeline',?,?,?)").bind(task.id, data, Date.now());
+    return (await stmt.run()).meta.changes === 1;
+  },
+})));
 
 const newId = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 const cleanName = (s: string) => s.replace(/[\\/:*?"<>|]/g, "-").slice(0, 80) || "file";

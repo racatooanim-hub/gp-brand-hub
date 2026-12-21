@@ -1,3 +1,5 @@
+import { pipeline } from "../../pipeline";
+import { emit } from "./events";
 import fs from "node:fs";
 import path from "node:path";
 import { Hono } from "hono";
@@ -7,6 +9,21 @@ import { db, drafts, exportsTable, newId, type ExportFile } from "./db";
 import { logChange } from "./changelog";
 
 export const studio = new Hono();
+
+db.exec("CREATE TABLE IF NOT EXISTS pipeline (id TEXT PRIMARY KEY, data TEXT NOT NULL)");
+studio.route("/pipeline", pipeline(() => ({
+  list: async () => db.prepare("SELECT data FROM pipeline").all().map(row => JSON.parse(String(row.data))),
+  get: async id => JSON.parse(String(db.prepare("SELECT data FROM pipeline WHERE id=?").get(id)?.data ?? "null")),
+  isExample: async id => (drafts.get(id)?.data as {example?: boolean})?.example === true,
+  save: async (task, revision) => {
+    const data = JSON.stringify(task);
+    const result = revision
+      ? db.prepare("UPDATE pipeline SET data=? WHERE id=? AND json_extract(data,'$.revision')=?").run(data, task.id, revision)
+      : db.prepare("INSERT INTO pipeline(id,data) VALUES(?,?)").run(task.id, data);
+    if (result.changes) emit("pipeline");
+    return !!result.changes;
+  },
+})));
 
 // ── Черновики ─────────────────────────────────────────────────────────────────
 studio.get("/likes", async (c) => c.json(db.prepare("SELECT id FROM likes").all().map((row) => row.id)));

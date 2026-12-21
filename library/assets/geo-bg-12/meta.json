@@ -1,0 +1,25 @@
+{
+  "id": "geo-bg-12",
+  "name": "Геометрия 12 · Вырез · светлый",
+  "category": "backgrounds",
+  "status": "approved",
+  "tags": [
+    "Геометрия",
+    "светлый"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T07:20:43.801Z",
+  "updatedAt": "2026-12-21T07:20:43.801Z",
+  "source": {
+    "type": "generated",
+    "origin": "geo-bg-12.svg"
+  },
+  "original": "original.svg",
+  "width": 3072,
+  "height": 3072,
+  "hasAlpha": false,
+  "dominant": "#f2f3ed",
+  "bytes": 573
+}

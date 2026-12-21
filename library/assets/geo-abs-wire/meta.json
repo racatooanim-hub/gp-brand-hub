@@ -1,0 +1,25 @@
+{
+  "id": "geo-abs-wire",
+  "name": "Геометрия · Двойной маршрут",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "Геометрия",
+    "фигура"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T07:20:49.828Z",
+  "updatedAt": "2026-12-21T07:20:49.828Z",
+  "source": {
+    "type": "generated",
+    "origin": "geo-abs-wire.svg"
+  },
+  "original": "original.svg",
+  "width": 2048,
+  "height": 737,
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "bytes": 475
+}

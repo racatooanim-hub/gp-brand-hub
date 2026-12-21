@@ -1,0 +1,25 @@
+{
+  "id": "geo-bg-14",
+  "name": "Геометрия 14 · Сияние · тёмный",
+  "category": "backgrounds",
+  "status": "approved",
+  "tags": [
+    "Геометрия",
+    "тёмный"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T07:20:48.529Z",
+  "updatedAt": "2026-12-21T07:20:48.529Z",
+  "source": {
+    "type": "generated",
+    "origin": "geo-bg-14.svg"
+  },
+  "original": "original.svg",
+  "width": 3072,
+  "height": 3072,
+  "hasAlpha": false,
+  "dominant": "#111311",
+  "bytes": 761
+}

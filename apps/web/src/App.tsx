@@ -1,3 +1,4 @@
+import { PipelinePage } from "./pages/PipelinePage";
 import { useEffect, useState } from "react";
 import { CLOUD, STATIC, assetUrl, brandFileUrl, fetchAssets, fetchBrand, sessionLogout } from "./api";
 import { resetStatic } from "./static/mock";
@@ -18,6 +19,7 @@ const NAV = [
   { id: "brand", label: "Бренд" },
   { id: "assets", label: "Ассеты" },
   { id: "prompts", label: "Промпты" },
+  ...(!STATIC ? [{ id: "pipeline", label: "Пайплан" }] : []),
   { id: "studio", label: "Студия постов" },
   { id: "templates", label: "Шаблоны" },
 ] as const;
@@ -116,7 +118,7 @@ export function App() {
             </div>
           </aside>
           <main className={`main ${(route === "studio" || route === "templates") && sub && sub !== "formats" ? "full" : ""}`}>
-            {route === "assets" ? <AssetsPage /> : route === "studio" ? <StudioPage draftId={sub || undefined} /> : route === "prompts" ? <PromptsPage /> : route === "templates" ? <TemplatesPage sub={sub} /> : <BrandPage />}
+            {route === "pipeline" && !STATIC ? <PipelinePage /> : route === "assets" ? <AssetsPage /> : route === "studio" ? <StudioPage draftId={sub || undefined} /> : route === "prompts" ? <PromptsPage /> : route === "templates" ? <TemplatesPage sub={sub} /> : <BrandPage />}
           </main>
         </div>
       </DesignerCtx.Provider>

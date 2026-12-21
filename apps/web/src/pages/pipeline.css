@@ -1,0 +1,16 @@
+.pipeline form,.pipeline article,.pipeline-columns section,.pipeline-empty,.pipeline-sample{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:18px}
+.pipeline form{display:grid;gap:12px;margin:12px 0 24px}.pipeline form label{font-weight:700}.pipeline form .row,.pipeline-picker footer{justify-content:space-between}
+.pipeline textarea{width:100%;font:inherit;padding:14px;resize:vertical;color:inherit;background:var(--glass);border:1px solid var(--line);border-radius:10px}
+.pipeline-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.pipeline-columns h2{display:flex;align-items:center;gap:10px;font-size:19px;margin:0}.pipeline h2 small{color:var(--lime);font:600 13px monospace}
+.pipeline h2 span{margin-left:auto;background:var(--glass-2);border-radius:24px;padding:4px 10px;font-size:13px}
+.pipeline p{line-height:1.55}.pipeline-columns section>p{min-height:3.1em;font-size:14px}.pipeline article{margin-top:12px}.pipeline article p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}
+.pipeline .row{gap:8px}.pipeline a{color:inherit}.pipeline-empty{border-style:dashed;text-align:center;opacity:.7;background:none}
+.pipeline-picker,.feed-dialog{color:var(--c-text);background:var(--c-bg,#161a14);border:1px solid var(--line);border-radius:20px;padding:24px;width:min(560px,94vw);margin:auto}
+.pipeline-picker::backdrop,.feed-dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}
+.pipeline-picker>div{max-height:52vh;overflow:auto}.pipeline-picker footer{margin-top:16px}
+.pipeline-sample{display:flex;align-items:center;gap:16px;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer;margin-bottom:10px;overflow-wrap:anywhere;padding:10px}
+.pipeline-sample:hover{border-color:var(--lime)}.pipeline-sample>span:first-child{flex-shrink:0}
+@media(max-width:1050px){.pipeline-columns{grid-template-columns:1fr}.pipeline-columns section>p{min-height:0}}
+
+.feed-dialog[open]{display:grid;gap:14px;width:min(470px,94vw);max-height:95vh}

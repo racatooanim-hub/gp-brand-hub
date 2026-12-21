@@ -2,7 +2,7 @@ import path from "node:path";
 import chokidar from "chokidar";
 import { DIRS, ROOT } from "./config";
 
-export type Topic = "brand" | "assets" | "templates" | "prompts" | "motion";
+export type Topic = "brand" | "assets" | "templates" | "prompts" | "motion" | "pipeline";
 
 type Listener = (topic: Topic, file: string) => void;
 const listeners = new Set<Listener>();

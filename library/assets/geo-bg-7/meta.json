@@ -1,0 +1,25 @@
+{
+  "id": "geo-bg-7",
+  "name": "Геометрия 7 · Арка · тёмный",
+  "category": "backgrounds",
+  "status": "approved",
+  "tags": [
+    "Геометрия",
+    "тёмный"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T07:20:40.642Z",
+  "updatedAt": "2026-12-21T07:20:40.642Z",
+  "source": {
+    "type": "generated",
+    "origin": "geo-bg-7.svg"
+  },
+  "original": "original.svg",
+  "width": 3072,
+  "height": 3072,
+  "hasAlpha": false,
+  "dominant": "#111311",
+  "bytes": 436
+}

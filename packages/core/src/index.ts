@@ -13,3 +13,12 @@ export * from "./render/shape";
 export * from "./render/motion";
 export { MODEL_SIZE, modelSquare, blobPalette, drawBlobsBackground, drawDefaultBackground, drawGlass, drawSheenSweep, type BackgroundStyle, type GlassKind, type GlassStyle, type GlassTone } from "./render/paint";
 export * from "./logScale";
+
+export interface PipelineTask {
+  id: string;
+  text: string;
+  created: number;
+  stage: "new" | "ready" | "done";
+  example: string | null;
+  revision: number;
+}

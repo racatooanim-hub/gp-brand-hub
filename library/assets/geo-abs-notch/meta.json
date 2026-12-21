@@ -1,0 +1,25 @@
+{
+  "id": "geo-abs-notch",
+  "name": "Геометрия · Вырез",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "Геометрия",
+    "фигура"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T07:20:54.013Z",
+  "updatedAt": "2026-12-21T07:20:54.013Z",
+  "source": {
+    "type": "generated",
+    "origin": "geo-abs-notch.svg"
+  },
+  "original": "original.svg",
+  "width": 1527,
+  "height": 2048,
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "bytes": 170
+}
