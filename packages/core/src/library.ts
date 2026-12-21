@@ -45,6 +45,7 @@ export function backgroundFile(native: BackgroundTheme | undefined, target: stri
 
 export interface AssetMeta {
   nativeTheme?: BackgroundTheme;
+  logoPlacement?: { scale: number; dx: number; dy: number };
   id: string;
   name: string;
   category: AssetCategory;
@@ -69,7 +70,7 @@ export interface AssetMeta {
 
 export function replacedAsset(previous: AssetMeta, image: AssetMeta): AssetMeta {
   return {
-    ...previous, nativeTheme: image.nativeTheme, width: image.width, height: image.height, bytes: image.bytes,
+    ...previous, nativeTheme: image.nativeTheme, logoPlacement: image.logoPlacement, width: image.width, height: image.height, bytes: image.bytes,
     original: image.original, dominant: image.dominant, hasAlpha: image.hasAlpha,
     updatedAt: image.updatedAt, source: { ...previous.source, ...image.source },
   };

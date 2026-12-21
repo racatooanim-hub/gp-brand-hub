@@ -1,0 +1,31 @@
+{
+  "id": "hnw-decor-9",
+  "name": "Новый год · Подвесной шар",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "декор логотипа",
+    "зима"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T11:43:22.370Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-decor-9.svg"
+  },
+  "original": "original.svg",
+  "hasAlpha": true,
+  "dominant": "#1FDB01",
+  "width": 1138,
+  "height": 2048,
+  "bytes": 406,
+  "logoPlacement": {
+    "scale": 1.19,
+    "dx": 0.523,
+    "dy": 0.938
+  },
+  "updatedAt": "2026-12-21T11:44:00.700Z"
+}

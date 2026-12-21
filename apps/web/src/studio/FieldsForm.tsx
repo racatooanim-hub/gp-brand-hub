@@ -2,7 +2,7 @@ import { AssetImage } from "../components/AssetImage";
 import { useEffect, useState, type ReactNode } from "react";
 import { backgroundCrop, type BackgroundCrop, logoDecorKeys, accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, partnerIds, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type PostData, type Template, type TextValue } from "@gp/core";
 import { CLOUD, STATIC, assetUrl, backgroundUrl, nativeThemeOf, translateReady, translateTexts } from "../api";
-import { useBrand } from "../context";
+import { useAssets, useBrand } from "../context";
 import { useToast } from "../toast";
 import { AssetPicker } from "./AssetPicker";
 import { DecorPanel, ExtrasPanel } from "./ExtrasPanel";
@@ -28,7 +28,7 @@ interface Props {
 
 const emptyRef = (): AssetRef => ({ assetId: null, scale: 1, dx: 0, dy: 0 });
 
-function initialDecoration(assetId: string | null, index: number): AssetRef {
+function defaultDecoration(assetId: string | null, index: number): AssetRef {
   const ref = { ...emptyRef(), assetId };
   if (assetId && ["hnw-decor-1", "hnw-decor-2", "hnw-decor-4"].includes(assetId)) return ref;
   if (assetId === "hnw-decor-3" || assetId === "hnw-decor-6")
@@ -53,6 +53,11 @@ function Counter({ len, max }: { len: number; max?: number }) {
 
 export function FieldsForm({ template, data, update, formatIds, assetNames, assetCats }: Props) {
   const brand = useBrand();
+  const { data: assets } = useAssets();
+  const initialDecoration = (assetId: string | null, index: number): AssetRef => {
+    const placement = assets?.find(asset => asset.id === assetId)?.logoPlacement;
+    return placement ? { assetId, ...placement } : defaultDecoration(assetId, index);
+  };
   const toast = useToast();
   const [picker, setPicker] = useState<{ title: string; category: string; value: string | null; onPick: (id: string | null) => void } | null>(null);
   const [busy, setBusy] = useState(false);
