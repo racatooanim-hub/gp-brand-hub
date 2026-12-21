@@ -127,6 +127,13 @@ export type ListValue = { ru: string[]; en: string[] };
 /** Выравнивание текста в блоке */
 export type Align = "left" | "center" | "right";
 
+export type BackgroundCrop = { bgScale: number; bgDx: number; bgDy: number };
+
+export function backgroundCrop(data: PostData, formatId?: string): BackgroundCrop {
+  const crop = formatId ? data.profileBackgrounds?.[formatId] : undefined;
+  return crop ?? { bgScale: data.bgScale ?? 1, bgDx: data.bgDx ?? 0, bgDy: data.bgDy ?? 0 };
+}
+
 export interface PostData {
   fields: Record<string, TextValue | ListValue | AssetRef | string | undefined>;
   backgroundAssetId: string | null;
@@ -136,6 +143,7 @@ export interface PostData {
   /** Сдвиг увеличенного фона от -1 (левый/верхний край) до 1 (правый/нижний), 0 по центру */
   bgDx?: number;
   bgDy?: number;
+  profileBackgrounds?: Record<string, BackgroundCrop>;
   /** Ключ акцентного цвета: primary или ключ продукта */
   accent: string;
   align: Align | null;

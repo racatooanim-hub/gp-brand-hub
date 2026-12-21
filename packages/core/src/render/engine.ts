@@ -6,7 +6,7 @@ import { DEFAULT_MOTION, countText, motionAt, splitCount, type MotionState } fro
 import { isHangingWord, typograph } from "./typograph";
 import { DECOR_COLORS, themeOf, themedBrand } from "./theme";
 import {
-  layoutClassOf,
+  backgroundCrop, layoutClassOf,
   type Align,
   type AssetRef,
   type Box,
@@ -557,7 +557,10 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     ctx.scale(drift.kx, drift.ky);
     ctx.translate(-W / 2, -H / 2);
   }
-  if (bgImg) drawCoverFocus(ctx, bgImg, { x: 0, y: 0, w: W, h: H }, data.bgScale, data.bgDx, data.bgDy);
+  if (bgImg) {
+    const crop = backgroundCrop(data, template.profileLogo ? format.id : undefined);
+    drawCoverFocus(ctx, bgImg, { x: 0, y: 0, w: W, h: H }, crop.bgScale, crop.bgDx, crop.bgDy);
+  }
   else if (!theme || bgStyle !== "none") drawDefaultBackground(ctx, brand, W, H, S, accentColor(brand, bgAccent), bgStyle, drift ? drift.phase : input.phase ?? 0);
   if (drift) {
     ctx.restore();
@@ -962,14 +965,6 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
             const w = size.w * ref.scale, h = size.h * ref.scale;
             const left = x + mark.w * (0.27 + ref.dx) - w / 2;
             const top = y + mark.h * (0.02 + ref.dy) - h / 2;
-            if (theme?.id === "light" && ["hnw-decor-1", "hnw-decor-2", "hnw-decor-4"].includes(id)) {
-              const edge = tinted(env, trim, "#839486");
-              const r = Math.max(0.8 / px, Math.min(w, h) * 0.035);
-              for (let i = 0; i < 8; i++) {
-                const a = i * Math.PI / 4;
-                ctx.drawImage(edge, left + r * Math.cos(a), top + r * Math.sin(a), w, h);
-              }
-            }
             const art = theme?.id === "light" && id === "hnw-decor-7" ? tinted(env, trim, "#899b8c") : trim;
             ctx.drawImage(art, left, top, w, h);
           }

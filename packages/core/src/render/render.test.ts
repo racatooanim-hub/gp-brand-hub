@@ -373,6 +373,25 @@ describe("рендер шаблонов", () => {
     expect(widths("vk-banner", 0.5)).toEqual(widths("vk-banner", 1));
   });
 
+  it("Темы меняют масштаб и сдвиги фона только в выбранном формате", () => {
+    const template = templates.find(t => t.id === "social-theme")!;
+    const bg = createCanvas(200, 200);
+    const data = { ...defaultPostData(template), backgroundAssetId: "bg", bgScale: 1.5, bgDx: 0.2, bgDy: -0.5 };
+    const position = (id: string, post: PostData) => {
+      const format = formats.find(f => f.id === id)!;
+      const ctx = createCanvas(format.width!, format.height!).getContext("2d");
+      let rect: number[] = [];
+      ctx.drawImage = ((img: unknown, ...args: number[]) => { if (img === bg) rect = args; }) as typeof ctx.drawImage;
+      renderPost(ctx, env, { brand, template, format, lang: "ru", data: post, images: { bg }, logos: {}, assets: {} });
+      return rect;
+    };
+    const custom = { ...data, profileBackgrounds: { "vk-banner": { bgScale: 2, bgDx: 1, bgDy: -1 } } };
+    expect(position("avatar", custom)).toEqual(position("avatar", data));
+    expect(position("x-banner", custom)).toEqual(position("x-banner", data));
+    expect(position("vk-banner", custom)).toEqual([0, -3072, 3840, 3840]);
+    expect(position("vk-banner", custom)).not.toEqual(position("vk-banner", data));
+  });
+
   it("Темы центрируют знак в безопасной зоне каждого формата без текста", () => {
     const template = templates.find(t => t.id === "social-theme")!;
     expect(template.fields.every(f => f.type === "asset")).toBe(true);

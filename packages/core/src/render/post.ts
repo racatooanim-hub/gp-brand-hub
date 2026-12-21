@@ -57,6 +57,7 @@ export function carryOverData(old: PostData, from: Template, to: Template): Post
   next.logoOn = old.logoOn;
   if (from.profileLogo && to.profileLogo) {
     next.profileScales = old.profileScales;
+    next.profileBackgrounds = old.profileBackgrounds;
     for (const key of Object.keys(old.fields)) {
       if (/^logoDecor-\d+$/.test(key)) next.fields[key] = old.fields[key];
     }

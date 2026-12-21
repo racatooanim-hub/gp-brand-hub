@@ -1,6 +1,6 @@
 import { AssetImage } from "../components/AssetImage";
 import { useEffect, useState, type ReactNode } from "react";
-import { logoDecorKeys, accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, partnerIds, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type PostData, type Template, type TextValue } from "@gp/core";
+import { backgroundCrop, type BackgroundCrop, logoDecorKeys, accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, partnerIds, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type PostData, type Template, type TextValue } from "@gp/core";
 import { CLOUD, STATIC, assetUrl, backgroundUrl, nativeThemeOf, translateReady, translateTexts } from "../api";
 import { useBrand } from "../context";
 import { useToast } from "../toast";
@@ -293,8 +293,16 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
       {right}
     </div>
   );
-  const bgScale = Math.max(1, Math.min(3, data.bgScale ?? 1));
-  const setBg = (patch: Partial<Pick<PostData, "bgScale" | "bgDx" | "bgDy">>, separate = false) => update((d) => ({ ...d, ...patch }), separate ? { separate: true } : undefined);
+  const [selectedBgFormat, selectBgFormat] = useState("");
+  const bgFormats = brand.formats.items.filter(f => formatIds.includes(f.id));
+  const bgFormat = template.profileLogo ? bgFormats.find(f => f.id === selectedBgFormat) ?? bgFormats[0] : undefined;
+  const crop = backgroundCrop(data, bgFormat?.id);
+  const bgScale = Math.max(1, Math.min(3, crop.bgScale));
+  const setBg = (patch: Partial<BackgroundCrop>, separate = false) => update(d => {
+    if (!bgFormat) return { ...d, ...patch };
+    const next = { ...backgroundCrop(d, bgFormat.id), ...patch };
+    return { ...d, profileBackgrounds: { ...d.profileBackgrounds, [bgFormat.id]: next } };
+  }, separate ? { separate: true } : undefined);
   const dropBg = () => update((d) => ({ ...d, backgroundAssetId: null }), { separate: true });
   const bgEffect = data.bgStyle ?? brand.tokens.effects.background ?? "glow";
 
@@ -305,10 +313,10 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           <div className="row wrap">
             <button className="btn" onClick={() => update(d => ({
               ...d, backgroundAssetId: "hnw-bg-6", autoBackground: true, bgColor: "dark",
-              bgScale: 1.41, bgDx: 0.76, bgDy: -0.19, fields: withDecorations(d, [initialDecoration("hnw-decor-4", 0), initialDecoration("hnw-decor-6", 1)])
+              profileBackgrounds: undefined, bgScale: 1.41, bgDx: 0.76, bgDy: -0.19, fields: withDecorations(d, [initialDecoration("hnw-decor-4", 0), initialDecoration("hnw-decor-6", 1)])
             }), { separate: true })}>Новый год</button>
             <button className="btn ghost" onClick={() => update(d => ({
-              ...d, backgroundAssetId: null, bgScale: 1, bgDx: 0, bgDy: 0, fields: withDecorations(d, [])
+              ...d, backgroundAssetId: null, profileBackgrounds: undefined, bgScale: 1, bgDx: 0, bgDy: 0, fields: withDecorations(d, [])
             }), { separate: true })}>Убрать фон и украшения</button>
           </div>
           <small className="ff-hint">Украшения меняются вместе с логотипом. Аватар скачивается квадратным.</small>
@@ -444,7 +452,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             <button
               className="asset-slot wide"
               onClick={() =>
-                setPicker({ title: "Фон", category: template.visual.background.category, value: data.backgroundAssetId, onPick: (id) => { update((d) => ({ ...d, ...(template.profileLogo ? { bgScale: 1, bgDx: 0, bgDy: 0 } : {}), backgroundAssetId: id, autoBackground: solid && !!nativeThemeOf(id) }), { separate: true }); setPicker(null); } })
+                setPicker({ title: "Фон", category: template.visual.background.category, value: data.backgroundAssetId, onPick: (id) => { update((d) => ({ ...d, ...(template.profileLogo && id !== d.backgroundAssetId ? { profileBackgrounds: undefined, bgScale: 1, bgDx: 0, bgDy: 0 } : {}), backgroundAssetId: id, autoBackground: solid && !!nativeThemeOf(id) }), { separate: true }); setPicker(null); } })
               }
             >
               {data.backgroundAssetId ? <img src={backgroundUrl(data,true)} alt="" /> : <em>{solid ? "Без картинки" : "Фон бренда"}</em>}
@@ -463,24 +471,34 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           onChange={v => update(d => ({ ...d, autoBackground:v }), {separate:true})} />}
         {data.backgroundAssetId && (
           <div className="ff">
+            {bgFormat && <>
+              {head("Фон по форматам")}
+              <div className="chips">
+                {bgFormats.map(f => <button key={f.id} type="button" className={bgFormat.id === f.id ? "chip on" : "chip"}
+                  aria-pressed={bgFormat.id === f.id} onClick={() => selectBgFormat(f.id)}>{f.title}</button>)}
+              </div>
+            </>}
             <div className="ff-head">
               <span className="ff-label">Масштаб фона</span>
               <span className="ff-value">{Math.round(bgScale * 100)}%</span>
             </div>
-            <input type="range" min={1} max={3} step={0.01} value={bgScale} onChange={(e) => setBg({ bgScale: Number(e.target.value) })} />
-            {bgScale > 1.001 && (
+            <input type="range" min={1} max={3} step={0.01} aria-label="Масштаб фона" value={bgScale} onChange={(e) => setBg({ bgScale: Number(e.target.value) })} />
+            {(bgFormat || bgScale > 1.001) && (
               <>
                 <div className="bg-shift">
                   <div className="ff">
                     <div className="ff-head"><span className="ff-label">Сдвиг по горизонтали</span></div>
-                    <input type="range" min={-1} max={1} step={0.01} value={data.bgDx ?? 0} onChange={(e) => setBg({ bgDx: Number(e.target.value) })} />
+                    <input type="range" min={-1} max={1} step={0.01} aria-label="Сдвиг фона X" value={crop.bgDx} onChange={(e) => setBg({ bgDx: Number(e.target.value) })} />
                   </div>
                   <div className="ff">
                     <div className="ff-head"><span className="ff-label">Сдвиг по вертикали</span></div>
-                    <input type="range" min={-1} max={1} step={0.01} value={data.bgDy ?? 0} onChange={(e) => setBg({ bgDy: Number(e.target.value) })} />
+                    <input type="range" min={-1} max={1} step={0.01} aria-label="Сдвиг фона Y" value={crop.bgDy} onChange={(e) => setBg({ bgDy: Number(e.target.value) })} />
                   </div>
                 </div>
-                <button className="btn ghost small" onClick={() => setBg({ bgScale: undefined, bgDx: undefined, bgDy: undefined }, true)}>Сбросить масштаб</button>
+                {bgFormat && bgScale === 1 && <small className="ff-hint">Сдвиг доступен по осям, где фон выходит за края. Для сдвига по обеим осям увеличьте масштаб.</small>}
+                <button className="btn ghost small" onClick={() => setBg(bgFormat ? { bgScale: 1, bgDx: 0, bgDy: 0 } : { bgScale: undefined, bgDx: undefined, bgDy: undefined }, true)}>
+                  {bgFormat ? "Сбросить фон · " + bgFormat.title : "Сбросить масштаб"}
+                </button>
               </>
             )}
           </div>
