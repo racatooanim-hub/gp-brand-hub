@@ -1,0 +1,94 @@
+{
+  "id": "social-theme",
+  "title": "Темы",
+  "description": "Аватар и обложки соцсетей к празднику или событию. Крупный логотип в центре, сменный фон и декор без текста.",
+  "brand": "gp",
+  "order": 10,
+  "enabled": true,
+  "solidBg": true,
+  "profileLogo": true,
+  "fields": [
+    {
+      "id": "logoDecor",
+      "label": "Украшение логотипа",
+      "type": "asset",
+      "category": "abstract",
+      "required": false,
+      "hint": "Декор привязан к знаку и масштабируется вместе с ним."
+    }
+  ],
+  "formats": [
+    "avatar",
+    "vk-banner",
+    "x-banner",
+    "yt-banner"
+  ],
+  "accent": false,
+  "visual": {
+    "background": {
+      "category": "backgrounds"
+    }
+  },
+  "layouts": {
+    "avatar": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "align": "center",
+          "box": {
+            "x": 0.1,
+            "y": 0.19,
+            "w": 0.8,
+            "h": 0.62
+          }
+        }
+      ]
+    },
+    "vk-banner": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "align": "center",
+          "box": {
+            "x": 0.2,
+            "y": 0.19,
+            "w": 0.6,
+            "h": 0.62
+          }
+        }
+      ]
+    },
+    "x-banner": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "align": "center",
+          "box": {
+            "x": 0.225,
+            "y": 0.155,
+            "w": 0.55,
+            "h": 0.69
+          }
+        }
+      ]
+    },
+    "yt-banner": {
+      "elements": [
+        {
+          "type": "logo",
+          "item": "primary",
+          "align": "center",
+          "box": {
+            "x": 0.235,
+            "y": 0.12,
+            "w": 0.53,
+            "h": 0.76
+          }
+        }
+      ]
+    }
+  }
+}

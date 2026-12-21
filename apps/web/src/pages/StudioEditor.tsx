@@ -132,7 +132,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
     return ids.length ? ids : allFormats.map((f) => f.id);
   }, [fmtIds, task?.formats, allFormats]);
   const shownFormats = allFormats.filter((f) => activeFmtIds.includes(f.id));
-  const langs: Lang[] = viewLang === "both" ? ["ru", "en"] : [viewLang];
+  const langs: Lang[] = template?.profileLogo ? ["ru"] : viewLang === "both" ? ["ru", "en"] : [viewLang];
 
   // ── Картинки и логотипы ──
   const imageUrls = useMemo(() => {
@@ -323,13 +323,13 @@ export function StudioEditor({ draftId }: { draftId: string }) {
               <output>{zoom}%</output>
               <button className="btn ghost" onClick={() => setZoom(100)} disabled={zoom === 100} title="Вернуть 100%">Сброс</button>
             </div>
-            <div className="chips seg" title="Alt+L">
+            {!template.profileLogo && <div className="chips seg" title="Alt+L">
               {(["ru", "en", "both"] as ViewLang[]).map((l) => (
                 <button key={l} className={`chip ${viewLang === l ? "on" : ""}`} onClick={() => setViewLang(l)}>
                   {l === "both" ? "RU + EN" : l.toUpperCase()}
                 </button>
               ))}
-            </div>
+            </div>}
           </div>
 
           <div className={`summary ${summary.some((s) => s.issue.severity === "error") ? "bad" : summary.length ? "warn" : "ok"}`}>
@@ -364,7 +364,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
                 const dpr = Math.min(2, window.devicePixelRatio || 1);
                 return (
                   <figure key={key} className={`tile ${bad ? "bad" : n ? "warn" : ""}`} style={{ width: tileW }}>
-                    <button className="tile-canvas" onClick={() => setBig({ format: f, lang: l })} aria-label={`Открыть ${f.title} ${l.toUpperCase()} крупно`}>
+                    <button className="tile-canvas" style={template.profileLogo && f.id === "avatar" ? {borderRadius:"50%",overflow:"hidden"} : undefined} onClick={() => setBig({ format: f, lang: l })} aria-label={`Открыть ${f.title} ${l.toUpperCase()} крупно`}>
                       <PostCanvas
                         ready={fontsReady}
                         label={`${f.title} ${l.toUpperCase()}`}
@@ -375,9 +375,9 @@ export function StudioEditor({ draftId }: { draftId: string }) {
                       {decorGrid && <DecorGrid format={f} />}
                     </button>
                     <figcaption>
-                      <strong>{f.title}</strong> · {l.toUpperCase()} <small className="muted">{f.width}×{f.height}</small>
+                      <strong>{f.title}</strong>{!template.profileLogo && " · " + l.toUpperCase()} <small className="muted">{f.width}×{f.height}</small>
                       {n > 0 && <span className={`badge ${bad ? "bad" : "warn"}`}>{n}</span>}
-                      <button className="chip" style={{marginLeft:8}} onClick={() => setFeed({format:f, lang:l})}>В ленте</button>
+                      {!template.profileLogo && <button className="chip" style={{marginLeft:8}} onClick={() => setFeed({format:f, lang:l})}>В ленте</button>}
                     </figcaption>
                   </figure>
                 );
@@ -412,7 +412,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
           postName={title}
           allFormats={allFormats}
           initialFormats={activeFmtIds}
-          initialLangs={["ru", "en"]}
+          initialLangs={template.profileLogo ? ["ru"] : ["ru", "en"]}
           onClose={() => setShowExport(false)}
           onDone={() => {}}
         />

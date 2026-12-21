@@ -132,6 +132,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           </button>
           <div className="asset-side">
             <strong>{ref.assetId ? assetNames[ref.assetId] ?? "Ассет не найден" : "Не выбрано"}</strong>
+            {template.profileLogo && ref.assetId && <button className="btn ghost small" onClick={() => set(emptyRef())}>Убрать украшение</button>}
             {ref.assetId && !ref.place && (
               <>
                 <LogRange label="Масштаб" inline value={ref.scale} min={0.2} max={5} center={1} onChange={(scale) => set({ scale })} />
@@ -195,7 +196,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
     ["white", "Белый"],
     ["black", "Чёрный"],
   ];
-  const hasLogo = Object.values(template.layouts).some((l) => l?.elements.some((e) => e.type === "logo"));
+  const hasLogo = !template.profileLogo && Object.values(template.layouts).some((l) => l?.elements.some((e) => e.type === "logo"));
   const hasCard = Object.values(template.layouts).some((l) => l?.elements.some((e) => e.type === "card"));
   const glassOn = data.glassOn !== false;
   const solid = !!template.solidBg;
@@ -272,7 +273,19 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
 
   return (
     <div className="fields">
-      <Section id="content" title="Содержание">
+      <Section id="content" title={template.profileLogo ? "Тема" : "Содержание"}>
+        {template.profileLogo && <div className="ff">
+          <div className="row wrap">
+            <button className="btn" onClick={() => update(d => ({
+              ...d, backgroundAssetId: "hnw-bg-6", autoBackground: true, bgColor: "dark",
+              bgScale: 1.41, bgDx: 0.76, bgDy: -0.19, fields: { ...d.fields, logoDecor: { ...emptyRef(), assetId: "hnw-decor-1" } }
+            }), { separate: true })}>Новый год</button>
+            <button className="btn ghost" onClick={() => update(d => ({
+              ...d, backgroundAssetId: null, bgScale: 1, bgDx: 0, bgDy: 0, fields: { ...d.fields, logoDecor: emptyRef() }
+            }), { separate: true })}>Убрать фон и украшение</button>
+          </div>
+          <small className="ff-hint">Замените украшение здесь, а фон в разделе «Оформление». Аватар скачивается квадратным.</small>
+        </div>}
         {canTranslate && translatable.length > 0 && (
           <div className="ff ff-inline">
             <span className="ff-label">{busy ? "Перевожу…" : "Перевод"}</span>
@@ -381,7 +394,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             <button
               className="asset-slot wide"
               onClick={() =>
-                setPicker({ title: "Фон", category: template.visual.background.category, value: data.backgroundAssetId, onPick: (id) => { update((d) => ({ ...d, backgroundAssetId: id, autoBackground: solid && !!nativeThemeOf(id) }), { separate: true }); setPicker(null); } })
+                setPicker({ title: "Фон", category: template.visual.background.category, value: data.backgroundAssetId, onPick: (id) => { update((d) => ({ ...d, ...(template.profileLogo ? { bgScale: 1, bgDx: 0, bgDy: 0 } : {}), backgroundAssetId: id, autoBackground: solid && !!nativeThemeOf(id) }), { separate: true }); setPicker(null); } })
               }
             >
               {data.backgroundAssetId ? <img src={backgroundUrl(data,true)} alt="" /> : <em>{solid ? "Без картинки" : "Фон бренда"}</em>}

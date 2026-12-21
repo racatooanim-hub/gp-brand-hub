@@ -352,6 +352,32 @@ describe("рендер шаблонов", () => {
     });
   });
 
+  it("Темы центрируют знак в безопасной зоне каждого формата без текста", () => {
+    const template = templates.find(t => t.id === "social-theme")!;
+    expect(template.fields.every(f => f.type === "asset")).toBe(true);
+    const mark = createCanvas(180, 100);
+    for (const id of template.formats) {
+      const format = formats.find(f => f.id === id)!;
+      const canvas = createCanvas(format.width!, format.height!);
+      const ctx = canvas.getContext("2d");
+      const draw = ctx.drawImage.bind(ctx);
+      let count = 0;
+      ctx.drawImage = ((img: any, x: number, y: number, w: number, h: number) => {
+        if (img === mark) {
+          count++;
+          expect(x + w / 2).toBeCloseTo(canvas.width / 2);
+          expect(y + h / 2).toBeCloseTo(canvas.height / 2);
+          expect(w / h).toBeCloseTo(1.8);
+          expect(x).toBeGreaterThanOrEqual(format.safe!.left);
+          expect(y).toBeGreaterThanOrEqual(format.safe!.top);
+        }
+        draw(img, x, y, w, h);
+      }) as typeof ctx.drawImage;
+      renderPost(ctx, env, { brand, template, format, lang: "ru", data: { ...defaultPostData(template), logoMode: "hang", logoPos: "br" }, images: {}, logos: { primary: mark }, assets: {} });
+      expect(count).toBe(1);
+    }
+  });
+
   it("шаблоны содержат раскладку для каждого заявленного формата", () => {
     for (const t of templates) {
       for (const fid of t.formats) {

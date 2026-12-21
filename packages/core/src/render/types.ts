@@ -93,6 +93,7 @@ export interface Template {
   accent?: boolean;
   /** Плоский фон одного из трёх цветов (data.bgColor, по умолчанию чёрный) вместо эффектов и стекла */
   solidBg?: boolean;
+  profileLogo?: boolean;
   /** true: абстракции общего набора в этом шаблоне не показываются */
   noDecor?: boolean;
   /** Варианты композиции: свои раскладки на тот же набор полей. Первый совпадает с layouts */

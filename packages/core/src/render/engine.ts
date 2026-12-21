@@ -605,7 +605,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const badgeCorner = !inlineMode && theme ? data.badgeCorner : undefined;
   const corner: LogoPos = badgeCorner ?? (theme ? logoCornerOf(data) : "tl");
   const logoEl = elements.find((e): e is Extract<Element, { type: "logo" }> => e.type === "logo");
-  const themedLogo = !!theme && !logoHidden && !!logoEl && !logoEl.parent;
+  const themedLogo = !template.profileLogo && !!theme && !logoHidden && !!logoEl && !logoEl.parent;
   // Единый модуль отступа: шаг сетки бренда (32 px на холсте 1080), одинаков между лого и текстом
   const logoGap = (brand.grid?.spacing?.[5] ?? 32) * S;
   const isAnchor = (e: Extract<Element, { type: "stack" }>) => !!theme && !e.parent && e.logoAvoid === "top" && e.valign === "top";
@@ -935,6 +935,25 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       }
 
       case "logo": {
+        if (template.profileLogo) {
+          const image = (theme && input.logos[theme.logo]) || input.logos[el.item];
+          const box = place(el.box, safe);
+          const mark = image && fitLogo(image, box.w, box.h);
+          if (!mark) break;
+          const x = (W - mark.w) / 2, y = (H - mark.h) / 2;
+          ctx.drawImage(image, x, y, mark.w, mark.h);
+          const ref = assetRefOf(data, "logoDecor");
+          const trim = ref?.assetId && input.images[ref.assetId];
+          if (trim && ref) {
+            const size = fitLogo(trim, mark.w * 0.39, mark.h * 0.33);
+            if (size) {
+              const w = size.w * ref.scale, h = size.h * ref.scale;
+              ctx.drawImage(trim, x + mark.w * (0.27 + ref.dx) - w / 2,
+                y + mark.h * (0.02 + ref.dy) - h / 2, w, h);
+            }
+          }
+          break;
+        }
         if (badges && el === logoEl) { badges.draw(ctx); break; }
         const r0 = place(el.box, baseFor(el.parent));
         // Угол логотипа: у плоских шаблонов рамку считает раскладка выше (режим inline/hang), иначе размер из раскладки

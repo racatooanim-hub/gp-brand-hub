@@ -196,14 +196,14 @@ export function ExportDialog(p: Props) {
           </div>
         </div>
         <div className="row wrap" style={{ gap: 24 }}>
-          <div className="field">
+          {!p.template.profileLogo && <div className="field">
             <span>Языки</span>
             <div className="chips">
               {(["ru", "en"] as Lang[]).map((l) => (
                 <button key={l} className={`chip ${langs.includes(l) ? "on" : ""}`} onClick={() => toggle(langs, l, setLangs)}>{l.toUpperCase()}</button>
               ))}
             </div>
-          </div>
+          </div>}
           <div className="field">
             <span>Тип файла</span>
             <div className="chips">
