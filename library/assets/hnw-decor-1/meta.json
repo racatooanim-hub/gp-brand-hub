@@ -1,0 +1,25 @@
+{
+  "id": "hnw-decor-1",
+  "name": "Новый год · Снежная шапка",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "декор логотипа"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T09:16:07.833Z",
+  "updatedAt": "2026-12-21T09:23:28.281Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-decor-1.svg"
+  },
+  "original": "original.svg",
+  "width": 2048,
+  "height": 882,
+  "bytes": 364,
+  "hasAlpha": true,
+  "dominant": "#ffffff"
+}

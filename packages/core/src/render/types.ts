@@ -129,6 +129,7 @@ export type Align = "left" | "center" | "right";
 export interface PostData {
   fields: Record<string, TextValue | ListValue | AssetRef | string | undefined>;
   backgroundAssetId: string | null;
+  autoBackground?: boolean;
   /** Масштаб картинки-фона: 1 (по умолчанию) до 3. Меньше 1 нельзя, иначе откроются края */
   bgScale?: number;
   /** Сдвиг увеличенного фона от -1 (левый/верхний край) до 1 (правый/нижний), 0 по центру */

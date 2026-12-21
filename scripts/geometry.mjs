@@ -1,3 +1,4 @@
+import { geometryPair } from "./vector-assets.mjs";
 import sharp from "sharp";
 import fs from "node:fs/promises";
 
@@ -38,6 +39,7 @@ async function save(id,name,content,bg,dark=false,view="0 0 1024 1024") {
   await fs.writeFile(dir+"/original.svg",svg);
   await fs.writeFile(dir+"/image.webp",img);
   await sharp(img).resize(480,480,{fit:"inside"}).webp({lossless:true}).toFile(dir+"/preview.webp");
+  if (bg) doc.nativeTheme = await geometryPair(dir,svg,dark);
   await fs.writeFile(dir+"/meta.json",JSON.stringify(doc,null,2)+"\n");
   console.log(id,img.length);
 }

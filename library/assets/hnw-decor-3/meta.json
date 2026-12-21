@@ -1,0 +1,25 @@
+{
+  "id": "hnw-decor-3",
+  "name": "Новый год · Полярная звезда",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "декор логотипа"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T09:16:08.848Z",
+  "updatedAt": "2026-12-21T09:23:29.234Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-decor-3.svg"
+  },
+  "original": "original.svg",
+  "width": 2048,
+  "height": 2048,
+  "bytes": 275,
+  "hasAlpha": true,
+  "dominant": "#1FDB01"
+}

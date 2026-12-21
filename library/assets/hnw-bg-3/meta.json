@@ -1,0 +1,26 @@
+{
+  "id": "hnw-bg-3",
+  "name": "Новый год 3 · Зимняя рамка",
+  "category": "backgrounds",
+  "nativeTheme": "light",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T09:16:12.381Z",
+  "updatedAt": "2026-12-21T09:24:06.440Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-3.svg"
+  },
+  "original": "original.svg",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 2465,
+  "hasAlpha": false,
+  "dominant": "#f2f3ed"
+}

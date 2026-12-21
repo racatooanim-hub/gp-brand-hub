@@ -1,7 +1,7 @@
 import { AssetImage } from "../components/AssetImage";
 import { useEffect, useState, type ReactNode } from "react";
 import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, partnerIds, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type PostData, type Template, type TextValue } from "@gp/core";
-import { CLOUD, STATIC, assetUrl, translateReady, translateTexts } from "../api";
+import { CLOUD, STATIC, assetUrl, backgroundUrl, nativeThemeOf, translateReady, translateTexts } from "../api";
 import { useBrand } from "../context";
 import { useToast } from "../toast";
 import { AssetPicker } from "./AssetPicker";
@@ -200,6 +200,8 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
   const glassOn = data.glassOn !== false;
   const solid = !!template.solidBg;
   const theme = themeOf(data);
+  const nativeTheme = nativeThemeOf(data.backgroundAssetId);
+  const canAdapt = solid && !!nativeTheme;
 
   /** Цвет текста одного раздела: по шаблону, белый, серый, чёрный, акцент или свой */
   const colorRow = (def: { id: string }) => {
@@ -366,7 +368,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                   title={BG_THEMES[k].title}
                   aria-label={BG_THEMES[k].title}
                   style={{ background: BG_THEMES[k].bg }}
-                  onClick={() => update((d) => ({ ...d, bgColor: k }), { separate: true })}
+                  onClick={() => update((d) => ({ ...d, bgColor: k, autoBackground: canAdapt ? d.autoBackground ?? true : d.autoBackground }), { separate: true })}
                 />
               ))}
             </div>
@@ -379,18 +381,23 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             <button
               className="asset-slot wide"
               onClick={() =>
-                setPicker({ title: "Фон", category: template.visual.background.category, value: data.backgroundAssetId, onPick: (id) => { update((d) => ({ ...d, backgroundAssetId: id }), { separate: true }); setPicker(null); } })
+                setPicker({ title: "Фон", category: template.visual.background.category, value: data.backgroundAssetId, onPick: (id) => { update((d) => ({ ...d, backgroundAssetId: id, autoBackground: solid && !!nativeThemeOf(id) }), { separate: true }); setPicker(null); } })
               }
             >
-              {data.backgroundAssetId ? <img src={assetUrl(data.backgroundAssetId)} alt="" /> : <em>{solid ? "Без картинки" : "Фон бренда"}</em>}
+              {data.backgroundAssetId ? <img src={backgroundUrl(data,true)} alt="" /> : <em>{solid ? "Без картинки" : "Фон бренда"}</em>}
             </button>
             <div className="asset-side">
-              <strong>{data.backgroundAssetId ? assetNames[data.backgroundAssetId] ?? "Ассет не найден" : solid ? `Однотонный: ${theme.title.toLowerCase()}` : bgEffect === "glow" ? "Лучи бренда" : bgEffect === "blobs" ? "Пятна бренда" : "Однотонный"}</strong>
+              <strong>{data.backgroundAssetId ? (canAdapt && data.autoBackground ? assetNames[data.backgroundAssetId]?.replace(/ · (светлый|тёмный)$/, "") : assetNames[data.backgroundAssetId]) ?? "Ассет не найден" : solid ? `Однотонный: ${theme.title.toLowerCase()}` : bgEffect === "glow" ? "Лучи бренда" : bgEffect === "blobs" ? "Пятна бренда" : "Однотонный"}</strong>
               {data.backgroundAssetId && <button className="btn ghost small" onClick={dropBg}>Убрать картинку</button>}
             </div>
           </div>
         </div>
 
+        {canAdapt && <Toggle label="Подбирать тему фона" checked={!!data.autoBackground}
+          hint={data.autoBackground && theme.id !== "green"
+            ? "Сейчас " + (theme.id === "light" ? "светлая" : "тёмная") + " версия. Выберите белый или чёрный цвет фона выше."
+            : "При включении фон меняется вместе с цветом поста. Для зелёного остаётся оригинал."}
+          onChange={v => update(d => ({ ...d, autoBackground:v }), {separate:true})} />}
         {data.backgroundAssetId && (
           <div className="ff">
             <div className="ff-head">

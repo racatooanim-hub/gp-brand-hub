@@ -21,5 +21,6 @@
   "height": 3072,
   "hasAlpha": false,
   "dominant": "#111311",
-  "bytes": 728
+  "bytes": 728,
+  "nativeTheme": "dark"
 }

@@ -1,0 +1,26 @@
+{
+  "id": "hnw-bg-6",
+  "name": "Новый год 6 · Ветви",
+  "category": "backgrounds",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T09:16:16.751Z",
+  "updatedAt": "2026-12-21T09:24:50.573Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-6.svg"
+  },
+  "original": "original.svg",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 3364,
+  "hasAlpha": false,
+  "dominant": "#111311"
+}

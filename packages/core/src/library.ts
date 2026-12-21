@@ -35,7 +35,16 @@ export interface AssetSource {
   generationId?: string;
 }
 
+export type BackgroundTheme = "dark" | "light";
+
+export function backgroundFile(native: BackgroundTheme | undefined, target: string | undefined, preview=false) {
+  const alternate = native && (target === "light" || target === "dark") && target !== native;
+  if (preview) return alternate ? "alternate-preview.webp" : "preview.webp";
+  return alternate ? "alternate.webp" : "image.webp";
+}
+
 export interface AssetMeta {
+  nativeTheme?: BackgroundTheme;
   id: string;
   name: string;
   category: AssetCategory;
@@ -60,7 +69,7 @@ export interface AssetMeta {
 
 export function replacedAsset(previous: AssetMeta, image: AssetMeta): AssetMeta {
   return {
-    ...previous, width: image.width, height: image.height, bytes: image.bytes,
+    ...previous, nativeTheme: image.nativeTheme, width: image.width, height: image.height, bytes: image.bytes,
     original: image.original, dominant: image.dominant, hasAlpha: image.hasAlpha,
     updatedAt: image.updatedAt, source: { ...previous.source, ...image.source },
   };

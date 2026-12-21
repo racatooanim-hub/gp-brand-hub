@@ -4,7 +4,7 @@ import { useAssets } from "../context";
 import { Like } from "../components/Likes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { partnerIds, decorGridFor, safeRect, carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PipelineTask, type PostData, type Template } from "@gp/core";
-import { api, CLOUD, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchDraft, assetUrl, saveDraft } from "../api";
+import { api, CLOUD, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchDraft, assetUrl, backgroundUrl, saveDraft } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
 import { useToast } from "../toast";
@@ -141,15 +141,20 @@ export function StudioEditor({ draftId }: { draftId: string }) {
       if (!id) return;
       if (assetList || assetError) urls[id] = assetUrl(id, "image.webp");
     };
-    add(value?.data.backgroundAssetId);
+
     if (value) partnerIds(value.data).forEach(add);
     for (const ex of value?.data.extras ?? []) add(ex.assetId);
     for (const v of Object.values(value?.data.fields ?? {})) {
       if (v && typeof v === "object" && "assetId" in v) add(v.assetId);
     }
+    if (value?.data.backgroundAssetId && (assetList || assetError))
+      urls[value.data.backgroundAssetId] = backgroundUrl(value.data);
     return urls;
   }, [value?.data, assetList, assetError]);
   const images = useImageMap(imageUrls);
+  const bgId = value?.data.backgroundAssetId;
+  const waitingForTheme = !!(bgId && value?.data.autoBackground &&
+    (!images[bgId] || images[bgId]?.getAttribute("src") !== imageUrls[bgId]));
   const logos = useImageMap(useMemo(() => logoUrls(brand), [brand]));
   const assets = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, { id: a.id, name: a.name, status: a.status, category: a.category }])), [assetList]);
   const assetNames = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, a.name])), [assetList]);
@@ -198,7 +203,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.code === "KeyE") {
         e.preventDefault();
-        setShowExport(true);
+        if (!waitingForTheme) setShowExport(true);
       } else if (mod && e.code === "KeyZ") {
         if (isTextField(e.target)) return;
         e.preventDefault();
@@ -216,7 +221,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [hist.undo, hist.redo]);
+  }, [hist.undo, hist.redo, waitingForTheme]);
 
   // ── Замечания ──
   const dataIssues = useMemo(() => (template && value ? checkPost(template, value.data, langs, assets) : []), [template, value?.data, viewLang, assets]);
@@ -288,7 +293,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
         </button>
         <button className="btn ghost" onClick={duplicate} title="Создать копию">Копия</button>
         <button className="btn ghost danger" onClick={remove}>Удалить</button>
-        <button className="btn primary" onClick={() => setShowExport(true)} title="Ctrl+E">Экспорт</button>
+        <button className="btn primary" disabled={waitingForTheme} onClick={() => setShowExport(true)} title={waitingForTheme ? "Ожидаем загрузку фона" : "Ctrl+E"}>Экспорт</button>
       </div>
 
       <div className="editor-body with-rail">

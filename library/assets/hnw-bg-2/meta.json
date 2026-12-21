@@ -1,0 +1,26 @@
+{
+  "id": "hnw-bg-2",
+  "name": "Новый год 2 · Подарки",
+  "category": "backgrounds",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T09:16:11.154Z",
+  "updatedAt": "2026-12-21T09:24:05.212Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-2.svg"
+  },
+  "original": "original.svg",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 2215,
+  "hasAlpha": false,
+  "dominant": "#111311"
+}

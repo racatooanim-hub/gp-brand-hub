@@ -1,0 +1,26 @@
+{
+  "id": "hnw-bg-1",
+  "name": "Новый год 1 · Гирлянда",
+  "category": "backgrounds",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T09:16:09.954Z",
+  "updatedAt": "2026-12-21T09:24:03.859Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-1.svg"
+  },
+  "original": "original.svg",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 2481,
+  "hasAlpha": false,
+  "dominant": "#111311"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "hnw-bg-9",
+  "name": "Новый год 9 · Венок",
+  "category": "backgrounds",
+  "nativeTheme": "light",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T09:16:20.772Z",
+  "updatedAt": "2026-12-21T09:24:52.082Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-9.svg"
+  },
+  "original": "original.svg",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 2579,
+  "hasAlpha": false,
+  "dominant": "#f2f3ed"
+}

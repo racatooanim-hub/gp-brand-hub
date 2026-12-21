@@ -1,0 +1,26 @@
+{
+  "id": "hnw-bg-5",
+  "name": "Новый год 5 · Ель с гирляндой",
+  "category": "backgrounds",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T09:16:15.064Z",
+  "updatedAt": "2026-12-21T09:23:35.204Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-5.svg"
+  },
+  "original": "original.svg",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 3311,
+  "hasAlpha": false,
+  "dominant": "#111311"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "hnw-bg-4",
+  "name": "Новый год 4 · Открытка",
+  "category": "backgrounds",
+  "nativeTheme": "light",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T09:16:13.676Z",
+  "updatedAt": "2026-12-21T09:23:33.931Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-4.svg"
+  },
+  "original": "original.svg",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 2397,
+  "hasAlpha": false,
+  "dominant": "#f2f3ed"
+}

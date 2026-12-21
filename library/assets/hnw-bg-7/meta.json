@@ -1,0 +1,26 @@
+{
+  "id": "hnw-bg-7",
+  "name": "Новый год 7 · Ёлка",
+  "category": "backgrounds",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T09:16:18.322Z",
+  "updatedAt": "2026-12-21T09:23:38.292Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-7.svg"
+  },
+  "original": "original.svg",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 2413,
+  "hasAlpha": false,
+  "dominant": "#111311"
+}

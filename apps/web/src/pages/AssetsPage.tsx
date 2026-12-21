@@ -1,3 +1,5 @@
+import { backgroundFile, type BackgroundTheme } from "@gp/core";
+import { Seg as ThemeSeg } from "../components/ui";
 import { useAssets } from "../context";
 import { AssetImage, assetSize, downloadModel } from "../components/AssetImage";
 import { UploadCategory } from "../components/UploadCategory";
@@ -259,6 +261,8 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
   const toast = useToast();
   const ask = useConfirm();
   const { reload, setData } = useAssets();
+  const [variant,setVariant] = useState<BackgroundTheme | undefined>();
+  const alternate = !!asset.nativeTheme && !!variant && variant !== asset.nativeTheme;
   const [replacing, setReplacing] = useState(false);
   const replacement = useRef<HTMLInputElement>(null);
 
@@ -322,8 +326,11 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
           <button className="btn ghost" onClick={onClose}>Закрыть</button>
         </header>
         <div className={`drawer-preview ${asset.hasAlpha ? "alpha" : ""}`}>
-          <AssetImage id={asset.id} category={asset.category} alt={asset.name} large />
+          {asset.nativeTheme
+            ? <img src={assetUrl(asset.id,backgroundFile(asset.nativeTheme,variant))} alt={asset.name} />
+            : <AssetImage id={asset.id} category={asset.category} alt={asset.name} large />}
         </div>
+        {asset.nativeTheme && <ThemeSeg value={variant ?? asset.nativeTheme} options={[["dark","Тёмный"],["light","Светлый"]]} onChange={v => setVariant(v)} />}
 
         <div className="row wrap">
           {asset.status !== "archived" ? (
@@ -372,10 +379,10 @@ function AssetDrawer({ asset, designer, onClose }: { asset: AssetMeta; designer:
             if (file) void replace(file);
           }} />
           <button className="btn primary" disabled={replacing} onClick={() => replacement.current?.click()}>{replacing ? "Заменяю…" : "Заменить картинку"}</button>
-          <a className="btn" href={assetUrl(asset.id, asset.original)} download>Скачать исходник</a>
+          <a className="btn" href={assetUrl(asset.id, alternate ? "alternate.svg" : asset.original)} download>Скачать исходник</a>
           {asset.category === "3d"
             ? <button className="btn" onClick={() => downloadModel(asset).catch(e => toast(e.message, "error"))}>Скачать WebP {assetSize(asset)}</button>
-            : <a className="btn" href={assetUrl(asset.id, "image.webp")} download>Скачать WebP</a>}
+            : <a className="btn" href={assetUrl(asset.id, backgroundFile(asset.nativeTheme,variant))} download>Скачать WebP</a>}
           <button className="btn danger" disabled={replacing} onClick={remove}>Удалить</button>
         </div>
       </aside>

@@ -1,3 +1,4 @@
+import { backgroundFile, type PostData as BackgroundPost } from "@gp/core";
 import type { AssetMeta, BrandTokens, DecorItem, FormatItem, MotionConfig } from "@gp/core";
 import { STATIC, staticAssetFile } from "./static/mock";
 
@@ -57,9 +58,11 @@ export interface ChangeEntry {
 
 export const fetchBrand = () => api<BrandBundle>("/api/brand");
 let revisions = new Map<string, string>();
-export function rememberAsset(a: AssetMeta) { revisions.set(a.id, a.updatedAt); }
+let themes = new Map<string, AssetMeta["nativeTheme"]>();
+export function rememberAsset(a: AssetMeta) { revisions.set(a.id, a.updatedAt); themes.set(a.id, a.nativeTheme); }
 export async function fetchAssets() {
   const list = await api<AssetMeta[]>("/api/assets");
+  themes = new Map(list.map(a => [a.id, a.nativeTheme]));
   revisions = new Map(list.map(a => [a.id, a.updatedAt]));
   return list;
 }
@@ -87,6 +90,12 @@ export function assetUrl(id: string, file = "preview.webp") {
   const v = revisions.get(id);
   return localAssetUrl(id, file) ?? `${FILES}/library/${id}/${file}${v && !STATIC ? `?v=${encodeURIComponent(v)}` : ""}`;
 }
+export function backgroundUrl(data: BackgroundPost, preview=false) {
+  const id = data.backgroundAssetId;
+  if (!id) return "";
+  return assetUrl(id, backgroundFile(themes.get(id), data.autoBackground ? data.bgColor ?? "dark" : undefined, preview));
+}
+export const nativeThemeOf = (id?: string | null) => id ? themes.get(id) : undefined;
 export const brandFileUrl = (rel: string) => `${FILES}/brand/${rel}`;
 /** PNG логотипа: сервер растрирует SVG на лету, в веб-версии PNG собраны заранее. */
 export const logoPngUrl = (id: string) => (STATIC ? `${FILES}/logo-png/${id}.png` : `/api/brand/logo/${id}/png`);

@@ -41,6 +41,7 @@ export function carryOverData(old: PostData, from: Template, to: Template): Post
   }
   if (old.composition && to.compositions?.some((c) => c.id === old.composition)) next.composition = old.composition;
   next.backgroundAssetId = old.backgroundAssetId;
+  next.autoBackground = old.autoBackground;
   next.bgScale = old.bgScale;
   next.bgDx = old.bgDx;
   next.bgDy = old.bgDy;
