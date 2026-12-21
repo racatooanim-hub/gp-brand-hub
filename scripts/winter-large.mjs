@@ -9,13 +9,15 @@ const star = (x,y,r) => group(`translate(${x} ${y}) scale(${r/100})`,
 const phi = (Math.sqrt(5) - 1) / 2;
 const g = n => 1024 * phi ** n;
 
-function ornaments({tones:[a,b,c],wire:w}) {
+function ornaments({tones:[a,b,c],wire:w}, separate = false) {
   const ball = (x,y,r,angle,fill,shade) => wire(`M${x} -5V${y-r}`,w)
     + group(`translate(${x} ${y}) scale(${r/360})`,
       '<rect x="-62" y="-415" width="124" height="80" rx="22" fill="'+shade+'"/>'
       + dot(0,0,360,fill)
       + group(`rotate(${angle})`,path("M-360 0A360 360 0 0 0 360 0Q0 254 -360 0Z",shade)
         + wire("M-355 -60Q0 188 355 -60",w,3.5)));
+  if (!separate) return ball(144,490,348,34,c,b) + ball(840,774,424,-36,b,a)
+    + star(108,565,52) + star(913,478,61) + dot(977,412,12,green);
   return ball(g(3),g(2),g(1)/2,34,b,a)
     + ball(1024-g(4),g(1),g(2)/2,-36,c,b)
     + star(g(4),g(2),47) + star(1024-g(4),g(1),34);
@@ -40,5 +42,5 @@ function frost({tones:[a,b,c],wire:w}) {
     + star(g(3),1024-g(4),38) + star(g(5),g(4),23);
 }
 
-export const largeDesigns = [["Ёлочные шары",ornaments],["Зимний лес",forest],["Морозные узоры",frost]]
+export const largeDesigns = [["Ёлочные шары",ornaments],["Зимний лес",forest],["Морозные узоры",frost],["Шары по диагонали",p => ornaments(p,true)]]
   .map(([name,draw]) => [name, palette => group("scale(2)",draw(palette))]);
