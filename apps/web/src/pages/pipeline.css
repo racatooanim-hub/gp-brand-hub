@@ -25,3 +25,16 @@
 .pipeline-tags span{padding:5px 9px;border-radius:12px;font-size:12px;background:color-mix(in srgb,var(--lime) 15%,transparent);border:1px solid var(--line)}
 .pipeline-file{margin-bottom:16px;font-size:13px}
 .pipeline-file img{display:block;width:100%;max-height:210px;object-fit:contain;background:var(--glass);border-radius:10px;margin-bottom:8px}
+
+.task-choice{font:inherit;max-width:100%;padding:10px 12px;color:inherit;background:var(--c-bg);border-radius:10px;border:1px solid var(--line);text-overflow:ellipsis}
+.task-kind{margin-top:8px;font-weight:700}
+.task-brief,.studio-tasks article{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--glass);border-bottom:1px solid var(--line);font-size:14px}
+.task-brief{flex:none;background:color-mix(in srgb,var(--lime) 8%,transparent)}
+.task-brief a,.studio-tasks a{color:inherit}
+.task-brief img{display:block;width:60px;height:60px;border-radius:8px;object-fit:contain}
+.task-brief>div,.studio-tasks article>div{flex:1;min-width:0}
+.task-brief p,.studio-tasks article p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;max-height:3em;overflow:auto}
+.task-brief p.expanded{max-height:24vh}
+.studio-tasks>div{max-height:236px;overflow:auto;border-radius:14px;border:1px solid var(--line)}
+.studio-tasks article{flex-wrap:wrap}
+.studio-tasks article>div{min-width:min(100%,220px)}

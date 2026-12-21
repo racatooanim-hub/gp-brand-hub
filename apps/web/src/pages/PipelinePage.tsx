@@ -1,3 +1,4 @@
+import { TaskLink } from "../studio/TaskBrief";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { postTitle, type PipelineTask } from "@gp/core";
 import { api, fetchAllTemplates, fetchDrafts } from "../api";
@@ -33,7 +34,10 @@ export function PipelinePage() {
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [image]);
-  const choices = brand.formats.items.filter(f => f.width && f.height && f.id !== "slide");
+  const [templateId,setTemplateId] = useState("");
+  const available = templates.data?.filter(t => !t.archived && t.enabled !== false) ?? [];
+  const selected = available.find(t => t.id === templateId);
+  const choices = brand.formats.items.filter(f => f.width && f.height && f.id !== "slide" && (!selected || selected.formats.includes(f.id)));
   const [picker, setPicker] = useState<PipelineTask | null>(null);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
@@ -57,10 +61,12 @@ export function PipelinePage() {
       } else {
         const form = new FormData();
         form.set("text", text);
+        if (templateId) form.set("templateId",templateId);
         for (const id of formats) form.append("format", id);
         if (image) form.set("image", image);
         await api("/api/pipeline", { method: "POST", body: form });
         setText("");
+        setTemplateId("");
         setFormats([]);
         setImage(null);
       }
@@ -70,11 +76,21 @@ export function PipelinePage() {
     } finally { tasks.reload(); setBusy(false); }
   }
   return <div className="page pipeline">
-    <div className="page-head"><h1>Пайплайн</h1></div>
+    <div className="page-head"><h1>Задачи</h1></div>
     <form onSubmit={e => { e.preventDefault(); void save(); }}>
       <label htmlFor="request-text">Новая заявка</label>
       <textarea id="request-text" rows={3} maxLength={5000} required disabled={busy} value={text}
         placeholder="Текст поста и пожелания к картинке" onChange={e => setText(e.target.value)} />
+      <label htmlFor="task-template">Вид поста</label>
+      <select id="task-template" className="task-choice" value={templateId} disabled={busy} onChange={e => {
+        const id = e.target.value;
+        const template = available.find(t => t.id === id);
+        setTemplateId(id);
+        if (template) setFormats(list => list.filter(f => template.formats.includes(f)));
+      }}>
+        <option value="">Выбрать позже</option>
+        {available.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
+      </select>
       <fieldset disabled={busy}>
         <legend>Нужные форматы <small className="muted">Можно выбрать несколько</small></legend>
         <div className="row wrap">{choices.map(f => {
@@ -114,6 +130,7 @@ export function PipelinePage() {
         <p className="muted">{hint}</p>
         {group?.map(task => <article key={task.id}>
           <small className="muted">{new Date(task.created).toLocaleString("ru-RU", {day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"})}</small>
+          {task.templateId && <div className="task-kind">{templates.data?.find(t => t.id === task.templateId)?.title ?? task.templateId}</div>}
           {!!task.formats?.length && <div className="pipeline-tags">{task.formats.map(id => {
             const format = brand.formats.items.find(f => f.id === id);
             return <span key={id}>{format ? format.title + " " + format.width + "×" + format.height : id}</span>;
@@ -129,7 +146,7 @@ export function PipelinePage() {
           <div className="row wrap">
             {id === "new" && <><a className="btn" href="#/assets">Ассеты</a>
               <button className="btn" disabled={busy} onClick={() => save(task, "ready")}>Картинка готова</button></>}
-            {id === "ready" && <a className="btn" href="#/studio">Собрать пост</a>}
+            <TaskLink task={task} templates={available} reload={tasks.reload} exists={!!drafts.data?.some(d=>d.id==="task_"+task.id)} />
             {id !== "done" && <button className="btn primary" disabled={busy} onClick={() => { drafts.reload(); setPicker(task); }}>Завершить</button>}
             {id === "done" && <button className="btn" disabled={busy} onClick={() => { drafts.reload(); setPicker(task); }}>{task.example ? "Изменить образец" : "Прикрепить образец"}</button>}
             {id !== "new" && <button className="btn" disabled={busy} onClick={() => save(task, id === "done" ? "ready" : "new")}>{id === "done" ? "Вернуть в работу" : "К заявкам"}</button>}

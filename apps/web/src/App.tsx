@@ -17,7 +17,7 @@ import { TemplatesPage } from "./pages/TemplatesPage";
 
 const NAV = [
   { id: "brand", label: "Бренд" },
-  ...(!STATIC ? [{ id: "pipeline", label: "Пайплайн" }] : []),
+  ...(!STATIC ? [{ id: "pipeline", label: "Задачи" }] : []),
   { id: "assets", label: "Ассеты" },
   { id: "prompts", label: "Промпты" },
   { id: "studio", label: "Студия постов" },

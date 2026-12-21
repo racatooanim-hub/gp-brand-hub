@@ -12,7 +12,7 @@ export const templatesApi = new Hono<Ctx>();
 const sortTemplates = (list: Template[]) =>
   [...list].sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.title.localeCompare(b.title, "ru"));
 
-function withInterfaceFrame(t: Template): Template {
+export function withInterfaceFrame(t: Template): Template {
   if (t.id !== "ui-settings" || t.fields.some(f => f.id === "frame")) return t;
   const screenshot = t.fields.find(f => f.id === "screenshot" && f.type === "asset");
   if (!screenshot) return t;

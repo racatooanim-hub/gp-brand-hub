@@ -1,3 +1,4 @@
+import { readTemplates } from "./templates";
 import { pipeline } from "../../pipeline";
 import { emit } from "./events";
 import fs from "node:fs";
@@ -15,6 +16,12 @@ if (!db.prepare("PRAGMA table_info(pipeline)").all().some(col => col.name === "i
   db.exec("ALTER TABLE pipeline ADD COLUMN image BLOB");
 }
 studio.route("/pipeline", pipeline(() => ({
+  template: async id => (await readTemplates()).find(t => t.id === id),
+  openDraft: async (id, templateId, name, data) => {
+    const now = new Date().toISOString();
+    db.prepare("INSERT OR IGNORE INTO drafts (id,name,template_id,data,created_at,updated_at) VALUES (?,?,?,?,?,?)")
+      .run(id,name,templateId,JSON.stringify(data),now,now);
+  },
   list: async () => db.prepare("SELECT data FROM pipeline").all().map(row => JSON.parse(String(row.data))),
   get: async id => JSON.parse(String(db.prepare("SELECT data FROM pipeline WHERE id=?").get(id)?.data ?? "null")),
   isExample: async id => (drafts.get(id)?.data as {example?: boolean})?.example === true,

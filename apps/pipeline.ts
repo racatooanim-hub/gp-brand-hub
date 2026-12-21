@@ -1,7 +1,9 @@
 import { Hono } from "hono";
-import type { PipelineTask } from "@gp/core";
+import { defaultPostData, type Template, type PostData, type PipelineTask } from "@gp/core";
 
 type Store = {
+  template(id: string): Promise<Template | undefined | null>;
+  openDraft(id: string, templateId: string, name: string, data: PostData): Promise<void>;
   list(): Promise<PipelineTask[]>;
   get(id: string): Promise<PipelineTask | null>;
   isExample(id: string): Promise<boolean>;
@@ -12,6 +14,21 @@ type Store = {
 export function pipeline<E extends object>(store: (env: E) => Store) {
   const app = new Hono<{ Bindings: E }>();
   app.get("/", async c => c.json((await store(c.env).list()).sort((a,b) => b.created - a.created)));
+  app.get("/:id", async c => {
+    const task = await store(c.env).get(c.req.param("id"));
+    return task ? c.json(task) : c.json({error:"Задача не найдена"},404);
+  });
+  app.post("/:id/draft", async c => {
+    const db = store(c.env);
+    const task = await db.get(c.req.param("id"));
+    if (!task) return c.json({error:"Задача не найдена"},404);
+    const id = "task_" + task.id;
+    const template = task.templateId && await db.template(task.templateId);
+    if (!template || template.archived || template.enabled === false)
+      return c.json({error:"Выберите доступный вид поста"},400);
+    await db.openDraft(id, template.id, task.text.split("\n")[0].slice(0,80), defaultPostData(template));
+    return c.json({id});
+  });
   app.get("/:id/image", async c => {
     const db = store(c.env);
     const task = await db.get(c.req.param("id"));
@@ -25,13 +42,18 @@ export function pipeline<E extends object>(store: (env: E) => Store) {
   app.post("/", async c => {
     const multipart = c.req.header("content-type")?.startsWith("multipart/form-data");
     const form = multipart ? await c.req.formData().catch(() => null) : null;
-    const body = multipart ? { text: form?.get("text"), formats: form?.getAll("format") } : await c.req.json().catch(() => null);
+    const body = multipart ? { text: form?.get("text"), templateId: form?.get("templateId"), formats: form?.getAll("format") } : await c.req.json().catch(() => null);
     const text = typeof body?.text === "string" ? body.text.trim() : "";
     if (!text || text.length > 5000) return c.json({ error: "Введите текст заявки до 5000 символов" }, 400);
     const formats = body.formats ?? [];
     if (!Array.isArray(formats) || formats.length > 50 || formats.some(id => typeof id !== "string" || !id.trim() || id.length > 100))
       return c.json({error: "Некорректный список форматов"}, 400);
     const task: PipelineTask = { formats: [...new Set<string>(formats)], id: crypto.randomUUID(), text, created: Date.now(), stage: "new", example: null, revision: 1 };
+    if (body.templateId) {
+      const t = typeof body.templateId === "string" && await store(c.env).template(body.templateId);
+      if (!t || t.archived || t.enabled === false) return c.json({error:"Вид поста недоступен"},400);
+      task.templateId = t.id;
+    }
     let bytes: Uint8Array | undefined;
     const file = form?.get("image");
     if (file != null) {
@@ -59,6 +81,11 @@ export function pipeline<E extends object>(store: (env: E) => Store) {
       return c.json({error:"Выберите пост из образцов"}, 400);
     }
     const next = { ...task, stage: body.stage, example, revision: task.revision + 1 };
+    if (body.templateId && body.templateId !== task.templateId) {
+      const t = typeof body.templateId === "string" && await db.template(body.templateId);
+      if (!t || t.archived || t.enabled === false) return c.json({error:"Вид поста недоступен"},400);
+      next.templateId = t.id;
+    }
     if (body.revision !== task.revision || !await db.save(next, task.revision))
       return c.json({error:"Заявку уже изменили. Проверьте её и повторите действие."}, 409);
     return c.json(next);

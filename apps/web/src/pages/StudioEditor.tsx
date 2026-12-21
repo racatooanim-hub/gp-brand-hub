@@ -1,9 +1,10 @@
+import { TaskBrief } from "../studio/TaskBrief";
 import { FeedPreview } from "../studio/FeedPreview";
 import { useAssets } from "../context";
 import { Like } from "../components/Likes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { partnerIds, decorGridFor, safeRect, carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PostData, type Template } from "@gp/core";
-import { CLOUD, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchDraft, assetUrl, saveDraft } from "../api";
+import { partnerIds, decorGridFor, safeRect, carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PipelineTask, type PostData, type Template } from "@gp/core";
+import { api, CLOUD, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchDraft, assetUrl, saveDraft } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
 import { useToast } from "../toast";
@@ -58,6 +59,8 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   const { data: assetList, error: assetError } = useAssets();
   const fontsReady = useFontsReady(brand.tokens);
 
+  const taskId = !STATIC && draftId.startsWith("task_") ? draftId.slice(5) : "";
+  const {data: task} = useLive(taskId ? "pipeline" : [], () => taskId ? api<PipelineTask>("/api/pipeline/"+taskId) : Promise.resolve(null));
   const [name, setName] = useState("");
   const [loadError, setLoadError] = useState("");
   const [status, setStatus] = useState<"saved" | "saving" | "error">("saved");
@@ -125,9 +128,9 @@ export function StudioEditor({ draftId }: { draftId: string }) {
     [brand.formats.items, template],
   );
   const activeFmtIds = useMemo(() => {
-    const ids = (fmtIds ?? allFormats.map((f) => f.id)).filter((id) => allFormats.some((f) => f.id === id));
+    const ids = (fmtIds ?? task?.formats ?? allFormats.map((f) => f.id)).filter((id) => allFormats.some((f) => f.id === id));
     return ids.length ? ids : allFormats.map((f) => f.id);
-  }, [fmtIds, allFormats]);
+  }, [fmtIds, task?.formats, allFormats]);
   const shownFormats = allFormats.filter((f) => activeFmtIds.includes(f.id));
   const langs: Lang[] = viewLang === "both" ? ["ru", "en"] : [viewLang];
 
@@ -268,6 +271,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
 
   return (
     <div className="editor">
+      {task && <TaskBrief task={task} templates={allTemplates ?? []} />}
       <div className="editor-bar">
         <a className="btn ghost" href="#/studio">← Студия</a>
         <input className="name-input" value={name} placeholder={title} onChange={(e) => setName(e.target.value)} aria-label="Название поста" />

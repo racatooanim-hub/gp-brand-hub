@@ -1,7 +1,8 @@
+import { TaskLink } from "../studio/TaskBrief";
 import { Like } from "../components/Likes";
 import { useMemo, useState } from "react";
-import { defaultPostData, postTitle, type Template } from "@gp/core";
-import { STATIC, createDraft, deleteDraft, deleteExport, fetchDrafts, fetchExports, fetchTemplates, saveDraft, type DraftDto, type ExportDto } from "../api";
+import { defaultPostData, postTitle, type PipelineTask, type Template } from "@gp/core";
+import { api, STATIC, createDraft, deleteDraft, deleteExport, fetchDrafts, fetchExports, fetchTemplates, saveDraft, type DraftDto, type ExportDto } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
 import { useToast } from "../toast";
@@ -64,6 +65,8 @@ function StudioHome() {
   const ready = useFontsReady(brand.tokens);
   const { data: templates, error } = useLive("templates", fetchTemplates);
   const assets = useThumbAssets();
+  const tasks = useLive("pipeline", () => STATIC ? Promise.resolve([]) : api<PipelineTask[]>("/api/pipeline"));
+  const active = tasks.data?.filter(t => t.stage !== "done") ?? [];
   const { data: drafts, reload: reloadDrafts } = useLive([], fetchDrafts);
   const { data: exports, reload: reloadExports } = useLive([], fetchExports);
   const [busy, setBusy] = useState(false);
@@ -136,6 +139,14 @@ function StudioHome() {
       </div>
 
       {error && <p className="form-error">{error}</p>}
+      {active.length > 0 && <section className="studio-tasks">
+        <h3><a href="#/pipeline">Задачи · {active.length}</a></h3>
+        <div>{active.map(task => <article key={task.id}>
+          <div><strong>{task.templateId ? tplById[task.templateId]?.title ?? "Вид поста" : "Задача"}</strong>
+            <p>{task.text}</p></div>
+          <TaskLink task={task} templates={templates ?? []} reload={tasks.reload} exists={!!drafts?.some(d => d.id==="task_"+task.id)} />
+        </article>)}</div>
+      </section>}
       {examples.length > 0 && (
         <>
           <h3>Образцы<span className="muted"> · {examples.length}</span></h3>

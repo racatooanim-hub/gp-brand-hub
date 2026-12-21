@@ -1,5 +1,6 @@
+import { withInterfaceFrame } from "./routes-templates";
 import { pipeline } from "../../pipeline";
-import type { PipelineTask } from "@gp/core";
+import type { PipelineTask, Template } from "@gp/core";
 // Черновики и история экспорта: docs kind="draft"/"export".
 // Файлы экспорта лежат в D1 exports/<id>/<имя>; ZIP собирается fflate.
 import { Hono } from "hono";
@@ -13,6 +14,16 @@ type Ctx = { Bindings: Env; Variables: { user: string } };
 export const studio = new Hono<Ctx>();
 
 studio.route("/pipeline", pipeline<Env>(env => ({
+  template: async id => {
+    const t = await getDoc<Template>(env,"template",id);
+    return t && withInterfaceFrame(t);
+  },
+  openDraft: async (id, templateId, name, data) => {
+    const now = new Date().toISOString();
+    const draft: DraftRow = {id,templateId,name,data,author:"",createdAt:now,updatedAt:now};
+    await env.DB.prepare("INSERT OR IGNORE INTO docs(kind,id,data,updated_at) VALUES('draft',?,?,?)")
+      .bind(id,JSON.stringify(draft),Date.now()).run();
+  },
   list: () => listDocs<PipelineTask>(env, "pipeline"),
   get: id => getDoc<PipelineTask>(env, "pipeline", id),
   isExample: async id => (await getDoc<{data:{example?:boolean}}>(env, "draft", id))?.data?.example === true,
