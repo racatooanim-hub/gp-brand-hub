@@ -1,4 +1,4 @@
-import type { FormatItem } from "../library";
+import type { FormatItem, LogoMask } from "../library";
 import type { BrandTokens } from "../tokens";
 import type { MotionConfig, PostMotion } from "./motion";
 
@@ -114,6 +114,7 @@ export interface AssetRef {
   place?: { mode: "slot" | "free"; slot?: DecorSlot; x?: number; y?: number; size: number };
   rotate?: number;
   opacity?: number;
+  logoMask?: LogoMask;
   flip?: boolean;
   /** place-режим: поверх текста и карточек (по умолчанию под ними, как картинки фона) */
   front?: boolean;

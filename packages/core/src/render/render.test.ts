@@ -392,6 +392,31 @@ describe("рендер шаблонов", () => {
     expect(position("vk-banner", custom)).not.toEqual(position("vk-banner", data));
   });
 
+  it("Темы ограничивают узор силуэтом и вырезают его только из знака", () => {
+    const template = templates.find(t => t.id === "social-theme")!;
+    const format = formats.find(f => f.id === "avatar")!;
+    const mark = createCanvas(180, 100), flake = createCanvas(100, 100);
+    const m = mark.getContext("2d");
+    m.fillStyle = "#ff0000";
+    m.fillRect(90, 0, 90, 100);
+    const f = flake.getContext("2d");
+    f.fillStyle = "#0000ff";
+    f.fillRect(0, 0, 100, 100);
+    function sample(logoMask: "over" | "inside" | "cutout", opacity = 1) {
+      const data = defaultPostData(template);
+      data.fields.logoDecor = { assetId: "flake", scale: 1, dx: 0.23, dy: 0.48, logoMask, opacity };
+      const ctx = createCanvas(540, 540).getContext("2d");
+      renderPost(ctx, env, { brand, template, format, lang: "ru", data, images: { flake }, logos: { primary: mark }, assets: {}, scale: 0.5 });
+      return [245, 295, 350, 50].map(x => Array.from(ctx.getImageData(x, 270, 1, 1).data));
+    }
+    const blue = [0, 0, 255, 255], red = [255, 0, 0, 255];
+    const bg = sample("over")[3];
+    expect(sample("over")).toEqual([blue, blue, red, bg]);
+    expect(sample("inside")).toEqual([bg, blue, red, bg]);
+    expect(sample("cutout")).toEqual([bg, bg, red, bg]);
+    expect(sample("cutout", 0)).toEqual([bg, red, red, bg]);
+  });
+
   it("Темы центрируют знак в безопасной зоне каждого формата без текста", () => {
     const template = templates.find(t => t.id === "social-theme")!;
     expect(template.fields.every(f => f.type === "asset")).toBe(true);

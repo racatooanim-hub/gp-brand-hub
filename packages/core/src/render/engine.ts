@@ -954,20 +954,36 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
           const mark = image && fitLogo(image, box.w * scale, box.h * scale);
           if (!mark) break;
           const x = (W - mark.w) / 2, y = (H - mark.h) / 2;
-          ctx.drawImage(image, x, y, mark.w, mark.h);
-          for (const key of logoDecorKeys(data)) {
-            const ref = assetRefOf(data, key)!;
+          const ornaments = logoDecorKeys(data).map(key => assetRefOf(data, key)!);
+          const masked = (ref: AssetRef) => ref.logoMask === "inside" || ref.logoMask === "cutout";
+          const drawTrim = (target: Ctx, ref: AssetRef) => {
             const id = ref.assetId!;
             const trim = input.images[id];
-            if (!trim) continue;
+            if (!trim) return;
             const size = fitLogo(trim, mark.w * 0.39, mark.h * 0.33);
-            if (!size) continue;
+            if (!size) return;
             const w = size.w * ref.scale, h = size.h * ref.scale;
             const left = x + mark.w * (0.27 + ref.dx) - w / 2;
             const top = y + mark.h * (0.02 + ref.dy) - h / 2;
             const art = theme?.id === "light" && id === "hnw-decor-7" ? tinted(env, trim, "#899b8c") : trim;
-            ctx.drawImage(art, left, top, w, h);
+            target.save();
+            target.globalAlpha *= ref.opacity ?? 1;
+            if (masked(ref)) target.globalCompositeOperation = ref.logoMask === "inside" ? "source-atop" : "destination-out";
+            target.drawImage(art, left, top, w, h);
+            target.restore();
+          };
+          if (ornaments.some(masked)) {
+            const layer = env.createCanvas(Math.ceil(mark.w * px), Math.ceil(mark.h * px));
+            const c = layer.getContext("2d");
+            c.scale(layer.width / mark.w, layer.height / mark.h);
+            c.translate(-x, -y);
+            c.drawImage(image, x, y, mark.w, mark.h);
+            for (const ref of ornaments) if (masked(ref)) drawTrim(c, ref);
+            ctx.drawImage(layer, x, y, mark.w, mark.h);
+          } else {
+            ctx.drawImage(image, x, y, mark.w, mark.h);
           }
+          for (const ref of ornaments) if (!masked(ref)) drawTrim(ctx, ref);
           break;
         }
         if (badges && el === logoEl) { badges.draw(ctx); break; }

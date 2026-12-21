@@ -1,0 +1,33 @@
+{
+  "id": "hnw-decor-18",
+  "name": "Новый год · Снежинки · Метель",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "декор логотипа",
+    "зима"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T11:59:27.399Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-decor-18.svg"
+  },
+  "original": "original.svg",
+  "hasAlpha": true,
+  "dominant": "#9DCBD7",
+  "width": 2048,
+  "height": 1242,
+  "bytes": 7165,
+  "logoPlacement": {
+    "scale": 4.8,
+    "dx": 0.23,
+    "dy": 0.48,
+    "logoMask": "cutout",
+    "opacity": 0.34
+  },
+  "updatedAt": "2026-12-21T12:06:06.936Z"
+}

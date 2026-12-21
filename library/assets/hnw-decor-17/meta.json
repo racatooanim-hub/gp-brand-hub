@@ -1,0 +1,33 @@
+{
+  "id": "hnw-decor-17",
+  "name": "Новый год · Снежинка · Розетка",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "декор логотипа",
+    "зима"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T11:59:27.053Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-decor-17.svg"
+  },
+  "original": "original.svg",
+  "hasAlpha": true,
+  "dominant": "#99EAB5",
+  "width": 2048,
+  "height": 2048,
+  "bytes": 1174,
+  "logoPlacement": {
+    "scale": 3.34,
+    "dx": 0.612,
+    "dy": 0.119,
+    "logoMask": "cutout",
+    "opacity": 0.54
+  },
+  "updatedAt": "2026-12-21T12:06:53.508Z"
+}

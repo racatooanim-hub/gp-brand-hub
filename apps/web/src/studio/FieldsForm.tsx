@@ -56,7 +56,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
   const { data: assets } = useAssets();
   const initialDecoration = (assetId: string | null, index: number): AssetRef => {
     const placement = assets?.find(asset => asset.id === assetId)?.logoPlacement;
-    return placement ? { assetId, ...placement } : defaultDecoration(assetId, index);
+    return { logoMask: "over", opacity: 1, ...(placement ? { assetId, ...placement } : defaultDecoration(assetId, index)) };
   };
   const toast = useToast();
   const [picker, setPicker] = useState<{ title: string; category: string; value: string | null; onPick: (id: string | null) => void } | null>(null);
@@ -175,6 +175,15 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             )}
           </div>
         </div>
+        {index >= 0 && ref.assetId && <>
+          <Seg value={ref.logoMask ?? "over"} options={[["over", "Поверх"], ["inside", "Внутри лого"], ["cutout", "Вырезать"]]}
+            onChange={logoMask => set({ logoMask })} />
+          <small className="ff-hint">{ref.logoMask === "cutout" ? "Сквозь узор виден фон. На 100% вырез сквозной." :
+            ref.logoMask === "inside" ? "Узор виден только на буквах знака." : "Украшение может выходить за края знака."}</small>
+          <div className="ff-head"><span className="ff-label">Интенсивность</span><span className="ff-value">{Math.round((ref.opacity ?? 1) * 100)}%</span></div>
+          <input type="range" min={0} max={1} step={0.01} aria-label={"Интенсивность · " + def.label}
+            value={ref.opacity ?? 1} onChange={e => set({ opacity: Number(e.target.value) })} />
+        </>}
         {isObject && ref.assetId && (
           <>
             <Seg

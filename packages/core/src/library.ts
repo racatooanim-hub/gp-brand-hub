@@ -43,9 +43,11 @@ export function backgroundFile(native: BackgroundTheme | undefined, target: stri
   return alternate ? "alternate.webp" : "image.webp";
 }
 
+export type LogoMask = "over" | "inside" | "cutout";
+
 export interface AssetMeta {
   nativeTheme?: BackgroundTheme;
-  logoPlacement?: { scale: number; dx: number; dy: number };
+  logoPlacement?: { scale: number; dx: number; dy: number; logoMask?: LogoMask; opacity?: number };
   id: string;
   name: string;
   category: AssetCategory;

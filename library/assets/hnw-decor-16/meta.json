@@ -1,0 +1,33 @@
+{
+  "id": "hnw-decor-16",
+  "name": "Новый год · Снежинка · Иней",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "декор логотипа",
+    "зима"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T11:59:26.722Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-decor-16.svg"
+  },
+  "original": "original.svg",
+  "hasAlpha": true,
+  "dominant": "#9DCBD7",
+  "width": 2048,
+  "height": 2048,
+  "bytes": 1264,
+  "logoPlacement": {
+    "scale": 3.52,
+    "dx": -0.17,
+    "dy": 0.13,
+    "logoMask": "cutout",
+    "opacity": 0.54
+  },
+  "updatedAt": "2026-12-21T12:06:52.994Z"
+}
