@@ -1,0 +1,27 @@
+{
+  "id": "hnw-bg-10",
+  "name": "Новый год 10 · Ярусы",
+  "category": "backgrounds",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон",
+    "минимализм"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T11:38:23.748Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-10.svg"
+  },
+  "original": "original.svg",
+  "hasAlpha": false,
+  "dominant": "#111311",
+  "width": 2048,
+  "height": 2048,
+  "bytes": 537,
+  "updatedAt": "2026-12-21T11:38:23.748Z"
+}

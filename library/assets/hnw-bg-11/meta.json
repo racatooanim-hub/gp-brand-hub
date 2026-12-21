@@ -1,0 +1,27 @@
+{
+  "id": "hnw-bg-11",
+  "name": "Новый год 11 · Ступень",
+  "category": "backgrounds",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон",
+    "минимализм"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T11:38:24.809Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-11.svg"
+  },
+  "original": "original.svg",
+  "hasAlpha": false,
+  "dominant": "#111311",
+  "width": 2048,
+  "height": 2048,
+  "bytes": 401,
+  "updatedAt": "2026-12-21T11:38:24.809Z"
+}
