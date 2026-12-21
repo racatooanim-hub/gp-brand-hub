@@ -38,6 +38,8 @@ function frost({tones:[a,b,c],wire:w}) {
   const large = 1024-g(3), small = 1024-g(4);
   return crystal(large,large,g(2)/442,15,b)
     + crystal(small,g(4),g(4)/442,-15,c)
+    + wire(`M-5 ${g(4)}H204Q242 ${g(4)} 242 112Q242 74 280 74H588Q626 74 626 112Q626 ${g(4)} 664 ${g(4)}H${small}Q948 ${g(4)} 948 224V536Q948 604 880 604H850Q${large} 604 ${large} 672V${large}H504Q458 ${large} 458 828Q458 ${small} 412 ${small}H-5`,w)
+    + dot(948,g(2),12,green)
     + dot(large,large,18,green) + dot(small,g(4),13,green)
     + star(g(3),1024-g(4),38) + star(g(5),g(4),23);
 }
