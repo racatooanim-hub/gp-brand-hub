@@ -12,7 +12,7 @@
   "safeZone": null,
   "author": "GamePush",
   "createdAt": "2026-12-21T09:16:15.064Z",
-  "updatedAt": "2026-12-21T09:23:35.204Z",
+  "updatedAt": "2026-12-21T13:44:34.636Z",
   "source": {
     "type": "generated",
     "origin": "hnw-bg-5.svg"
@@ -20,7 +20,7 @@
   "original": "original.svg",
   "width": 3072,
   "height": 3072,
-  "bytes": 3311,
+  "bytes": 3241,
   "hasAlpha": false,
   "dominant": "#111311"
 }

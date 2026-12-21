@@ -46,16 +46,15 @@ function design(n,dark) {
       out+=transform("translate(0 -61)",wire("M-5 272H224Q252 272 252 245Q252 224 272 224H306")+wire("M-5 245H19Q51 245 51 277V305",1).replace(line,lime));break;
     }
     case 5: case 7: {
-      const cut=n===5, top=cut?c:high, mid=cut?b:high, low=cut?a:high;
+      const withGarland=n===5, top=withGarland?c:high, mid=withGarland?b:high, low=withGarland?a:high;
       out+=dust([[19,31],[40,40,1.4],[105,35],[218,31],[272,31],[279,47],[82,59],[246,87,1.6],[18,98],[263,118],[44,136],[23,172,1.5],[285,168],[27,225],[220,66],[279,222]]);
-      out+=star(151,30,cut?10:11);
+      out+=star(151,30,withGarland?10:11);
       out+=shape("M86 200L31 264C18 281 29 302 48 302H254C273 302 284 281 271 264L216 200Z",low);
       out+=shape("M112 123L59 179C45 194 59 211 74 211H228C243 211 257 194 243 179L190 123Z",mid);
-      out+=shape(cut
+      out+=shape(withGarland
         ? "M139 56Q151 44 163 56L226 123C235 134 228 151 215 151H87C74 151 67 134 76 123Z"
         : "M139 56Q151 44 163 56L213 106C223 118 215 129 202 129H100C87 129 79 118 89 106Z",top);
-      if(cut){
-        out+=rect(96,117,110,142,27,bg);
+      if(withGarland){
         const branch=wire("M116 68L68 120Q52 141 77 155L43 192Q25 217 56 232L22 270Q9 286 20 305");
         out+=mirror(branch)+lights([[101,84],[86,100,mint],[66,167],[37,209,lime],[40,249,mint],[23,268],[196,84],[234,119,lime],[236,167],[265,209,mint],[262,249,lime],[279,268]],2.7);
       }else out+=lights([[115,68],[192,73],[84,139,mint],[215,139,lime],[61,222],[252,228]],3.5);
