@@ -43,7 +43,7 @@ export function backgroundFile(native: BackgroundTheme | undefined, target: stri
   return alternate ? "alternate.webp" : "image.webp";
 }
 
-export type LogoMask = "over" | "inside" | "cutout";
+export type LogoMask = "behind" | "over" | "inside" | "cutout";
 
 export interface AssetMeta {
   nativeTheme?: BackgroundTheme;

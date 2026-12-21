@@ -628,6 +628,7 @@ input:focus, select:focus, textarea:focus { border-color: color-mix(in srgb, var
 .accent-dots { display: flex; flex-wrap: wrap; gap: 12px; padding: 3px; }
 
 .segs { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--well, rgba(0,0,0,.35)); }
+.logo-modes .segs { grid-template-columns: repeat(2, 1fr); }
 .segs.fixed { grid-template-columns: 1fr 1fr; width: 190px; }
 .segs button { border: 0; border-radius: 9px; padding: 7px 4px; background: transparent; color: color-mix(in srgb, var(--c-text) 72%, transparent); font: inherit; font-size: 13px; line-height: 1.2; cursor: pointer; white-space: normal; overflow-wrap: anywhere; transition: background .12s, color .12s; }
 .segs button:hover:not(:disabled) { background: var(--glass-2); color: var(--c-text); }

@@ -167,7 +167,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             {index >= 0 && ref.assetId && <button className="btn ghost small" onClick={() => removeDecoration(index)}>Убрать украшение</button>}
             {ref.assetId && !ref.place && (
               <>
-                <LogRange label="Масштаб" inline value={ref.scale} min={0.2} max={5} center={1} onChange={(scale) => set({ scale })} />
+                <LogRange label="Масштаб" inline value={ref.scale} min={0.2} max={index >= 0 ? 10 : 5} center={1} onChange={(scale) => set({ scale })} />
                 <label className="slider"><span>Сдвиг X</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dx} onChange={(e) => set({ dx: Number(e.target.value) })} /></label>
                 <label className="slider"><span>Сдвиг Y</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dy} onChange={(e) => set({ dy: Number(e.target.value) })} /></label>
                 <button className="btn ghost small" onClick={() => set(index >= 0 ? initialDecoration(ref.assetId, index) : { scale: 1, dx: 0, dy: 0 })}>Сбросить</button>
@@ -176,9 +176,9 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           </div>
         </div>
         {index >= 0 && ref.assetId && <>
-          <Seg value={ref.logoMask ?? "over"} options={[["over", "Поверх"], ["inside", "Внутри лого"], ["cutout", "Вырезать"]]}
-            onChange={logoMask => set({ logoMask })} />
-          <small className="ff-hint">{ref.logoMask === "cutout" ? "Сквозь узор виден фон. На 100% вырез сквозной." :
+          <div className="logo-modes"><Seg value={ref.logoMask ?? "over"} options={[["over", "Поверх"], ["behind", "За лого"], ["inside", "Внутри лого"], ["cutout", "Вырезать"]]}
+            onChange={logoMask => set({ logoMask })} /></div>
+          <small className="ff-hint">{ref.logoMask === "behind" ? "Объект расположен между фоном и логотипом." : ref.logoMask === "cutout" ? "Сквозь узор виден фон. На 100% вырез сквозной." :
             ref.logoMask === "inside" ? "Узор виден только на буквах знака." : "Украшение может выходить за края знака."}</small>
           <div className="ff-head"><span className="ff-label">Интенсивность</span><span className="ff-value">{Math.round((ref.opacity ?? 1) * 100)}%</span></div>
           <input type="range" min={0} max={1} step={0.01} aria-label={"Интенсивность · " + def.label}
@@ -329,6 +329,11 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
               ...d, backgroundAssetId: "hnw-bg-6", autoBackground: true, bgColor: "dark",
               profileBackgrounds: undefined, bgScale: 1.41, bgDx: 0.76, bgDy: -0.19, fields: withDecorations(d, [initialDecoration("hnw-decor-4", 0), initialDecoration("hnw-decor-6", 1)])
             }), { separate: true })}>Новый год</button>
+            {assets?.some(a => a.id === "hnw-decor-19" && a.status === "approved") && <button className="btn" onClick={() => update(d => ({
+              ...d, backgroundAssetId: "hnw-bg-17", autoBackground: true,
+              profileBackgrounds: undefined, bgScale: 1, bgDx: 0, bgDy: 0,
+              fields: withDecorations(d, [initialDecoration("hnw-decor-19", 0), { ...initialDecoration("hnw-decor-1", 1), scale: 1.12, dx: 0.095, dy: -0.01 }])
+            }), { separate: true })}>Шар и снежинки</button>}
             <button className="btn ghost" onClick={() => update(d => ({
               ...d, backgroundAssetId: null, profileBackgrounds: undefined, bgScale: 1, bgDx: 0, bgDy: 0, fields: withDecorations(d, [])
             }), { separate: true })}>Убрать фон и украшения</button>

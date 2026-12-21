@@ -972,6 +972,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
             target.drawImage(art, left, top, w, h);
             target.restore();
           };
+          for (const ref of ornaments) if (ref.logoMask === "behind") drawTrim(ctx, ref);
           if (ornaments.some(masked)) {
             const layer = env.createCanvas(Math.ceil(mark.w * px), Math.ceil(mark.h * px));
             const c = layer.getContext("2d");
@@ -983,7 +984,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
           } else {
             ctx.drawImage(image, x, y, mark.w, mark.h);
           }
-          for (const ref of ornaments) if (!masked(ref)) drawTrim(ctx, ref);
+          for (const ref of ornaments) if (!masked(ref) && ref.logoMask !== "behind") drawTrim(ctx, ref);
           break;
         }
         if (badges && el === logoEl) { badges.draw(ctx); break; }

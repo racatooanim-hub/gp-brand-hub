@@ -402,7 +402,7 @@ describe("рендер шаблонов", () => {
     const f = flake.getContext("2d");
     f.fillStyle = "#0000ff";
     f.fillRect(0, 0, 100, 100);
-    function sample(logoMask: "over" | "inside" | "cutout", opacity = 1) {
+    function sample(logoMask: "behind" | "over" | "inside" | "cutout", opacity = 1) {
       const data = defaultPostData(template);
       data.fields.logoDecor = { assetId: "flake", scale: 1, dx: 0.23, dy: 0.48, logoMask, opacity };
       const ctx = createCanvas(540, 540).getContext("2d");
@@ -412,6 +412,7 @@ describe("рендер шаблонов", () => {
     const blue = [0, 0, 255, 255], red = [255, 0, 0, 255];
     const bg = sample("over")[3];
     expect(sample("over")).toEqual([blue, blue, red, bg]);
+    expect(sample("behind")).toEqual([blue, red, red, bg]);
     expect(sample("inside")).toEqual([bg, blue, red, bg]);
     expect(sample("cutout")).toEqual([bg, bg, red, bg]);
     expect(sample("cutout", 0)).toEqual([bg, red, red, bg]);

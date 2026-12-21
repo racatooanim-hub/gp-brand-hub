@@ -2,7 +2,7 @@ import { partnerIds } from "@gp/core";
 import { useAssets } from "../context";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AssetInfo, FormatItem, PostData, Template } from "@gp/core";
-import { assetUrl, backgroundUrl } from "../api";
+import { themedAssetUrl, backgroundUrl } from "../api";
 import { useBrand } from "../context";
 import { drawPost, useDecorVersion, useImageMap } from "./browser";
 
@@ -16,7 +16,7 @@ function squareFormat(formats: FormatItem[], t: Template): FormatItem | null {
 function imageUrls(data: PostData): Record<string, string> {
   const urls: Record<string, string> = {};
   const add = (id?: string | null) => {
-    if (id) urls[id] = assetUrl(id);
+    if (id) urls[id] = themedAssetUrl(id, data.bgColor, true);
   };
 
   partnerIds(data).forEach(add);

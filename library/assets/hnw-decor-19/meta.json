@@ -1,0 +1,33 @@
+{
+  "id": "hnw-decor-19",
+  "name": "Новый год · Шар с орбитой",
+  "category": "abstract",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "декор логотипа",
+    "шар"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T12:46:19.008Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-decor-19.svg"
+  },
+  "original": "original.svg",
+  "hasAlpha": true,
+  "dominant": "#222622",
+  "width": 1820,
+  "height": 2048,
+  "bytes": 661,
+  "logoPlacement": {
+    "scale": 7.1,
+    "dx": 0,
+    "dy": -0.2,
+    "logoMask": "behind"
+  },
+  "updatedAt": "2026-12-21T12:47:36.194Z"
+}

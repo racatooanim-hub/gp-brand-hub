@@ -4,7 +4,7 @@ import { useAssets } from "../context";
 import { Like } from "../components/Likes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { partnerIds, decorGridFor, safeRect, carryOverData, checkPost, DEFAULT_MOTION, postTitle, type FormatItem, type Issue, type Lang, type PipelineTask, type PostData, type Template } from "@gp/core";
-import { api, CLOUD, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchDraft, assetUrl, backgroundUrl, saveDraft } from "../api";
+import { api, CLOUD, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchDraft, themedAssetUrl, backgroundUrl, saveDraft } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
 import { useToast } from "../toast";
@@ -139,7 +139,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
     const urls: Record<string, string> = {};
     const add = (id?: string | null) => {
       if (!id) return;
-      if (assetList || assetError) urls[id] = assetUrl(id, "image.webp");
+      if (assetList || assetError) urls[id] = themedAssetUrl(id, value?.data.bgColor);
     };
 
     if (value) partnerIds(value.data).forEach(add);

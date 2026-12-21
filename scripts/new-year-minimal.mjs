@@ -33,8 +33,8 @@ function slope({tones}) {
     + spark(1864, 1540);
 }
 
-function orbit({tones,wire}) {
-  return line("M300 -1V151",wire)
+function orbit({tones,wire}, top=-1) {
+  return line("M300 "+top+"V151",wire)
     + `<rect x="267" y="133" width="66" height="55" rx="14" fill="${tones[2]}"/>
 <circle cx="300" cy="370" r="209" fill="${tones[1]}"/>
 <path d="M128 489A209 209 0 0 0 472 251Q431 536 128 489Z" fill="${tones[0]}"/>
@@ -75,4 +75,25 @@ ${design(p)}
   };
   await fs.writeFile(dir+"/meta.json",JSON.stringify(meta,null,2)+"\n");
   console.log(meta.name);
+}
+
+const objectId = "hnw-decor-19";
+if (process.argv.length === 2 || process.argv.includes(objectId)) {
+  const dir = "library/assets/" + objectId;
+  const svg = p => `<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="2048" viewBox="-20 -140 640 720">${orbit(p,-141)}</svg>\n`;
+  const dims = await renderVector(dir,svg(dark));
+  await renderVector(dir,svg(light),true);
+  const old = await fs.readFile(dir+"/meta.json","utf8").then(JSON.parse).catch(err => {
+    if (err.code !== "ENOENT") throw err;
+  });
+  const now = new Date().toISOString();
+  const meta = {
+    id:objectId, name:"Новый год · Шар с орбитой", category:"abstract",
+    nativeTheme:"dark", status:"approved", tags:["Новый год","декор логотипа","шар"],
+    formats:[], safeZone:null, author:"GamePush", createdAt:now,
+    source:{type:"generated",origin:objectId+".svg"}, original:"original.svg",
+    hasAlpha:true, dominant:dark.tones[1], ...old, ...dims,
+    logoPlacement:{scale:7.1,dx:0,dy:-0.20,logoMask:"behind"}, updatedAt:now
+  };
+  await fs.writeFile(dir+"/meta.json",JSON.stringify(meta,null,2)+"\n");
 }

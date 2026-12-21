@@ -90,6 +90,9 @@ export function assetUrl(id: string, file = "preview.webp") {
   const v = revisions.get(id);
   return localAssetUrl(id, file) ?? `${FILES}/library/${id}/${file}${v && !STATIC ? `?v=${encodeURIComponent(v)}` : ""}`;
 }
+export function themedAssetUrl(id: string, color: string | undefined, preview=false) {
+  return assetUrl(id, backgroundFile(themes.get(id), color ?? "dark", preview));
+}
 export function backgroundUrl(data: BackgroundPost, preview=false) {
   const id = data.backgroundAssetId;
   if (!id) return "";
