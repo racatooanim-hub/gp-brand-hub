@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import { renderVector } from "./vector-assets.mjs";
 
 const dark = { base: "#111311", wire: "#4A4D4A", tones: ["#1A1D1A", "#222622", "#2A2E2A"] };
-const light = { base: "#F2F3ED", wire: "#98A595", tones: ["#E4E7DF", "#D7DCD3", "#C7CFC4"] };
+const light = { leftBall: { fill: "#505954", shade: "#424B46" }, base: "#F2F3ED", wire: "#98A595", tones: ["#E4E7DF", "#D7DCD3", "#C7CFC4"] };
 const green = "#1FDB01";
 
 const spark = (x, y, r = 51.2) =>
