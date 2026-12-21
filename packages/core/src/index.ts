@@ -15,6 +15,8 @@ export { MODEL_SIZE, modelSquare, blobPalette, drawBlobsBackground, drawDefaultB
 export * from "./logScale";
 
 export interface PipelineTask {
+  formats?: string[];
+  attachment?: { name: string; mime: string };
   id: string;
   text: string;
   created: number;

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { postTitle, type PipelineTask } from "@gp/core";
 import { api, fetchAllTemplates, fetchDrafts } from "../api";
 import { useBrand } from "../context";
@@ -9,8 +9,8 @@ import { PostThumb, useThumbAssets } from "../studio/PostThumb";
 import "./pipeline.css";
 
 const stages = [
-  ["new", "Заявка", "Добавьте текст поста и пожелания к иллюстрации."],
-  ["ready", "Сборка", "Когда картинка есть в ассетах, любой участник может собрать пост в студии."],
+  ["new", "Заявка", "Прикрепите фото или подготовьте картинку и загрузите её в ассеты."],
+  ["ready", "Сборка", "Любой участник может собрать пост в студии в выбранных форматах."],
   ["done", "Готово", "При завершении можно прикрепить готовый пост из образцов."],
 ] as const;
 
@@ -23,6 +23,17 @@ export function PipelinePage() {
   const assets = useThumbAssets();
   const logos = useImageMap(useMemo(() => logoUrls(brand), [brand]));
   const [text, setText] = useState("");
+  const [formats, setFormats] = useState<string[]>([]);
+  const [image, setImage] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!image) { setPreview(""); return; }
+    const url = URL.createObjectURL(image);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [image]);
+  const choices = brand.formats.items.filter(f => f.width && f.height && f.id !== "slide");
   const [picker, setPicker] = useState<PipelineTask | null>(null);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
@@ -38,23 +49,62 @@ export function PipelinePage() {
     if (busy) return;
     setBusy(true);
     try {
-      await api("/api/pipeline" + (task ? "/" + task.id : ""), {
-        method: task ? "PUT" : "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(task ? { revision: task.revision, stage, example } : { text }),
-      });
-      if (!task) setText("");
+      if (task) {
+        await api("/api/pipeline/" + task.id, {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ revision: task.revision, stage, example }),
+        });
+      } else {
+        const form = new FormData();
+        form.set("text", text);
+        for (const id of formats) form.append("format", id);
+        if (image) form.set("image", image);
+        await api("/api/pipeline", { method: "POST", body: form });
+        setText("");
+        setFormats([]);
+        setImage(null);
+      }
       setPicker(null);
     } catch (e) {
       toast((e as Error).message, "error");
     } finally { tasks.reload(); setBusy(false); }
   }
   return <div className="page pipeline">
-    <div className="page-head"><h1>Пайплан</h1></div>
+    <div className="page-head"><h1>Пайплайн</h1></div>
     <form onSubmit={e => { e.preventDefault(); void save(); }}>
       <label htmlFor="request-text">Новая заявка</label>
       <textarea id="request-text" rows={3} maxLength={5000} required disabled={busy} value={text}
-        placeholder="Текст поста, формат и какая картинка нужна" onChange={e => setText(e.target.value)} />
-      <div className="row wrap"><span className="muted">Если подходящей картинки нет, подготовьте её и загрузите в <a href="#/assets">ассеты</a>.</span>
+        placeholder="Текст поста и пожелания к картинке" onChange={e => setText(e.target.value)} />
+      <fieldset disabled={busy}>
+        <legend>Нужные форматы <small className="muted">Можно выбрать несколько</small></legend>
+        <div className="row wrap">{choices.map(f => {
+          const selected = formats.includes(f.id);
+          return <button key={f.id} type="button" className={selected ? "chip on" : "chip"}
+            aria-pressed={selected} onClick={() => setFormats(list => selected ? list.filter(id => id !== f.id) : [...list, f.id])}>
+            {f.title} <small>{f.width}×{f.height}</small>
+          </button>;
+        })}</div>
+      </fieldset>
+      <input hidden ref={input} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy}
+        onChange={async e => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          if (file.size > 12 * 1024 * 1024) return toast("Картинка должна быть до 12 МБ", "error");
+          setBusy(true);
+          try {
+            const decoded = await createImageBitmap(file);
+            decoded.close();
+            setImage(file);
+          } catch { toast("Не удалось открыть картинку. Выберите JPG, PNG или WebP.", "error"); }
+          finally { setBusy(false); }
+        }}/>
+      <div className="row wrap">
+        <div className="pipeline-upload">
+          {preview && <img src={preview} alt="Вложение" />}
+          <button type="button" className="btn" disabled={busy} onClick={() => input.current?.click()}>{image ? "Заменить" : "Прикрепить картинку"}</button>
+          {image ? <button className="btn" type="button" disabled={busy} onClick={() => setImage(null)}>Убрать</button> : <small className="muted">JPG, PNG, WebP до 12 МБ</small>}
+        </div>
         <button className="btn primary" disabled={!text.trim() || busy}>Добавить заявку</button></div>
     </form>
     {tasks.error && <p role="alert">{tasks.error}</p>}
@@ -64,7 +114,17 @@ export function PipelinePage() {
         <p className="muted">{hint}</p>
         {group?.map(task => <article key={task.id}>
           <small className="muted">{new Date(task.created).toLocaleString("ru-RU", {day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"})}</small>
+          {!!task.formats?.length && <div className="pipeline-tags">{task.formats.map(id => {
+            const format = brand.formats.items.find(f => f.id === id);
+            return <span key={id}>{format ? format.title + " " + format.width + "×" + format.height : id}</span>;
+          })}</div>}
           <p>{task.text}</p>
+          {task.attachment && <div className="pipeline-file">
+            <a href={"/api/pipeline/"+task.id+"/image"} target="_blank" rel="noopener noreferrer">
+              <img src={"/api/pipeline/"+task.id+"/image"} alt={task.attachment.name} loading="lazy" />
+            </a>
+            <a download={task.attachment.name} href={"/api/pipeline/"+task.id+"/image"}>Скачать картинку</a>
+          </div>}
           {task.example && <a className="pipeline-sample" href={"#/studio/" + task.example}>{sample(task.example)}</a>}
           <div className="row wrap">
             {id === "new" && <><a className="btn" href="#/assets">Ассеты</a>

@@ -11,15 +11,19 @@ import { logChange } from "./changelog";
 export const studio = new Hono();
 
 db.exec("CREATE TABLE IF NOT EXISTS pipeline (id TEXT PRIMARY KEY, data TEXT NOT NULL)");
+if (!db.prepare("PRAGMA table_info(pipeline)").all().some(col => col.name === "image")) {
+  db.exec("ALTER TABLE pipeline ADD COLUMN image BLOB");
+}
 studio.route("/pipeline", pipeline(() => ({
   list: async () => db.prepare("SELECT data FROM pipeline").all().map(row => JSON.parse(String(row.data))),
   get: async id => JSON.parse(String(db.prepare("SELECT data FROM pipeline WHERE id=?").get(id)?.data ?? "null")),
   isExample: async id => (drafts.get(id)?.data as {example?: boolean})?.example === true,
-  save: async (task, revision) => {
+  image: async id => (db.prepare("SELECT image FROM pipeline WHERE id=?").get(id)?.image as Uint8Array | null) ?? null,
+  save: async (task, revision, image) => {
     const data = JSON.stringify(task);
     const result = revision
       ? db.prepare("UPDATE pipeline SET data=? WHERE id=? AND json_extract(data,'$.revision')=?").run(data, task.id, revision)
-      : db.prepare("INSERT INTO pipeline(id,data) VALUES(?,?)").run(task.id, data);
+      : db.prepare("INSERT INTO pipeline(id,data,image) VALUES(?,?,?)").run(task.id, data, image ?? null);
     if (result.changes) emit("pipeline");
     return !!result.changes;
   },

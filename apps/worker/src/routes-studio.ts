@@ -6,7 +6,7 @@ import { Hono } from "hono";
 import { zipSync } from "fflate";
 import { logChange } from "./changelog";
 import { safeRel } from "./files";
-import { fileStore, getDoc, putDoc, delDoc, listDocs, type Env } from "./store";
+import { fileStatements, fileStore, getDoc, putDoc, delDoc, listDocs, type Env } from "./store";
 
 type Ctx = { Bindings: Env; Variables: { user: string } };
 
@@ -16,11 +16,16 @@ studio.route("/pipeline", pipeline<Env>(env => ({
   list: () => listDocs<PipelineTask>(env, "pipeline"),
   get: id => getDoc<PipelineTask>(env, "pipeline", id),
   isExample: async id => (await getDoc<{data:{example?:boolean}}>(env, "draft", id))?.data?.example === true,
-  save: async (task, revision) => {
+  image: async id => (await fileStore.get(env, "pipeline/"+id+"/image"))?.bytes ?? null,
+  save: async (task, revision, image) => {
     const data = JSON.stringify(task);
     const stmt = revision
       ? env.DB.prepare("UPDATE docs SET data=?, updated_at=? WHERE kind='pipeline' AND id=? AND json_extract(data,'$.revision')=?").bind(data, Date.now(), task.id, revision)
       : env.DB.prepare("INSERT INTO docs(kind,id,data,updated_at) VALUES('pipeline',?,?,?)").bind(task.id, data, Date.now());
+    if (image && task.attachment) {
+      await env.DB.batch([stmt, ...fileStatements(env, "pipeline/"+task.id+"/image", image, task.attachment.mime)]);
+      return true;
+    }
     return (await stmt.run()).meta.changes === 1;
   },
 })));
