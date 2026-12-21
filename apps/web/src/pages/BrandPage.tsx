@@ -2,7 +2,6 @@ import { useAssets } from "../context";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { colorFamily, contrastPairs, DECOR_SLOT_TITLES, hexToRgb, isHex, rgbToCmyk, type BrandTokens, type DecorItem } from "@gp/core";
 import { STATIC, assetUrl, brandFileUrl, fetchChanges, logoPngUrl, putFile, type LogoItem } from "../api";
-import { GlassCube } from "../components/GlassCube";
 import { CornerDemo, MaterialDemo } from "../components/MaterialDemo";
 import { useBrand, useDesigner } from "../context";
 import { moveInList, useDragReorder } from "../dnd";
@@ -70,7 +69,15 @@ export function BrandPage() {
   return (
     <div className="page">
       <div className="page-head hero">
-        <GlassCube />
+        <svg className="brand-art" aria-hidden="true" viewBox="0 0 540 300" fill="none">
+          <path fill="#292e29" d="M170 300V185a125 125 0 0 1 250 0v115Z"/>
+          <path stroke="#747c74" strokeWidth="2" d="M0 300v-32q0-30 30-30h12q42 0 42-42v-15q0-66 66-66h233q23 0 23-23t23-23h111"/>
+          <circle cx="295" cy="115" r="10" fill="#1FDB01"/>
+          <rect x="45" y="185" width="220" height="92" rx="46" fill="#1FDB01"/>
+          <circle cx="93" cy="231" r="23" stroke="#111311" strokeWidth="10"/>
+          <circle cx="216" cy="231" r="23" stroke="#292e29" strokeWidth="10"/>
+          <path stroke="#1FDB01" strokeWidth="3" d="M216 231h124q12 0 12-12v-27q0-12 12-12h176"/>
+        </svg>
         <div>
           <span className="eyebrow">GamePush · Brand Hub</span>
           <h1>Бренд</h1>

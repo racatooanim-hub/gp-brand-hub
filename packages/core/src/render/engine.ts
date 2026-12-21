@@ -591,8 +591,13 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   // Зеркало: объект справа, текст слева. Зеркалим только свободные элементы широких раскладок, вложенное в карточку остаётся как есть
   // По умолчанию (mirror не задан) объект справа, текст слева
   const mirror = data.mirror !== false && !!template.mirrorable && (layoutClassOf(format) === "wide" || layoutClassOf(format) === "banner");
+  const vertical = template.solidBg && H > W && !template.profileLogo && data.verticalFit !== false;
   const elements = layout.elements.map((source): Element => {
     const el = mirror ? mirrorElement(source) : source;
+    if (vertical && el.type === "stack" && !el.parent && el.box.y > 0) {
+      return {...el, items:el.items.map(item => item.size && item.size.max > 0.225
+        ? {...item,size:{...item.size,max:Math.max(item.size.min,0.225)}} : item)};
+    }
     if (el.type === "image" && el.frameField && assetRefOf(data, el.frameField)?.assetId) {
       return { type: "object", field: el.frameField, photoField: el.field, box: el.box, abs: el.abs, parent: el.parent, storyFill: el.storyFill };
     }
@@ -764,7 +769,22 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const isTall = layoutClassOf(format) === "tall";
   // Прямоугольник стека + фактический низ отрисованного текста (probe-замер, как у карточки fit=content)
   const stackRects: { r: Rect; bottom: number }[] = [];
-  if (isTall) {
+  if (vertical && !badges && elements.some(e => (e.type === "object" || e.type === "image") && !e.parent && e.storyFill !== false && !assetRefOf(data,e.field)?.place)) {
+    const stacks = elements.filter((e): e is Extract<Element,{type:"stack"}> => e.type==="stack" && !e.parent && e.valign==="top")
+      .sort((a,b)=>a.box.y-b.box.y);
+    let cursor = safe.y;
+    for (const e of stacks) {
+      const t = stackExtent(e);
+      if (!t.total) continue;
+      if (e.box.y > 0 && t.r.y > cursor) {
+        const shift = cursor - t.r.y;
+        t.r = {...t.r,y:cursor};
+        t.top += shift;
+      }
+      cursor = Math.max(cursor,t.top+t.total+logoGap);
+    }
+  }
+  if (isTall || vertical) {
     for (const e of elements) {
       if (e.type !== "stack" || ("parent" in e && e.parent)) continue;
       const x = stackExtent(e);
@@ -805,12 +825,37 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   };
   // В сторис при нижнем декоре оставляем место у края, иначе крупная модель полностью закрывает линии.
   const lowerSlot = (slot?: DecorSlot) => slot && slotPoint(slot).y === 1;
-  const bottomDecor = isTall && (
+  const bottomDecor = (vertical || isTall) && (
     (data.extras ?? []).some(ex => lowerSlot(ex.slot) && input.assets[ex.assetId]?.category === "abstract") ||
     (template.solidBg && !template.noDecor && data.decorOn !== false && (input.decor ?? []).some(it =>
       it.enabled !== false && data.decor?.[it.id]?.on !== false && lowerSlot(data.decor?.[it.id]?.slot ?? it.slot))) ||
     placedObjects.some(({ ref }) => ref.place?.mode === "slot" && lowerSlot(ref.place.slot) && ref.assetId && input.assets[ref.assetId]?.category === "abstract")
   );
+  const autoVertical = (el: Extract<Element, {type:"object"|"image"}>, ref: AssetRef | null | undefined) => {
+    if (!vertical || el.parent || el.storyFill === false || el.box.h >= 0.98 || ref?.place) return null;
+    const original = place(el.box, el.abs ? full : safe);
+    let top = safe.y, end = safe.y + safe.h;
+    const gap = Math.max(logoGap, W * 0.04);
+    let hasText = false;
+    for (const e of elements) {
+      if (e.type !== "stack" || e.parent) continue;
+      const t = stackExtent(e);
+      if (!t.total) continue;
+      hasText = true;
+      if (e.valign === "bottom" || t.r.y > original.y + original.h * 0.7)
+        end = Math.min(end, t.top - gap);
+      else top = Math.max(top, t.top + t.total + gap);
+    }
+    if (!hasText) return null;
+    const logo = badges?.rect ?? slotRect;
+    if (logo) {
+      if (lowBadges || (slotRect && corner.startsWith("b")) || bottomTitle) end = Math.min(end, logo.y - gap);
+      else top = Math.max(top, logo.y + logo.h + gap);
+    }
+    if (bottomDecor) end = Math.min(end, H - W * 0.24);
+    if (end - top < gap) return null;
+    return { x: safe.x, y: top, w: safe.w, h: end - top };
+  };
   const storyFillRect = (r: Rect, anchor: "center" | "bottom" | "bottom-right" | undefined): Rect => {
     // Верх — фактический нижний край текста самого низкого блока выше объекта (+ зазор), низ — край холста
     let bound = safe.y;
@@ -876,7 +921,9 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         const r0 = el.abs || (badges && !el.parent) ? visualRect(place(el.box, el.abs ? full : safe)) : place(el.box, baseFor(el.parent));
         // Парение: покачивание вверх-вниз; в сторис объект заполняет свободное место под заголовком
         let r = ms?.float != null ? { ...r0, y: r0.y + ms.float * r0.h * 0.035 } : r0;
-        if (isTall && !(badges && bottomTitle) && el.storyFill !== false && !el.parent) r = lowBadges ? visualRect(storyFillRect(r0, el.anchor), true) : storyFillRect(r, el.anchor);
+        const fitted = autoVertical(el, ref);
+        if (fitted) r = ms?.float ? { ...fitted, y: fitted.y + ms.float * fitted.h * 0.025 } : fitted;
+        else if (isTall && !(badges && bottomTitle) && el.storyFill !== false && !el.parent) r = lowBadges ? visualRect(storyFillRect(r0, el.anchor), true) : storyFillRect(r, el.anchor);
         let img = ref?.assetId ? input.images[ref.assetId] : undefined;
         if (img && ref?.color) img = tinted(env, img, DECOR_COLORS[ref.color]);
         const pDef = el.photoField ? fieldDef(el.photoField) : undefined;
@@ -889,7 +936,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
             scale: ref?.scale || 1,
             dx: ref?.dx || 0,
             dy: ref?.dy || 0,
-            anchor: el.anchor ?? "center",
+            anchor: fitted ? "center" : el.anchor ?? "center",
             S,
             brand,
             label: def?.label ?? "Объект",
@@ -1032,16 +1079,24 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
 
       case "image": {
         let r = el.abs || (badges && !el.parent) ? visualRect(place(el.box, el.abs ? full : safe)) : place(el.box, baseFor(el.parent));
+        const ref = assetRefOf(data, el.field);
+        const img = ref?.assetId ? input.images[ref.assetId] : undefined;
+        const fitted = autoVertical(el,ref);
         // Сторис: картинка заполняет безопасную зону по ширине и тянется вверх до заголовка
-        if (isTall && !(badges && bottomTitle) && el.storyFill !== false && !el.parent) {
+        if (fitted) {
+          r = fitted;
+          if (el.frameField && img?.width && img?.height) {
+            const k = Math.min(r.w/img.width, r.h/img.height);
+            const w = img.width*k, h = img.height*k;
+            r = {x:r.x+(r.w-w)/2, y:r.y+(r.h-h)/2, w, h};
+          }
+        } else if (isTall && !(badges && bottomTitle) && el.storyFill !== false && !el.parent) {
           let bound = safe.y;
           for (const s of stackRects) if (s.r.y < r.y) bound = Math.max(bound, s.bottom);
           const y = bound + (badges ? logoGap : 0.02 * H);
           r = { x: safe.x, y, w: safe.w, h: Math.max(10, r.y + r.h - y) };
           if (lowBadges) r = visualRect(r, true);
         }
-        const ref = assetRefOf(data, el.field);
-        const img = ref?.assetId ? input.images[ref.assetId] : undefined;
         const radius = radiusOf(brand, el.radius, "l", S);
         if (img) {
           const draw = (c: Ctx) => {

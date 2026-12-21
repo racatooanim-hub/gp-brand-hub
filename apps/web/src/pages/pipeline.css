@@ -13,7 +13,7 @@
 .pipeline-sample:hover{border-color:var(--lime)}.pipeline-sample>span:first-child{flex-shrink:0}
 @media(max-width:1050px){.pipeline-columns{grid-template-columns:1fr}.pipeline-columns section>p{min-height:0}}
 
-.feed-dialog[open]{display:grid;gap:14px;width:min(470px,94vw);max-height:95vh}
+.feed-dialog[open]{display:grid;gap:14px;width:min(1048px,96vw);max-height:95vh;overflow:auto}
 
 .pipeline fieldset{margin:0;padding:0;border:0;min-width:0}
 .pipeline legend{font-weight:700;margin-bottom:10px;padding:0}

@@ -1,0 +1,27 @@
+{
+  "id": "hnw-bg-15-silver",
+  "name": "Новый год 15 · Шары с серебристым акцентом",
+  "category": "backgrounds",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон",
+    "минимализм"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T16:15:53.391Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-15-silver.svg"
+  },
+  "original": "original.svg",
+  "hasAlpha": false,
+  "dominant": "#111311",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 1556,
+  "updatedAt": "2026-12-21T16:20:07.241Z"
+}

@@ -49,6 +49,16 @@ export function PipelinePage() {
     return <><PostThumb assets={assets} template={template} data={draft.data} logos={logos} ready={ready} size={86} />
       <span><strong>{template.title}</strong><br />{draft.name || postTitle(template, draft.data)}</span></>;
   };
+  const [deleting,setDeleting] = useState<PipelineTask | null>(null);
+  async function remove(task: PipelineTask) {
+    setBusy(true);
+    try {
+      await api("/api/pipeline/"+task.id+"?revision="+task.revision,{method:"DELETE"});
+      toast("Заявка удалена");
+    } catch (e) {
+      toast((e as Error).message,"error");
+    } finally { setDeleting(null); tasks.reload(); setBusy(false); }
+  }
   async function save(task?: PipelineTask, stage?: PipelineTask["stage"], example?: string) {
     if (busy) return;
     setBusy(true);
@@ -150,11 +160,21 @@ export function PipelinePage() {
             {id !== "done" && <button className="btn primary" disabled={busy} onClick={() => { drafts.reload(); setPicker(task); }}>Завершить</button>}
             {id === "done" && <button className="btn" disabled={busy} onClick={() => { drafts.reload(); setPicker(task); }}>{task.example ? "Изменить образец" : "Прикрепить образец"}</button>}
             {id !== "new" && <button className="btn" disabled={busy} onClick={() => save(task, id === "done" ? "ready" : "new")}>{id === "done" ? "Вернуть в работу" : "К заявкам"}</button>}
+            <button className="btn ghost danger" disabled={busy} onClick={() => setDeleting(task)}>Удалить</button>
           </div>
         </article>)}
         {!group?.length && <div className="pipeline-empty">{tasks.data ? "Задач пока нет" : "Загрузка…"}</div>}
       </section>;
     })}</div>
+    {deleting && <dialog className="pipeline-picker" aria-label="Удалить заявку" onCancel={() => setDeleting(null)} ref={el=>{if(el&&!el.open)el.showModal();}}>
+      <h3>Удалить заявку?</h3>
+      <p style={{overflowWrap:"anywhere"}}>{deleting.text.slice(0,160)}{deleting.text.length>160?"…":""}</p>
+      <p>Заявка{deleting.attachment?" и прикреплённая картинка исчезнут":" исчезнет"} без возможности восстановления. Черновики и образцы сохранятся.</p>
+      <footer className="row wrap">
+        <button autoFocus className="btn" disabled={busy} onClick={()=>setDeleting(null)}>Отмена</button>
+        <button className="btn danger" disabled={busy} onClick={()=>void remove(deleting)}>Удалить заявку</button>
+      </footer>
+    </dialog>}
     {picker && <dialog className="pipeline-picker" ref={el => { if (el && !el.open) el.showModal(); }} onCancel={() => setPicker(null)}>
       <h2>{picker.stage === "done" ? "Образец поста" : "Завершить задачу"}</h2>
       <p>Выберите готовый пост из образцов студии.</p>

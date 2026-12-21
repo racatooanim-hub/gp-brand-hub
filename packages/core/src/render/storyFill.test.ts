@@ -1,7 +1,7 @@
 /**
  * Сторис (tall): главный объект/картинка заполняют свободное место под заголовком.
  * Меряем площадь объекта разницей «рендер с объектом − без него» в нижней половине холста.
- * Заодно пишем контактный лист до/после в D:\tmp\story_before_after.png.
+ * Заодно пишем контактный лист до/после в build/story_before_after.png.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -201,7 +201,8 @@ describe("сторис: объект заполняет место под заг
       ctx.fillStyle = "#9f9";
       ctx.fillText(cell.title, 6, y + 14);
     });
-    fs.writeFileSync("D:/tmp/story_before_after.png", sheet.toBuffer("image/png"));
+    fs.mkdirSync(path.join(ROOT,"build"),{recursive:true});
+    fs.writeFileSync(path.join(ROOT,"build/story_before_after.png"), sheet.toBuffer("image/png"));
     expect(cells.length).toBeGreaterThan(5);
   });
 });

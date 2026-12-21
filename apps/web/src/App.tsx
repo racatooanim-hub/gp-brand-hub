@@ -5,7 +5,7 @@ import { resetStatic } from "./static/mock";
 import { logout } from "./static/session";
 import { useConfirm } from "./confirm";
 import { AssetsCtx, BrandCtx, DesignerCtx } from "./context";
-import { Aurora } from "./components/Aurora";
+import { Icon } from "./components/Icon";
 import { useConnected, useLive } from "./live";
 import { setDecorKit } from "./studio/browser";
 import { useBrandTheme, useTheme } from "./theme";
@@ -76,7 +76,6 @@ export function App() {
     <AssetsCtx.Provider value={library}><BrandCtx.Provider value={brand}>
       <DesignerCtx.Provider value={designer}>
         <div className="shell">
-          <Aurora />
           <aside className="side">
             <div className="logo">
               {logoFile && <img className="logo-mark" src={brandFileUrl(logoFile)} alt="GamePush" />}
@@ -84,13 +83,13 @@ export function App() {
             </div>
             <nav>
               {NAV.map((n) => (
-                <a key={n.id} href={`#/${n.id}`} className={`nav-item ${route === n.id ? "active" : ""}`}>
-                  {n.label}
+                <a key={n.id} title={n.label} aria-current={route === n.id ? "page" : undefined} href={`#/${n.id}`} className={`nav-item ${route === n.id ? "active" : ""}`}>
+                  <Icon name={n.id} /><span>{n.label}</span>
                 </a>
               ))}
             </nav>
             <div className="side-foot">
-              <label className="switch">
+              <label className="switch" title="Режим дизайнера">
                 <input type="checkbox" checked={designer} onChange={(e) => setDesigner(e.target.checked)} />
                 <span>Режим дизайнера</span>
               </label>
@@ -111,7 +110,7 @@ export function App() {
                 </div>
               ) : (
                 <div className={`conn ${connected ? "on" : ""}`}>
-                  <i /> {connected ? "Живое обновление включено" : "Нет связи с сервером"}
+                  <i /> {connected ? "На связи" : "Нет связи с сервером"}
                 </div>
               )}
               <div className="muted ver">Токены {brand.tokens.version}</div>

@@ -28,6 +28,17 @@ studio.route("/pipeline", pipeline<Env>(env => ({
   get: id => getDoc<PipelineTask>(env, "pipeline", id),
   isExample: async id => (await getDoc<{data:{example?:boolean}}>(env, "draft", id))?.data?.example === true,
   image: async id => (await fileStore.get(env, "pipeline/"+id+"/image"))?.bytes ?? null,
+  remove: async (id, revision) => {
+    const key = "pipeline/"+id+"/image";
+    const match = "kind='pipeline' AND id=? AND json_extract(data,'$.revision')=?";
+    const guard = " WHERE key=? AND EXISTS (SELECT 1 FROM docs WHERE "+match+")";
+    const result = await env.DB.batch([
+      env.DB.prepare("DELETE FROM blobs"+guard).bind(key,id,revision),
+      env.DB.prepare("DELETE FROM blob_meta"+guard).bind(key,id,revision),
+      env.DB.prepare("DELETE FROM docs WHERE "+match).bind(id,revision),
+    ]);
+    return result[2].meta.changes === 1;
+  },
   save: async (task, revision, image) => {
     const data = JSON.stringify(task);
     const stmt = revision

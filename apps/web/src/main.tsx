@@ -11,6 +11,7 @@ import { StaticGate } from "./static/Login";
 import { CloudGate } from "./cloud/Gate";
 import { CLOUD } from "./api";
 import "./styles.css";
+import "./hub.css";
 
 const app = (
   <LiveProvider>

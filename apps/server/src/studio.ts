@@ -26,6 +26,11 @@ studio.route("/pipeline", pipeline(() => ({
   get: async id => JSON.parse(String(db.prepare("SELECT data FROM pipeline WHERE id=?").get(id)?.data ?? "null")),
   isExample: async id => (drafts.get(id)?.data as {example?: boolean})?.example === true,
   image: async id => (db.prepare("SELECT image FROM pipeline WHERE id=?").get(id)?.image as Uint8Array | null) ?? null,
+  remove: async (id, revision) => {
+    const result = db.prepare("DELETE FROM pipeline WHERE id=? AND json_extract(data,'$.revision')=?").run(id, revision);
+    if (result.changes) emit("pipeline");
+    return !!result.changes;
+  },
   save: async (task, revision, image) => {
     const data = JSON.stringify(task);
     const result = revision

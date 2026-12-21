@@ -8,6 +8,7 @@ type Store = {
   get(id: string): Promise<PipelineTask | null>;
   isExample(id: string): Promise<boolean>;
   image(id: string): Promise<Uint8Array | null>;
+  remove(id: string, revision: number): Promise<boolean>;
   save(task: PipelineTask, previous?: number, image?: Uint8Array): Promise<boolean>;
 };
 
@@ -69,6 +70,15 @@ export function pipeline<E extends object>(store: (env: E) => Store) {
     }
     if (!await store(c.env).save(task, undefined, bytes)) return c.json({error: "Не удалось создать заявку"}, 409);
     return c.json(task, 201);
+  });
+  app.delete("/:id", async c => {
+    const db = store(c.env);
+    const task = await db.get(c.req.param("id"));
+    if (!task) return c.json({error:"Заявка не найдена"},404);
+    const revision = Number(c.req.query("revision"));
+    if (revision !== task.revision || !await db.remove(task.id,revision))
+      return c.json({error:"Заявку уже изменили. Проверьте её перед удалением."},409);
+    return c.json({ok:true});
   });
   app.put("/:id", async c => {
     const db = store(c.env);

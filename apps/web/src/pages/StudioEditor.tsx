@@ -1,3 +1,4 @@
+import { Icon } from "../components/Icon";
 import { TaskBrief } from "../studio/TaskBrief";
 import { FeedPreview } from "../studio/FeedPreview";
 import { useAssets } from "../context";
@@ -60,7 +61,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   const fontsReady = useFontsReady(brand.tokens);
 
   const taskId = !STATIC && draftId.startsWith("task_") ? draftId.slice(5) : "";
-  const {data: task} = useLive(taskId ? "pipeline" : [], () => taskId ? api<PipelineTask>("/api/pipeline/"+taskId) : Promise.resolve(null));
+  const {data: task, error: taskError} = useLive(taskId ? "pipeline" : [], () => taskId ? api<PipelineTask>("/api/pipeline/"+taskId) : Promise.resolve(null));
   const [name, setName] = useState("");
   const [loadError, setLoadError] = useState("");
   const [status, setStatus] = useState<"saved" | "saving" | "error">("saved");
@@ -278,7 +279,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
 
   return (
     <div className="editor">
-      {task && <TaskBrief task={task} templates={allTemplates ?? []} />}
+      {task && !taskError && <TaskBrief task={task} templates={allTemplates ?? []} />}
       <div className="editor-bar">
         <a className="btn ghost" href="#/studio">← Студия</a>
         <input className="name-input" value={name} placeholder={title} onChange={(e) => setName(e.target.value)} aria-label="Название поста" />
@@ -287,15 +288,15 @@ export function StudioEditor({ draftId }: { draftId: string }) {
         </select>
         <div className="spacer" />
         <span className={`save-state ${status}`}>{status === "saving" ? "Сохраняю…" : status === "error" ? "Не сохранилось" : "Сохранено"}</span>
-        <button className="btn ghost" onClick={hist.undo} disabled={!hist.canUndo} title="Отменить (Ctrl+Z)">↶</button>
-        <button className="btn ghost" onClick={hist.redo} disabled={!hist.canRedo} title="Вернуть (Ctrl+Y или Ctrl+Shift+Z)">↷</button>
+        <button className="btn ghost" onClick={hist.undo} disabled={!hist.canUndo} title="Отменить (Ctrl+Z)" aria-label="Отменить"><Icon name="undo" /></button>
+        <button className="btn ghost" onClick={hist.redo} disabled={!hist.canRedo} title="Вернуть (Ctrl+Y или Ctrl+Shift+Z)" aria-label="Вернуть"><Icon name="redo" /></button>
         <Like kind="draft" id={draftId} />
         <button className="btn ghost" onClick={() => updateData((d) => ({ ...d, example: !d.example }), { separate: true })} title="Образцы показываются вверху студии">
           {value.data.example ? "Убрать из образцов" : "В образцы"}
         </button>
-        <button className="btn ghost" onClick={duplicate} title="Создать копию">Копия</button>
-        <button className="btn ghost danger" onClick={remove}>Удалить</button>
-        <button className="btn primary" disabled={waitingForTheme} onClick={() => setShowExport(true)} title={waitingForTheme ? "Ожидаем загрузку изображений" : "Ctrl+E"}>Экспорт</button>
+        <button className="btn ghost" onClick={duplicate} title="Создать копию" aria-label="Создать копию"><Icon name="copy" /></button>
+        <button className="btn ghost danger" onClick={remove} title="Удалить черновик" aria-label="Удалить черновик"><Icon name="trash" /></button>
+        <button className="btn primary" disabled={waitingForTheme} onClick={() => setShowExport(true)} title={waitingForTheme ? "Ожидаем загрузку изображений" : "Ctrl+E"}><Icon name="export" />Экспорт</button>
       </div>
 
       <div className="editor-body with-rail">
@@ -312,11 +313,13 @@ export function StudioEditor({ draftId }: { draftId: string }) {
                 </button>
               ))}
             </div>
+            {template.solidBg && !template.profileLogo && shownFormats.some(f=>f.height!>f.width!) && <button className={value.data.verticalFit===false?"chip":"chip on"} aria-pressed={value.data.verticalFit!==false} title="Подогнать картинку под текст в портрете и сторис" onClick={()=>updateData(d=>({...d,verticalFit:d.verticalFit===false}),{separate:true})}>Автоподгон по вертикали</button>}
+            {shownFormats.length>0 && <button className="chip" onClick={()=>setFeed({format:shownFormats[0],lang:langs[0]})}><Icon name="preview" />В соцсетях</button>}
             <button className={guides ? "chip on" : "chip"} aria-pressed={guides} title={guides ? "Скрыть направляющие" : "Показать направляющие"} onClick={() => setGuides(!guides)}>
-              Направляющие
+              <Icon name="guides" /><span className="sr-tool">Направляющие</span>
             </button>
-            <button className={decorGrid ? "chip on" : "chip"} aria-pressed={decorGrid} title="Сетка подстраивается под формат. Крайние позиции совпадают с краями кадра. На экспорт не влияет." onClick={() => setDecorGrid(!decorGrid)}>
-              Сетка абстракций
+            <button className={decorGrid ? "chip on" : "chip"} aria-pressed={decorGrid} title="Сетка абстракций подстраивается под формат. Крайние позиции совпадают с краями кадра. На экспорт не влияет." onClick={() => setDecorGrid(!decorGrid)}>
+              <Icon name="grid" /><span className="sr-tool">Сетка абстракций</span>
             </button>
             <div className="zoom-ctl" title="Масштаб превью на экране: на экспорт не влияет">
               <button className="btn ghost" onClick={() => setZoom(zoom - ZOOM_STEP)} disabled={zoom <= ZOOM_MIN} aria-label="Уменьшить превью">–</button>
@@ -379,7 +382,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
                     <figcaption>
                       <strong>{f.title}</strong>{!template.profileLogo && " · " + l.toUpperCase()} <small className="muted">{f.width}×{f.height}</small>
                       {n > 0 && <span className={`badge ${bad ? "bad" : "warn"}`}>{n}</span>}
-                      {!template.profileLogo && <button className="chip" style={{marginLeft:8}} onClick={() => setFeed({format:f, lang:l})}>В ленте</button>}
+                      <button className="chip" style={{marginLeft:8}} onClick={() => setFeed({format:f, lang:l})}>В соцсетях</button>
                     </figcaption>
                   </figure>
                 );
@@ -391,7 +394,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
         <ExamplesRail template={template} excludeId={draftId} limit={8} storageKey="studio" />
       </div>
 
-      {feed && <FeedPreview ready={fontsReady} args={{...base,...feed,scale:1,placeholders:false}} close={() => setFeed(null)} />}
+      {feed && <FeedPreview formats={allFormats} ready={fontsReady && !waitingForTheme && !Object.keys(imageUrls).some(id=>!images[id] && assets[id])} args={{...base,...feed,scale:1,placeholders:false}} close={() => setFeed(null)} />}
       {big && (
         <div className="modal-backdrop lightbox" onMouseDown={() => setBig(null)}>
           <div onMouseDown={(e) => e.stopPropagation()}>

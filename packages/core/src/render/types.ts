@@ -144,6 +144,7 @@ export interface PostData {
   /** Сдвиг увеличенного фона от -1 (левый/верхний край) до 1 (правый/нижний), 0 по центру */
   bgDx?: number;
   bgDy?: number;
+  verticalFit?: boolean;
   profileBackgrounds?: Record<string, BackgroundCrop>;
   /** Ключ акцентного цвета: primary или ключ продукта */
   accent: string;

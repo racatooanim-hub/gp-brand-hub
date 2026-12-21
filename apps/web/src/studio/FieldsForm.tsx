@@ -421,7 +421,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                       {def.type === "textarea" ? (
                         <textarea rows={3} value={val} onChange={(e) => onChange(e.target.value)} />
                       ) : (
-                        <input value={val} onChange={(e) => onChange(e.target.value)} />
+                        <textarea className="short-text" aria-label={def.label + " · " + lang.toUpperCase()} rows={2} value={val} onChange={(e) => onChange(e.target.value.replace(/\r?\n/g, " "))} />
                       )}
                     </div>
                   );

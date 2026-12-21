@@ -18,6 +18,11 @@ it("заявка проходит сборку, сверяет образец и
     get: async id => rows.get(id) ?? null,
     isExample: async id => id === "sample",
     image: async id => files.get(id) ?? null,
+    remove: async (id, revision) => {
+      if (rows.get(id)?.revision !== revision) return false;
+      files.delete(id);
+      return rows.delete(id);
+    },
     save: async (task, _, image) => { if (image) files.set(task.id,image); rows.set(task.id, task); return true; },
   }));
   const send = (body:unknown, id="") => app.request("/"+id, {
@@ -48,4 +53,12 @@ it("заявка проходит сборку, сверяет образец и
   expect(new Uint8Array(await image.arrayBuffer())).toEqual(bytes);
   expect(await (await send({revision:3,stage:"ready"},id)).json()).toMatchObject({stage:"ready",example:null});
   expect((await send({revision:4,stage:"done"},id)).status).toBe(200);
+  const remove = (revision:number) => app.request("/"+id+"?revision="+revision,{method:"DELETE"});
+  expect((await remove(4)).status).toBe(409);
+  expect(files.has(id)).toBe(true);
+  expect((await remove(5)).status).toBe(200);
+  expect((await app.request("/"+id+"/image")).status).toBe(404);
+  expect(files.has(id)).toBe(false);
+  expect((await remove(5)).status).toBe(404);
+  expect(await (await app.request("/")).json()).toEqual([]);
 });
