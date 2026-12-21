@@ -3,7 +3,8 @@ import fs from "node:fs/promises";
 import { renderVector } from "./vector-assets.mjs";
 
 const dark = { base: "#111311", wire: "#4A4D4A", tones: ["#1A1D1A", "#222622", "#2A2E2A"] };
-const light = { leftBall: { fill: "#505954", shade: "#424B46" }, base: "#F2F3ED", wire: "#98A595", tones: ["#E4E7DF", "#D7DCD3", "#C7CFC4"] };
+const light = { base: "#F2F3ED", wire: "#98A595", tones: ["#E4E7DF", "#D7DCD3", "#C7CFC4"] };
+const pearl = { leftBall: { fill: "#F2F4F0", shade: "#FAFBF8" }, base: "#D8DDD8", wire: "#A4B1A8", tones: ["#F9FAF6", "#EFF2EB", "#F2F4F0"] };
 const green = "#1FDB01";
 
 const spark = (x, y, r = 51.2) =>
@@ -64,7 +65,7 @@ for (const [i,[title,design]] of designs.entries()) {
 ${design(p)}
 </svg>\n`;
   const dims = await renderVector(dir,svg(dark));
-  await renderVector(dir,svg(light),true);
+  await renderVector(dir,svg(id === "hnw-bg-15" ? pearl : light),true);
   const now = new Date().toISOString();
   const meta = {
     id, name: "Новый год " + (10+i) + " · " + title, category: "backgrounds",
