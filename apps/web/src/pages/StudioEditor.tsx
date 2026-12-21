@@ -153,7 +153,9 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   }, [value?.data, assetList, assetError]);
   const images = useImageMap(imageUrls);
   const bgId = value?.data.backgroundAssetId;
-  const waitingForTheme = !!(bgId && value?.data.autoBackground &&
+  const waitingForDecor = template?.profileLogo && Object.entries(imageUrls).some(([id, url]) =>
+    images[id]?.getAttribute("src") !== url && assetList?.some(a => a.id === id));
+  const waitingForTheme = waitingForDecor || !!(bgId && value?.data.autoBackground &&
     (!images[bgId] || images[bgId]?.getAttribute("src") !== imageUrls[bgId]));
   const logos = useImageMap(useMemo(() => logoUrls(brand), [brand]));
   const assets = useMemo(() => Object.fromEntries((assetList ?? []).map((a) => [a.id, { id: a.id, name: a.name, status: a.status, category: a.category }])), [assetList]);
@@ -293,7 +295,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
         </button>
         <button className="btn ghost" onClick={duplicate} title="Создать копию">Копия</button>
         <button className="btn ghost danger" onClick={remove}>Удалить</button>
-        <button className="btn primary" disabled={waitingForTheme} onClick={() => setShowExport(true)} title={waitingForTheme ? "Ожидаем загрузку фона" : "Ctrl+E"}>Экспорт</button>
+        <button className="btn primary" disabled={waitingForTheme} onClick={() => setShowExport(true)} title={waitingForTheme ? "Ожидаем загрузку изображений" : "Ctrl+E"}>Экспорт</button>
       </div>
 
       <div className="editor-body with-rail">

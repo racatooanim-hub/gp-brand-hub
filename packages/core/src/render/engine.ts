@@ -58,6 +58,10 @@ export function assetRefOf(data: PostData, id: string): AssetRef | null {
   return v && typeof v === "object" && "assetId" in v ? v : null;
 }
 
+export function logoDecorKeys(data: PostData): string[] {
+  return Object.keys(data.fields).filter(key => /^logoDecor(?:-\d+)?$/.test(key) && assetRefOf(data, key)?.assetId);
+}
+
 export function accentColor(brand: BrandTokens, key: string): string {
   if (key === "primary") return brand.colors.primary;
   if (key === "white") return "#FFFFFF";
@@ -117,7 +121,7 @@ function prepare(brand: BrandTokens, text: string, lang: Lang): string {
 // ── Проверки данных (не зависят от холста) ───────────────────────────────────
 
 export function checkPost(
-  template: { fields: FieldDef[] },
+  template: { fields: FieldDef[]; profileLogo?: boolean },
   data: PostData,
   langs: Lang[],
   assets: Record<string, { name: string; status: string } | undefined>,
@@ -172,6 +176,11 @@ export function checkPost(
         out.push({ code: "required", severity: "warn", field: def.id, message: `Не выбрано: «${def.label}»` });
       }
       if (ref?.assetId) assetApproval(ref.assetId, def.label, assets, out, def.id);
+    }
+  }
+  if (template.profileLogo) {
+    for (const key of logoDecorKeys(data)) {
+      if (key !== "logoDecor") assetApproval(assetRefOf(data, key)!.assetId!, "Украшение", assets, out, key);
     }
   }
   if (data.backgroundAssetId) assetApproval(data.backgroundAssetId, "Фон", assets, out, "background");
@@ -938,19 +947,31 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         if (template.profileLogo) {
           const image = (theme && input.logos[theme.logo]) || input.logos[el.item];
           const box = place(el.box, safe);
-          const mark = image && fitLogo(image, box.w, box.h);
+          const scale = data.profileScales?.[format.id] ?? 1;
+          const mark = image && fitLogo(image, box.w * scale, box.h * scale);
           if (!mark) break;
           const x = (W - mark.w) / 2, y = (H - mark.h) / 2;
           ctx.drawImage(image, x, y, mark.w, mark.h);
-          const ref = assetRefOf(data, "logoDecor");
-          const trim = ref?.assetId && input.images[ref.assetId];
-          if (trim && ref) {
+          for (const key of logoDecorKeys(data)) {
+            const ref = assetRefOf(data, key)!;
+            const id = ref.assetId!;
+            const trim = input.images[id];
+            if (!trim) continue;
             const size = fitLogo(trim, mark.w * 0.39, mark.h * 0.33);
-            if (size) {
-              const w = size.w * ref.scale, h = size.h * ref.scale;
-              ctx.drawImage(trim, x + mark.w * (0.27 + ref.dx) - w / 2,
-                y + mark.h * (0.02 + ref.dy) - h / 2, w, h);
+            if (!size) continue;
+            const w = size.w * ref.scale, h = size.h * ref.scale;
+            const left = x + mark.w * (0.27 + ref.dx) - w / 2;
+            const top = y + mark.h * (0.02 + ref.dy) - h / 2;
+            if (theme?.id === "light" && ["hnw-decor-1", "hnw-decor-2", "hnw-decor-4"].includes(id)) {
+              const edge = tinted(env, trim, "#839486");
+              const r = Math.max(0.8 / px, Math.min(w, h) * 0.035);
+              for (let i = 0; i < 8; i++) {
+                const a = i * Math.PI / 4;
+                ctx.drawImage(edge, left + r * Math.cos(a), top + r * Math.sin(a), w, h);
+              }
             }
+            const art = theme?.id === "light" && id === "hnw-decor-7" ? tinted(env, trim, "#899b8c") : trim;
+            ctx.drawImage(art, left, top, w, h);
           }
           break;
         }

@@ -1,6 +1,6 @@
 import { AssetImage } from "../components/AssetImage";
 import { useEffect, useState, type ReactNode } from "react";
-import { accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, partnerIds, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type PostData, type Template, type TextValue } from "@gp/core";
+import { logoDecorKeys, accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, partnerIds, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type PostData, type Template, type TextValue } from "@gp/core";
 import { CLOUD, STATIC, assetUrl, backgroundUrl, nativeThemeOf, translateReady, translateTexts } from "../api";
 import { useBrand } from "../context";
 import { useToast } from "../toast";
@@ -27,6 +27,24 @@ interface Props {
 }
 
 const emptyRef = (): AssetRef => ({ assetId: null, scale: 1, dx: 0, dy: 0 });
+
+function initialDecoration(assetId: string | null, index: number): AssetRef {
+  const ref = { ...emptyRef(), assetId };
+  if (assetId && ["hnw-decor-1", "hnw-decor-2", "hnw-decor-4"].includes(assetId)) return ref;
+  if (assetId === "hnw-decor-3" || assetId === "hnw-decor-6")
+    return { ...ref, scale: 0.72, dx: 0.62, dy: -0.05 };
+  if (assetId === "hnw-decor-5") return { ...ref, scale: 1.65, dx: 0.23, dy: 0.93 };
+  if (assetId === "hnw-decor-7") return { ...ref, dx: -0.31, dy: 0.54 };
+  return index % 2 ? { ...ref, dx: 0.48 } : ref;
+}
+
+function withDecorations(data: PostData, refs: AssetRef[]) {
+  const fields = { ...data.fields };
+  for (const key of logoDecorKeys(data)) delete fields[key];
+  fields.logoDecor = refs[0] ?? emptyRef();
+  refs.slice(1).forEach((ref, i) => { fields["logoDecor-" + (i + 1)] = ref; });
+  return fields;
+}
 
 function Counter({ len, max }: { len: number; max?: number }) {
   if (!max) return null;
@@ -105,7 +123,12 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
     }
   }
 
-  const imageField = (def: FieldDef) => {
+  const decorationKeys = template.profileLogo ? logoDecorKeys(data) : [];
+  const decorations = decorationKeys.map(key => data.fields[key] as AssetRef);
+  const removeDecoration = (index: number) =>
+    update(d => ({ ...d, fields: withDecorations(d, decorations.filter((_, i) => i !== index)) }), { separate: true });
+
+  const imageField = (def: FieldDef, index = -1) => {
     const ref = (data.fields[def.id] as AssetRef | undefined) ?? emptyRef();
     const set = (patch: Partial<AssetRef>) => setField(def.id, { ...ref, ...patch });
     const isObject = def.type === "asset" && objectFieldIds.has(def.id);
@@ -125,20 +148,24 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           <button
             className="asset-slot"
             onClick={() =>
-              setPicker({ title: def.label, category: def.category ?? "3d", value: ref.assetId, onPick: (id) => { set({ assetId: id, scale: 1, dx: 0, dy: 0 }); setPicker(null); } })
+              setPicker({ title: def.label, category: def.category ?? "3d", value: ref.assetId, onPick: (id) => {
+                if (index >= 0 && !id) removeDecoration(index);
+                else set(index >= 0 ? initialDecoration(id, index) : { assetId: id, scale: 1, dx: 0, dy: 0 });
+                setPicker(null);
+              } })
             }
           >
             {ref.assetId ? <AssetImage id={ref.assetId} category={assetCats[ref.assetId]} /> : <em>Выбрать</em>}
           </button>
           <div className="asset-side">
             <strong>{ref.assetId ? assetNames[ref.assetId] ?? "Ассет не найден" : "Не выбрано"}</strong>
-            {template.profileLogo && ref.assetId && <button className="btn ghost small" onClick={() => set(emptyRef())}>Убрать украшение</button>}
+            {index >= 0 && ref.assetId && <button className="btn ghost small" onClick={() => removeDecoration(index)}>Убрать украшение</button>}
             {ref.assetId && !ref.place && (
               <>
                 <LogRange label="Масштаб" inline value={ref.scale} min={0.2} max={5} center={1} onChange={(scale) => set({ scale })} />
                 <label className="slider"><span>Сдвиг X</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dx} onChange={(e) => set({ dx: Number(e.target.value) })} /></label>
                 <label className="slider"><span>Сдвиг Y</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dy} onChange={(e) => set({ dy: Number(e.target.value) })} /></label>
-                <button className="btn ghost small" onClick={() => set({ scale: 1, dx: 0, dy: 0 })}>Сбросить</button>
+                <button className="btn ghost small" onClick={() => set(index >= 0 ? initialDecoration(ref.assetId, index) : { scale: 1, dx: 0, dy: 0 })}>Сбросить</button>
               </>
             )}
           </div>
@@ -278,13 +305,26 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           <div className="row wrap">
             <button className="btn" onClick={() => update(d => ({
               ...d, backgroundAssetId: "hnw-bg-6", autoBackground: true, bgColor: "dark",
-              bgScale: 1.41, bgDx: 0.76, bgDy: -0.19, fields: { ...d.fields, logoDecor: { ...emptyRef(), assetId: "hnw-decor-1" } }
+              bgScale: 1.41, bgDx: 0.76, bgDy: -0.19, fields: withDecorations(d, [initialDecoration("hnw-decor-4", 0), initialDecoration("hnw-decor-6", 1)])
             }), { separate: true })}>Новый год</button>
             <button className="btn ghost" onClick={() => update(d => ({
-              ...d, backgroundAssetId: null, bgScale: 1, bgDx: 0, bgDy: 0, fields: { ...d.fields, logoDecor: emptyRef() }
-            }), { separate: true })}>Убрать фон и украшение</button>
+              ...d, backgroundAssetId: null, bgScale: 1, bgDx: 0, bgDy: 0, fields: withDecorations(d, [])
+            }), { separate: true })}>Убрать фон и украшения</button>
           </div>
-          <small className="ff-hint">Замените украшение здесь, а фон в разделе «Оформление». Аватар скачивается квадратным.</small>
+          <small className="ff-hint">Украшения меняются вместе с логотипом. Аватар скачивается квадратным.</small>
+        </div>}
+        {template.profileLogo && <div className="ff">
+          {head("Масштаб логотипа")}
+          {brand.formats.items.filter(f => template.formats.includes(f.id)).map(f => {
+            const scale = Math.round((data.profileScales?.[f.id] ?? 1) * 100);
+            const change = (v: number) => update(d => ({ ...d, profileScales: { ...d.profileScales, [f.id]: v / 100 } }));
+            return <div className="slider" style={{gridTemplateColumns:"106px minmax(0, 1fr) 54px"}} key={f.id}>
+              <span>{f.title}</span>
+              <input aria-label={"Масштаб логотипа · " + f.title} type="range" min={30} max={f.id === "avatar" ? 130 : 160} step={1} value={scale} onChange={e => change(Number(e.target.value))} />
+              <button type="button" className="btn ghost small" style={{minWidth: 54}} title="Сбросить до 100%" onClick={() => change(100)}>{scale}%</button>
+            </div>;
+          })}
+          <small className="ff-hint">Нажмите на процент для сброса. При увеличении проверьте края по направляющим.</small>
         </div>}
         {canTranslate && translatable.length > 0 && (
           <div className="ff ff-inline">
@@ -297,6 +337,16 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
         )}
 
         {template.fields.map((def) => {
+          if (template.profileLogo && def.id === "logoDecor") return <div key={def.id} className="ff">
+            {decorationKeys.map((id, i) => imageField({ ...def, id, label: "Украшение " + (i + 1), hint: undefined }, i))}
+            <button className="btn" onClick={() => setPicker({
+              title: "Добавить украшение", category: "abstract", value: null,
+              onPick: id => {
+                if (id) update(d => ({ ...d, fields: withDecorations(d, [...decorations, initialDecoration(id, decorations.length)]) }), { separate: true });
+                setPicker(null);
+              }
+            })}>+ Добавить украшение</button>
+          </div>;
           if (def.type === "asset" || def.type === "photo") return imageField(def);
 
           if (def.type === "select") {

@@ -106,3 +106,17 @@ for (let n=1;n<=9;n++) {
   const dark=[1,2,5,6,7].includes(n);
   await save("hnw-bg-"+n,"Новый год "+n+" · "+titles[n-1],design(n,dark),dark?"#111311":paper,dark?"dark":"light",design(n,!dark));
 }
+
+const garland = '<path d="M4 4C8 67 52 110 98 110C162 110 170 73 241 73C303 73 318 134 382 134S461 73 523 73C594 73 602 110 666 110C712 110 756 67 760 4" fill="none" stroke="#a8b6a4" stroke-width="7" stroke-linecap="round"/>'
+  + [[98,110,ink],[241,73,ink],[382,134,snow],[523,73,"#d4f7c7"],[666,110,lime]]
+    .map(([x,y,color])=>dot(x,y,26,color,[snow,"#d4f7c7"].includes(color)?"#a8b6a4":color).replace('stroke-width="1"','stroke-width="5"')).join("");
+const flurry = [[7,117,7],[57,84,14],[77,167,14],[82,20,14],[98,123,7],[117,74,7],[148,7,7],[154,119,14],[154,180,7],[195,59,14]]
+  .map(([x,y,r])=>dot(x,y,r,"#c9ccc5")).join("");
+const parts = [
+  ["Снежный купол",460,210,snow,shape("M0 139C0 52 109 0 230 0C355 0 460 53 460 132C460 154 449 168 432 168C416 168 405 149 386 149C353 149 358 210 314 210C269 210 275 151 226 151C199 151 181 183 153 183C119 183 112 149 89 149C69 149 48 176 29 176C12 176 0 160 0 139Z",snow)],
+  ["Гирлянда с огоньками",764,163,"#a8b6a4",garland],
+  ["Звезда с тонкими лучами",196,196,lime,shape("M98 0C107 75 121 89 196 98C121 107 107 121 98 196C89 121 75 107 0 98C75 89 89 75 98 0Z",lime)],
+  ["Россыпь снега",209,187,"#c9ccc5",flurry],
+];
+for (const [i,[name,w,h,color,body]] of parts.entries())
+  await save("hnw-decor-"+(i+4),"Новый год · "+name,svg(body,w,h,2048),color);

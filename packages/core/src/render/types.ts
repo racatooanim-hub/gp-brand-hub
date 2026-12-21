@@ -173,6 +173,7 @@ export interface PostData {
   glassTone?: "clear" | "dark" | "light" | null;
   /** Логотип показан (по умолчанию да) */
   logoOn?: boolean;
+  profileScales?: Record<string, number>;
   /** Логотип партнёра или площадки (ассет): рисуется рядом с логотипом GamePush через разделитель */
   partnerLogo?: string | null;
   partnerLogos?: string[];

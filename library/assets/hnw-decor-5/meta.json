@@ -1,0 +1,25 @@
+{
+  "id": "hnw-decor-5",
+  "name": "Новый год · Гирлянда с огоньками",
+  "category": "abstract",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "декор логотипа"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-21T10:42:16.225Z",
+  "updatedAt": "2026-12-21T10:42:16.225Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-decor-5.svg"
+  },
+  "original": "original.svg",
+  "width": 2048,
+  "height": 437,
+  "bytes": 713,
+  "hasAlpha": true,
+  "dominant": "#a8b6a4"
+}

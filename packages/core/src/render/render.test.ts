@@ -352,6 +352,27 @@ describe("рендер шаблонов", () => {
     });
   });
 
+  it("Темы масштабируют знак и оба украшения только у выбранного формата", () => {
+    const template = templates.find(t => t.id === "social-theme")!;
+    const mark = createCanvas(180, 100), cap = createCanvas(100, 40), star = createCanvas(40, 40);
+    const data = defaultPostData(template);
+    data.fields.logoDecor = { assetId: "cap", scale: 1, dx: 0, dy: 0 };
+    data.fields["logoDecor-1"] = { assetId: "star", scale: 0.7, dx: 0.6, dy: 0 };
+    const widths = (id: string, scale: number) => {
+      const format = formats.find(f => f.id === id)!;
+      const ctx = createCanvas(format.width!, format.height!).getContext("2d");
+      const result: number[] = [];
+      ctx.drawImage = ((_img: unknown, _x: number, _y: number, w: number) => { result.push(w); }) as typeof ctx.drawImage;
+      renderPost(ctx, env, { brand, template, format, lang: "ru", data: { ...data, profileScales: { avatar: scale } },
+        images: { cap, star }, logos: { primary: mark }, assets: {} });
+      return result;
+    };
+    const base = widths("avatar", 1);
+    expect(base).toHaveLength(3);
+    expect(widths("avatar", 0.5)).toEqual(base.map(w => w / 2));
+    expect(widths("vk-banner", 0.5)).toEqual(widths("vk-banner", 1));
+  });
+
   it("Темы центрируют знак в безопасной зоне каждого формата без текста", () => {
     const template = templates.find(t => t.id === "social-theme")!;
     expect(template.fields.every(f => f.type === "asset")).toBe(true);
