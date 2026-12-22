@@ -145,6 +145,7 @@ export interface PostData {
   bgDx?: number;
   bgDy?: number;
   verticalFit?: boolean;
+  dates?: import("./dates").DateLayout;
   profileBackgrounds?: Record<string, BackgroundCrop>;
   /** Ключ акцентного цвета: primary или ключ продукта */
   accent: string;

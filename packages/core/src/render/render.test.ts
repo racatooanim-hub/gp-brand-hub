@@ -1,3 +1,4 @@
+import { initialDates, validDate } from "./dates";
 /**
  * Рендер каждого шаблона во всех его форматах на коротком, длинном и английском тексте.
  * Проверяем, что ничего не вылезает за безопасные зоны (движок возвращает overflow),
@@ -563,4 +564,35 @@ describe("рендер шаблонов", () => {
       expect(carryOverData({ ...defaultPostData(t), bgColor: "green" }, t, other).bgColor).toBe("green");
     });
   });
+});
+
+describe("Даты в promo-offer", () => {
+  const template = templates.find(t => t.id === "promo-offer")!;
+  const data = defaultPostData(template);
+  data.fields.value = {ru:"31 10", en:""};
+  data.fields.unit = {ru:"декабря", en:""};
+  const dates = initialDates(data);
+  it("подхватывает декабрь и переход года без изменения оффера", () => {
+    expect(dates).toEqual({mode:"range", items:[{day:"31", month:12},{day:"10", month:1}]});
+    expect(data.fields.value).toEqual({ru:"31 10", en:""});
+    expect(validDate({day:"29", month:2})).toBe(true);
+    const post = {...data, fields:{...data.fields, value:undefined}, dates};
+    expect(checkPost(template, post, ["ru"], {}).some(i => i.field === "value")).toBe(false);
+    expect(checkPost(template, {...post, dates:{mode:"list", items:[{day:"31",month:4}]}}, ["ru"], {}).some(i => i.field === "value")).toBe(true);
+  });
+  for (const id of template.formats) {
+    it(id + " · диапазон и четыре даты", () => {
+      const format = formats.find(f => f.id === id)!;
+      const canvas = createCanvas(format.width!, format.height!);
+      for (const lang of ["ru","en"] as const) {
+        for (const composition of template.compositions ?? [{id:undefined}]) {
+          for (const items of [dates.items, [...dates.items,{day:"7",month:9},{day:"15",month:11}]]) {
+            const post: PostData = {...data, composition:composition.id, dates:{mode:items.length === 2 ? "range" : "list", items}};
+            const {issues} = renderPost(canvas.getContext("2d"), env, {brand, template, format, lang, data:post, images:{}, logos, assets:{}});
+            expect(issues.filter(i => i.code === "overflow")).toEqual([]);
+          }
+        }
+      }
+    });
+  }
 });

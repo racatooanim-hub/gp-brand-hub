@@ -147,3 +147,10 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),texta
 .highlight-tools .color {color:var(--lime)}
 .highlight-tools .marker {color:#111311;background:#1fdb01;clip-path:polygon(5% 7%,100% 0,96% 90%,0 100%)}
 .highlight-tools button:last-child {margin-left:auto}
+
+.offer-dates {display:grid;gap:10px}
+.offer-date {display:grid;grid-template-columns:68px minmax(0,1fr) 36px;gap:8px;align-items:center}
+.offer-date select {width:100%;padding:10px}
+.offer-date input {text-align:center;font-weight:700}
+.offer-date input[aria-invalid=true] {outline:1px solid var(--c-danger)}
+.offer-date button {font-size:22px;padding:4px}

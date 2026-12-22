@@ -1,3 +1,5 @@
+import { DateFields } from "./DateFields";
+import { initialDates, type DateLayout } from "@gp/core";
 import { HighlightTools } from "./HighlightTools";
 import { AssetImage } from "../components/AssetImage";
 import { useEffect, useState, type ReactNode } from "react";
@@ -73,7 +75,9 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
   const textVal = (def: FieldDef): TextValue => (data.fields[def.id] as TextValue) ?? { ru: "", en: "" };
   const listVal = (def: FieldDef): ListValue => (data.fields[def.id] as ListValue) ?? { ru: [], en: [] };
 
-  const translatable = template.fields.filter((f) => isTranslatable(f));
+  const promo = template.id === "promo-offer";
+  const [savedDates, setSavedDates] = useState<DateLayout>();
+  const translatable = template.fields.filter((f) => isTranslatable(f) && !(promo && data.dates && f.id === "unit"));
 
   async function translate(from: "ru" | "en") {
     const to = from === "ru" ? "en" : "ru";
@@ -386,10 +390,23 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             );
           }
 
+          const offer = promo && def.id === "value";
+          if (promo && data.dates && def.id === "unit") return null;
           const single = !isTranslatable(def);
           const langs = single ? (["ru"] as const) : (["ru", "en"] as const);
           return (
             <div className="ff" key={def.id}>
+              {offer && <Seg value={data.dates ? "dates" : "offer"} options={[["offer","Оффер или цифра"],["dates","Даты"]]}
+                onChange={mode => {
+                  if (data.dates) setSavedDates(data.dates);
+                  const dates = mode === "dates" ? data.dates ?? savedDates ?? initialDates(data) : undefined;
+                  update(d => ({...d, dates}), {separate:true});
+                }} />}
+              {offer && data.dates ? <>
+                {head("Числа", false, colorRow(def))}
+                {head("Месяцы", false, colorRow({id:"unit"}))}
+                <DateFields dates={data.dates} change={dates => update(d => ({...d,dates}))} />
+              </> : <>
               {head(def.label, def.required, colorRow(def))}
               <div className={single ? "" : "lang-cols"}>
                 {langs.map((lang) => {
@@ -434,6 +451,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
               ) : (def.hint || (def.type === "list" && def.maxChars)) && (
                 <small className="ff-hint">{def.hint}{def.hint && def.type === "list" && def.maxChars ? " " : ""}{def.type === "list" && def.maxChars ? `До ${def.maxChars} знаков в пункте.` : ""}</small>
               )}
+              </>}
             </div>
           );
         })}

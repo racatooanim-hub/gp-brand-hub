@@ -1,3 +1,4 @@
+import { dateWidth, drawDates, validDate, type DateLayout } from "./dates";
 import { paintMarker } from "./marker";
 import { logoBadges } from "./logoBadge";
 import { isHex, luminance } from "../color";
@@ -122,13 +123,22 @@ function prepare(brand: BrandTokens, text: string, lang: Lang): string {
 // ── Проверки данных (не зависят от холста) ───────────────────────────────────
 
 export function checkPost(
-  template: { fields: FieldDef[]; profileLogo?: boolean },
+  template: { id?: string; fields: FieldDef[]; profileLogo?: boolean },
   data: PostData,
   langs: Lang[],
   assets: Record<string, { name: string; status: string } | undefined>,
 ): Issue[] {
   const out: Issue[] = [];
   for (const def of template.fields) {
+    if (template.id === "promo-offer" && data.dates?.items.length) {
+      if (def.id === "unit") continue;
+      if (def.id === "value") {
+        data.dates.items.forEach((d,i) => {
+          if (!validDate(d)) out.push({code:"required", severity:"error", field:def.id, message:`Проверьте число и месяц в дате №${i + 1}`});
+        });
+        continue;
+      }
+    }
     if (def.type === "text" || def.type === "textarea") {
       const v = data.fields[def.id] as TextValue | undefined;
       for (const lang of langs) {
@@ -198,6 +208,7 @@ function assetApproval(id: string, label: string, assets: Record<string, { name:
 // ── Отрисовка ─────────────────────────────────────────────────────────────────
 
 interface Entry {
+  dates?: DateLayout;
   field: string;
   text: string;
   /** Подсветка слов акцентным цветом: true у символов, обёрнутых в *звёздочки* */
@@ -595,7 +606,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const vertical = template.solidBg && H > W && !template.profileLogo && data.verticalFit !== false;
   const elements = layout.elements.map((source): Element => {
     const el = mirror ? mirrorElement(source) : source;
-    if (vertical && el.type === "stack" && !el.parent && el.box.y > 0) {
+    if (vertical && !(template.id === "promo-offer" && data.dates?.items.length) && el.type === "stack" && !el.parent && el.box.y > 0) {
       return {...el, items:el.items.map(item => item.size && item.size.max > 0.225
         ? {...item,size:{...item.size,max:Math.max(item.size.min,0.225)}} : item)};
     }
@@ -1297,6 +1308,7 @@ function drawStack(
 ) {
   // Список абзацев с их стилями
   const entries: Entry[] = [];
+  const dates = input.template.id === "promo-offer" && data.dates?.items.length ? data.dates : undefined;
   for (const item of items) {
     const def = fields.find((f) => f.id === item.field);
     if (!def) continue;
@@ -1312,6 +1324,11 @@ function drawStack(
       maxLines: item.maxLines,
       lh: item.lineHeight ?? (item.role === "display" ? brand.type.lineHeight : 1.28),
     };
+    if (dates && def.id === "unit") continue;
+    if (dates && def.id === "value") {
+      entries.push({...base, dates, text:"00", bullet:false, lh:1.26, maxPx:Math.min(base.maxPx, box.w / dateWidth(dates)), gapAfter:0, gapIsInner:false});
+      continue;
+    }
     if (def.type === "list") {
       const list = listOf(data, def, lang);
       list.forEach((t, i) =>
@@ -1373,7 +1390,7 @@ function drawStack(
       const extra = size <= e.minPx + 0.01 && spans.some((sp) => sp.x1 - sp.x0 < box.w - indent - 0.5) ? 1 : 0;
       if (e.maxLines && lines.length > e.maxLines + extra) ok = false;
       lines.forEach((l, li) => {
-        if (ctx.measureText(l).width > spans[li].x1 - spans[li].x0 + 0.5) ok = false;
+        if ((e.dates ? dateWidth(e.dates) * size : ctx.measureText(l).width) > spans[li].x1 - spans[li].x0 + 0.5) ok = false;
       });
       let pos = 0;
       const starts = lines.map((l) => {
@@ -1437,7 +1454,7 @@ function drawStack(
     measureOnly.total = total;
     measureOnly.capOffset = capOffset;
     const last = placed[placed.length - 1];
-    if (data.logoMode === "hang" && last?.lines.length) {
+    if (data.logoMode === "hang" && last?.lines.length && !last.entry.dates) {
       setFont(ctx, last.entry, last.size, tracking);
       const descent = ctx.measureText(last.lines[last.lines.length - 1]).actualBoundingBoxDescent;
       if (Number.isFinite(descent)) measureOnly.tail = last.size * (last.entry.lh / 2 - 0.3) - descent;
@@ -1475,7 +1492,7 @@ function drawStack(
 
   // Анимация текста: построчное появление, пульс акцента, счётчик у первого числа
   const nLines = placed.reduce((a, p) => a + p.lines.length, 0);
-  const counterEntry = ms?.counter != null ? placed.find((p) => !p.entry.bullet && /\d/.test(p.entry.text))?.entry : undefined;
+  const counterEntry = ms?.counter != null ? placed.find((p) => !p.entry.bullet && !p.entry.dates && /\d/.test(p.entry.text))?.entry : undefined;
   const accentHex = resolveColor(brand, "accent", data.accent);
   const pulse = ms?.pulse ?? 0;
   let gi = 0;
@@ -1519,7 +1536,11 @@ function drawStack(
         ctx.fillRect(box.x + (size * 0.3 - m) / 2, baseline - size * 0.5 - m / 2 + size * 0.1 + dy * 0, m, m);
         ctx.restore();
       }
-      if (counterEntry === e && !(e.hl && data.highlightStyles?.[e.field] === "marker") && ms?.counter != null && li === lines.findIndex((l) => /\d/.test(l))) {
+      if (e.dates) {
+        const width = dateWidth(e.dates) * size;
+        const left = textAlign === "center" ? x - width / 2 : textAlign === "right" ? x - width : x;
+        drawDates(ctx, e.dates, lang, left, y + dy, size, textColor(brand, data, "unit", "text", onLight), brand.fonts.text.family);
+      } else if (counterEntry === e && !(e.hl && data.highlightStyles?.[e.field] === "marker") && ms?.counter != null && li === lines.findIndex((l) => /\d/.test(l))) {
         // Положение считаем по итоговому тексту: строка и ячейки цифр стоят на месте, ничего не сдвигается
         const finalW = ctx.measureText(line).width;
         const startX = textAlign === "center" ? x - finalW / 2 : textAlign === "right" ? x - finalW : x;
