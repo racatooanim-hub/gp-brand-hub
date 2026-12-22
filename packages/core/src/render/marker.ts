@@ -26,35 +26,30 @@ export function paintMarker(ctx: any, x: number, baseline: number, width: number
     ctx.fill();
   };
   ctx.beginPath();
-  const steps = Math.ceil(w * 9);
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    ctx.lineTo(u * w - 0.02 + 0.10 * u, yAt(0, u) + noise() * 0.024);
-  }
-  for (let i = steps; i >= 0; i--) {
-    const u = i / steps;
-    ctx.lineTo(u * w - 0.08 + 0.10 * u, yAt(1, u) - noise() * 0.021);
-  }
+  const tip = (t: number, reach: number) => ctx.lineTo(w + right * reach, yAt(t, 1));
+  const heel = (t: number, reach: number) => ctx.lineTo(-left * reach, yAt(t, 0));
+  ctx.moveTo(-left * 0.26, yAt(0, 0));
+  ctx.lineTo(w * 0.37, yAt(0.012, 0.37));
+  tip(0, 0.92);
+  tip(0.19, 0.71);
+  tip(0.24, 0.34);
+  tip(0.25, 0.82);
+  tip(0.59, 0.49);
+  tip(0.61, 0.64);
+  tip(0.79, 0.46);
+  tip(0.82, 0.14);
+  tip(0.83, 0.45);
+  tip(1, 0.26);
+  ctx.lineTo(w * 0.54, yAt(0.99, 0.54));
+  heel(1, 0.83);
+  heel(0.67, 0.62);
+  heel(0.64, 0.27);
+  heel(0.62, 0.73);
+  heel(0.18, 0.38);
+  heel(0.16, 0.49);
   ctx.closePath();
   ctx.fill();
-
-  for (const side of [-1, 1]) {
-    const edge = side === 1 ? w : 0;
-    const reach = side === 1 ? right : left;
-    for (let i = 0; i < 38; i++) {
-      const t = 0.01 + i * 0.025;
-      const slant = side === 1 ? 1 - t : t;
-      const tuft = Math.sin(t * 31 + side) * 0.14 + Math.sin(t * 71) * 0.09;
-      const length = reach * (0.25 + slant * 0.38 + tuft + noise() * 0.24);
-      const start = edge - side * Math.min(w * 0.35, 0.18);
-      stroke(start, edge + side * length, t, 0.042 + noise() * 0.018, 0.96);
-      stroke(start, edge + side * (length + reach * noise() * 0.46), t, 0.011 + noise() * 0.014, 0.86);
-    }
-  }
-  for (let i = 0; i < 24; i++) {
-    const start = noise() * w * 0.85;
-    stroke(start, Math.min(w, start + w * noise() * 0.55), (i % 2) + (noise() - 0.5) * 0.041, 0.012, 0.88);
-  }
+  ctx.clip();
   for (let i = 0; i < 48; i++) {
     ctx.fillStyle = i % 3 ? "#10630A" : "#F2FFDD";
     const start = noise() * w;
