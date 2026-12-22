@@ -1560,7 +1560,7 @@ function drawStack(
         ctx.textAlign = "left";
         for (const r of runs) {
           const marker = r.on && data.highlightStyles?.[e.field] === "marker";
-          if (marker) paintMarker(ctx, sx, baseline, ctx.measureText(r.t).width, size, lineH);
+          if (marker) paintMarker(ctx, sx, baseline, ctx.measureText(r.t).width, size, lineH, r === runs[0], r === runs[runs.length - 1]);
           ctx.fillStyle = marker ? "#111311" : r.on ? accentHex : keep;
           ctx.fillText(r.t, sx, baseline);
           sx += ctx.measureText(r.t).width;
