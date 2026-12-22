@@ -191,6 +191,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
         </>}
         {isObject && ref.assetId && (
           <>
+            {template.id === "events-team" && def.id === "field3" && <small className="ff-hint">Срезы закреплены у краёв холста. Целые рамки по умолчанию стоят по центру области фото.</small>}
             <Seg
               value={ref.place ? ref.place.mode : "layout"}
               options={[["layout", "По раскладке"], ["slot", "В слот"], ["free", "Свободно"]]}
@@ -379,6 +380,13 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
               }
             })}>+ Добавить украшение</button>
           </div>;
+          if (template.id === "events-team" && def.id === "field3" && data.composition === "full") {
+            return <div key={def.id}>
+              <Toggle label="Рамка для фото" checked={!!data.bottomFrame}
+                onChange={bottomFrame => update(d => ({...d, bottomFrame}), {separate:true})} />
+              {data.bottomFrame && imageField(def)}
+            </div>;
+          }
           if (def.type === "asset" || def.type === "photo") return imageField(def);
 
           if (def.type === "select") {
@@ -463,7 +471,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             {head("Композиция")}
             <Seg
               value={data.composition ?? template.compositions[0].id}
-              options={template.compositions.map((c): [string, string] => [c.id, c.title])}
+              options={template.compositions.map((c): [string, string] => [c.id, template.id === "events-team" && c.id === "full" ? "Текст снизу" : c.title])}
               onChange={(id) => update((d) => ({ ...d, composition: id }), { separate: true })}
             />
           </div>

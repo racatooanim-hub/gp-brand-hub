@@ -1,3 +1,4 @@
+import { fitFrame, frameCuts } from "./frameFit";
 /**
  * «Фото в рамке»: 3D-рамка с розовым экраном (#F513F3), фото встаёт под неё
  * и видно только в окне экрана (маска по ключу цвета, полутона через альфу).
@@ -125,5 +126,78 @@ describe.skipIf(!brand)("фото в рамке", () => {
     const edge = px(c, 70, 200);
     expect(edge[1]).toBeGreaterThan(120); // окантовка зелёная
     expect(edge[0]).toBeLessThan(80);
+  });
+});
+
+describe("events-team · привязка рамок", () => {
+  const ref = {assetId:"frame",dx:0,dy:0,scale:1};
+  const source = createCanvas(200,200);
+  const c = source.getContext("2d");
+  c.fillStyle = "#888";
+  c.beginPath();
+  c.arc(90,95,70,0,Math.PI*2);
+  c.fill();
+  const read = () => frameCuts(c.getImageData(0,0,200,200).data,200,200);
+  const whole = read();
+  c.fillRect(10,120,60,65);
+  const corner = read();
+
+  it("целая рамка центрируется, срезы распознаются даже с прозрачными полями", () => {
+    expect(whole.x ?? whole.y).toBeUndefined();
+    expect(corner.x?.side).toBe(-1);
+    expect(corner.y?.side).toBe(1);
+    const {rect} = fitFrame(1080,1350,1.3,whole,ref,false);
+    expect(rect.x+rect.w/2).toBe(540);
+  });
+  it("вертикальные форматы обрезают боковины, не меняя пропорции и размер слота", () => {
+    const fit = (height:number) => fitFrame(1080,height,1.4,corner,ref,false).rect;
+    const portrait = fit(1350), story = fit(1920);
+    expect(fit(1080).w).toBeLessThan(1080);
+    expect(portrait.w).toBeGreaterThan(1080);
+    expect(story.w).toBeGreaterThan(1080*1.45);
+    for (const r of [portrait,story]) {
+      expect(r.x+r.w/2).toBeCloseTo(540);
+      expect(r.w/r.h).toBeCloseTo(1.4);
+    }
+    const slot = {x:100,y:100,w:420,h:420};
+    expect(fitFrame(1080,1920,1.4,corner,ref,false,slot).rect.w).toBeCloseTo(420);
+  });
+  it("рамка с правой боковиной сохраняет масштаб и центр в обеих композициях", () => {
+    const wing = {x:{side:1 as const,start:0,end:0.56},y:{side:1 as const,start:0.03,end:0.95}};
+    for (const height of [1350,1920]) {
+      const top = fitFrame(1080,height,1.4,wing,ref,false);
+      const bottom = fitFrame(1080,height,1.4,wing,ref,true);
+      expect(top.rect.w).toBeCloseTo(bottom.rect.w);
+      expect(top.rect.w).toBeCloseTo(height === 1350 ? 1350*0.68*1.4 : 1920*0.60*1.4);
+      expect(top.rect.x + top.rect.w/2).toBeCloseTo(540);
+    }
+  });
+  it("оба среза за краем после поворота, масштабирования и отражения", () => {
+    for (const flip of [true,false]) for (const bottom of [true,false]) for (const rotate of [-6,0,12]) {
+      const {rect:r,flipY} = fitFrame(1080,1920,1.4,corner,{...ref,flip,rotate,scale:0.8,dx:1,dy:1},bottom);
+      expect(flipY).toBe(bottom);
+      const a = rotate*Math.PI/180;
+      for (const t of [0,1]) {
+        const x = r.w*(flip ? 1 : -1)/2, y = r.h*(bottom ? -1 : 1)/2;
+        const edgeX = r.x+r.w/2 + x*Math.cos(a) - y*(2*[corner.x!.start,corner.x!.end][t]-1)*Math.sin(a);
+        const edgeY = r.y+r.h/2 + y*Math.cos(a) - x*(2*[corner.y!.start,corner.y!.end][t]-1)*Math.sin(a);
+        expect(flip ? edgeX >= 1080 : edgeX <= 0).toBe(true);
+        expect(bottom ? edgeY <= 0 : edgeY >= 1920).toBe(true);
+      }
+    }
+  });
+  it("рамка при нижнем заголовке сохраняет ориентацию фотографии", () => {
+    const t = tpl("photo","field3");
+    t.id = "events-team";
+    const pic = createCanvas(100,100);
+    const p = pic.getContext("2d");
+    p.fillStyle = "red"; p.fillRect(0,0,100,50);
+    p.fillStyle = "blue"; p.fillRect(0,50,100,50);
+    c.fillStyle = "#ff00ff"; c.fillRect(45,50,90,90);
+    const canvas = createCanvas(400,400);
+    const data = {...defaultPostData(t),composition:"full",bottomFrame:true,fields:{field3:ref,photo:{...ref,assetId:"photo"}}};
+    renderPost(canvas.getContext("2d"),env,{brand:brand!,template:t,format,lang:"ru",data,images:{frame:source,photo:pic},logos:{},assets:{}});
+    expect(px(canvas,120,105)[0]).toBeGreaterThan(240);
+    expect(px(canvas,120,170)[2]).toBeGreaterThan(240);
   });
 });

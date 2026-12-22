@@ -1,3 +1,4 @@
+import { fitFrame } from "./frameFit";
 import { dateWidth, drawDates, validDate, type DateLayout } from "./dates";
 import { paintMarker } from "./marker";
 import { logoBadges } from "./logoBadge";
@@ -181,6 +182,7 @@ export function checkPost(
     if (def.type === "select" && def.required && !data.fields[def.id]) {
       out.push({ code: "required", severity: "error", field: def.id, message: `Выберите «${def.label}»` });
     }
+    if (template.id === "events-team" && data.composition === "full" && !data.bottomFrame && def.id === "field3") continue;
     if (def.type === "asset" || def.type === "photo") {
       const ref = assetRefOf(data, def.id);
       if (def.required && !ref?.assetId) {
@@ -365,7 +367,6 @@ function placedRect(W: number, H: number, o: { slot?: DecorSlot; size: number; x
 /** Поворот/отражение/прозрачность вокруг центра прямоугольника. Возвращает рамку для отрисовки (центр в 0,0). Вызывающий делает ctx.restore(). */
 function objFx(ctx: Ctx, r: Rect, o: { rotate?: number; flip?: boolean; opacity?: number }): Rect {
   if (!o.rotate && !o.flip && o.opacity == null) return r;
-  ctx.save();
   if (o.opacity != null) ctx.globalAlpha = Math.max(0, Math.min(1, o.opacity));
   ctx.translate(r.x + r.w / 2, r.y + r.h / 2);
   if (o.rotate) ctx.rotate((o.rotate * Math.PI) / 180);
@@ -422,6 +423,7 @@ function drawObject(
     brand: BrandTokens;
     label: string;
     placeholders?: boolean;
+    flipY?: boolean;
     photo?: { img?: any; ref?: AssetRef | null; label: string };
   },
 ) {
@@ -444,7 +446,12 @@ function drawObject(
     if (pImg) {
       const off = env.createCanvas(Math.max(1, Math.ceil(t.dw)), Math.max(1, Math.ceil(t.dh)));
       const oc = off.getContext("2d");
+      if (o.flipY) {
+        oc.translate(0, 2 * (screen.y - t.dy) + screen.h);
+        oc.scale(1, -1);
+      }
       drawCover(oc, pImg, { x: screen.x - t.dx, y: screen.y - t.dy, w: screen.w, h: screen.h }, o.photo?.ref?.scale || 1, o.photo?.ref?.dx || 0, o.photo?.ref?.dy || 0);
+      if (o.flipY) oc.setTransform(1, 0, 0, 1, 0, 0);
       oc.globalCompositeOperation = "destination-in";
       oc.drawImage(key.mask, t.sx, t.sy, t.sw, t.sh, 0, 0, off.width, off.height);
       c.drawImage(off, t.dx, t.dy);
@@ -484,6 +491,13 @@ function drawObject(
   else if (o.placeholders) placeholder(c, r, o.label, o.S, o.brand);
 }
 
+function eventFrame(input: RenderInput, env: RenderEnv, img: any, ref: AssetRef, W:number, H:number, slot?: Rect) {
+  if (input.template.id !== "events-team" || !img) return;
+  const key = screenKey(env,img);
+  const bounds = opaqueBounds(env,img);
+  return fitFrame(W,H,(bounds?.w ?? img.width)/(bounds?.h ?? img.height),key?.cuts ?? {},ref,input.data.composition === "full",slot);
+}
+
 /** Абстракции набора и картинки поста одного слоя: набор первым, свои картинки поверх него */
 function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number, H: number, front: boolean, objects?: { list: PlacedObject[]; S: number; brand: BrandTokens }) {
   const { data, template } = input;
@@ -518,7 +532,12 @@ function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number
     const pImg = pRef?.assetId ? input.images[pRef.assetId] : undefined;
     const pDef = p.el.photoField ? template.fields.find((f) => f.id === p.el.photoField) : undefined;
     ctx.save();
-    const inner = objFx(ctx, r, p.ref);
+    const frame = p.el.photoField && eventFrame(input,env,img,p.ref,W,H,r);
+    const inner = objFx(ctx, frame ? frame.rect : r, p.ref);
+    if (frame && frame.flipY) {
+      ctx.translate(0, 2*inner.y+inner.h);
+      ctx.scale(1,-1);
+    }
     drawObject(ctx, env, img, inner, {
       scale: 1,
       dx: 0,
@@ -528,6 +547,7 @@ function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number
       brand: objects!.brand,
       label: fDef?.label ?? "Объект",
       placeholders: false,
+      flipY: !!frame && frame.flipY,
       photo: p.el.photoField ? { img: pImg, ref: pRef, label: pDef?.label ?? "Фото" } : undefined,
     });
     ctx.restore();
@@ -604,8 +624,31 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   // По умолчанию (mirror не задан) объект справа, текст слева
   const mirror = data.mirror !== false && !!template.mirrorable && (layoutClassOf(format) === "wide" || layoutClassOf(format) === "banner");
   const vertical = template.solidBg && H > W && !template.profileLogo && data.verticalFit !== false;
+  const lowerEvent = template.id === "events-team" && data.composition === "full";
+  const eventRef = template.id === "events-team" && (!lowerEvent || data.bottomFrame) ? assetRefOf(data,"field3") : null;
+  const eventImg = eventRef?.assetId && input.images[eventRef.assetId];
+  const wideCut = W > H && eventImg && !eventRef?.place && Math.abs(eventRef?.rotate ?? 0) <= 20
+    ? screenKey(env,eventImg)?.cuts.x : undefined;
   const elements = layout.elements.map((source): Element => {
     const el = mirror ? mirrorElement(source) : source;
+    if (wideCut && el.type === "stack" && !el.parent) {
+      const left = (wideCut.side < 0) !== !!eventRef?.flip;
+      const box = {x:left ? 0.54 : 0, y:lowerEvent ? 0.25 : 0, w:0.46, h:0.75};
+      return {...el,box,noLogoBox:box,valign:lowerEvent ? "bottom" : "top",logoAvoid:lowerEvent ? "bottom" : "top",
+        items:el.items.map(item => ({...item,size:{...item.size,max:Math.min(item.size.max,0.07)},maxLines:Math.max(item.maxLines ?? 1,5)}))};
+    }
+    if (lowerEvent) {
+      // Для широкого формата в старых шаблонах есть только верхняя раскладка.
+      if (el.type === "stack" && el.valign === "top") {
+        return {...el, valign:"bottom", logoAvoid:"bottom", noLogoBox:undefined, box:{...el.box,y:1-el.box.h}};
+      }
+      if ((el.type === "image" && el.field === "photo") || (el.type === "object" && el.photoField === "photo")) {
+        if (data.bottomFrame && assetRefOf(data,"field3")?.assetId) {
+          return {type:"object",field:"field3",photoField:"photo",abs:true,box:{x:0,y:0,w:1,h:0.64}};
+        }
+        return {type:"image",field:"photo",abs:true,box:{x:0,y:0,w:1,h:1},radius:"none",fadeBottom:0.62,storyFill:false};
+      }
+    }
     if (vertical && !(template.id === "promo-offer" && data.dates?.items.length) && el.type === "stack" && !el.parent && el.box.y > 0) {
       return {...el, items:el.items.map(item => item.size && item.size.max > 0.225
         ? {...item,size:{...item.size,max:Math.max(item.size.min,0.225)}} : item)};
@@ -673,7 +716,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   };
 
   // Верх заглавных букв первой строки заголовка: общая для обоих режимов точка отсчёта лого
-  const anchorEl = themedLogo ? layout.elements.find((e): e is Extract<Element, { type: "stack" }> => e.type === "stack" && isAnchor(e)) : undefined;
+  const anchorEl = themedLogo ? (wideCut || lowerEvent ? elements : layout.elements).find((e): e is Extract<Element, { type: "stack" }> => e.type === "stack" && isAnchor(e)) : undefined;
   const anchorTop = anchorEl ? place(textBoxOf(anchorEl), safe).y : null;
   /** Рамка лого в режиме inline для угла c: угол безопасной зоны, верх лого на уровне верха заглавных заголовка */
   const inlineRectOf = (c: LogoPos): Rect => {
@@ -941,13 +984,20 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         const pDef = el.photoField ? fieldDef(el.photoField) : undefined;
         const pRef = el.photoField ? assetRefOf(data, el.photoField) : null;
         const pImg = pRef?.assetId ? input.images[pRef.assetId] : undefined;
+        const frame = el.photoField && ref && eventFrame(input,env,img,ref,W,H);
+        if (frame) r = frame.rect;
         const draw = (c: Ctx) => {
           c.save();
           const inner = objFx(c, r, ref ?? {});
+          if (frame && frame.flipY) {
+            c.translate(0, 2*inner.y+inner.h);
+            c.scale(1,-1);
+          }
           drawObject(c, env, img, inner, {
-            scale: ref?.scale || 1,
-            dx: ref?.dx || 0,
-            dy: ref?.dy || 0,
+            flipY: !!frame && frame.flipY,
+            scale: frame ? 1 : ref?.scale || 1,
+            dx: frame ? 0 : ref?.dx || 0,
+            dy: frame ? 0 : ref?.dy || 0,
             anchor: fitted ? "center" : el.anchor ?? "center",
             S,
             brand,

@@ -1,3 +1,4 @@
+import { frameCuts, type FrameCuts } from "./frameFit";
 /** Низкоуровневая отрисовка: скругления, размытие без ctx.filter (его нет в Safari), шум, стекло. */
 import type { BrandTokens } from "../tokens";
 import { hexToRgb, isHex } from "../color";
@@ -718,6 +719,7 @@ export function drawContain(ctx: Ctx, img: any, r: Rect, scale = 1, dx = 0, dy =
  * null — розового экрана в ассете нет.
  */
 export interface ScreenKey {
+  cuts: FrameCuts;
   frame: any;
   mask: any;
   /** Область экрана в долях картинки (0..1) */
@@ -745,6 +747,7 @@ export function screenKey(env: { createCanvas(w: number, h: number): any }, img:
       const fd = cx.getImageData(0, 0, sw, sh);
       const md = cx.createImageData(sw, sh);
       const f = fd.data;
+      const cuts = frameCuts(f, sw, sh);
       const m = md.data;
       let x0 = sw, y0 = sh, x1 = -1, y1 = -1, n = 0;
       for (let i = 0; i < sw * sh; i++) {
@@ -774,7 +777,7 @@ export function screenKey(env: { createCanvas(w: number, h: number): any }, img:
         frame.getContext("2d").drawImage(cv, 0, 0, iw, ih);
         const mask = env.createCanvas(iw, ih);
         mask.getContext("2d").drawImage(mcv, 0, 0, iw, ih);
-        out = { frame, mask, bbox: { x: x0 / sw, y: y0 / sh, w: (x1 - x0 + 1) / sw, h: (y1 - y0 + 1) / sh } };
+        out = { cuts, frame, mask, bbox: { x: x0 / sw, y: y0 / sh, w: (x1 - x0 + 1) / sw, h: (y1 - y0 + 1) / sh } };
       }
     }
   } catch {
