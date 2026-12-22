@@ -572,6 +572,36 @@ describe("Даты в promo-offer", () => {
   data.fields.value = {ru:"31 10", en:""};
   data.fields.unit = {ru:"декабря", en:""};
   const dates = initialDates(data);
+  it("убирает пустую модель и переносит даты вправо только в широком формате", () => {
+    for (const id of template.formats) {
+      const format = formats.find(f => f.id === id)!;
+      const canvas = createCanvas(format.width!,format.height!);
+      const ctx = canvas.getContext("2d");
+      const fillText = ctx.fillText.bind(ctx);
+      const labels = new Map<string,{x:number;y:number}>();
+      ctx.fillText = (text,x,y) => {
+        labels.set(text,{x,y});
+        fillText(text,x,y);
+      };
+      const render = (wideRight:boolean) => {
+        labels.clear();
+        const post = {...data,align:"left" as const,dates:{...dates,wideRight},fields:{...data.fields, title:{ru:"Каникулы",en:"Holiday"},model:undefined}};
+        renderPost(ctx,env,{brand,template,format,lang:"ru",data:post,images:{},logos,assets:{},placeholders:true});
+        expect(labels.has("Объект или модель")).toBe(false);
+        return labels.get("31")!.x;
+      };
+      const before = render(false);
+      expect(before).toBeLessThan(format.width!/2);
+      if (id === "wide") {
+        expect(render(true)).toBeGreaterThan(format.width!/2);
+        expect(labels.get("Каникулы")!.x).toBeCloseTo(format.safe!.left);
+        expect(labels.get("Каникулы")!.y).toBeLessThan(format.height!*0.25);
+        expect(labels.get("января")!.y).toBeGreaterThan(format.height!*0.85);
+        expect(labels.get("10")!.x).toBeGreaterThan(format.width!*0.8);
+      }
+      else expect(render(true)).toBe(before);
+    }
+  });
   it("подхватывает декабрь и переход года без изменения оффера", () => {
     expect(dates).toEqual({mode:"range", items:[{day:"31", month:12},{day:"10", month:1}]});
     expect(data.fields.value).toEqual({ru:"31 10", en:""});
@@ -587,7 +617,7 @@ describe("Даты в promo-offer", () => {
       for (const lang of ["ru","en"] as const) {
         for (const composition of template.compositions ?? [{id:undefined}]) {
           for (const items of [dates.items, [...dates.items,{day:"7",month:9},{day:"15",month:11}]]) {
-            const post: PostData = {...data, composition:composition.id, dates:{mode:items.length === 2 ? "range" : "list", items}};
+            const post: PostData = {...data, composition:composition.id, dates:{mode:items.length === 2 ? "range" : "list", items, wideRight:composition.id === "bottom"}};
             const {issues} = renderPost(canvas.getContext("2d"), env, {brand, template, format, lang, data:post, images:{}, logos, assets:{}});
             expect(issues.filter(i => i.code === "overflow")).toEqual([]);
           }

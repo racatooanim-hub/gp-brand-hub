@@ -1,7 +1,7 @@
 import type { Lang, PostData, TextValue } from "./types";
 
 export type PostDate = { day: string; month: number };
-export type DateLayout = { mode: "range" | "list"; items: PostDate[] };
+export type DateLayout = { mode: "range" | "list"; items: PostDate[]; wideRight?: boolean };
 export const monthNames = {
   ru: "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split(" "),
   en: "January February March April May June July August September October November December".split(" "),

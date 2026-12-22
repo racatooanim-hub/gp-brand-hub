@@ -1,5 +1,5 @@
 import { monthNames, validDate, type DateLayout, type PostDate } from "@gp/core";
-import { Seg } from "../components/ui";
+import { Seg, Toggle } from "../components/ui";
 
 export function DateFields({dates, change}: {dates: DateLayout; change: (dates: DateLayout) => void}) {
   const {items, mode} = dates;
@@ -15,8 +15,10 @@ export function DateFields({dates, change}: {dates: DateLayout; change: (dates: 
       {items.length > 1 && <button className="btn ghost" aria-label={`Удалить дату ${i+1}`} title="Удалить дату"
         onClick={() => change({...dates, items:items.filter((_,k) => i !== k)})}>×</button>}
     </div>)}
-    {items.length < 4 && <button className="btn" onClick={() => change({mode:items.length === 1 ? "range" : "list",
+    {items.length < 4 && <button className="btn" onClick={() => change({...dates, mode:items.length === 1 ? "range" : "list",
       items:[...items, {day:"",month:items[items.length-1].month}]})}>+ Добавить дату</button>}
+    <Toggle label="Даты справа внизу" hint="Только для широкого формата"
+      checked={!!dates.wideRight} onChange={wideRight => change({...dates, wideRight})} />
     <small className="ff-hint">В английской версии месяцы переведутся автоматически.</small>
   </div>;
 }

@@ -629,8 +629,31 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const eventImg = eventRef?.assetId && input.images[eventRef.assetId];
   const wideCut = W > H && eventImg && !eventRef?.place && Math.abs(eventRef?.rotate ?? 0) <= 20
     ? screenKey(env,eventImg)?.cuts.x : undefined;
-  const elements = layout.elements.map((source): Element => {
+  const promo = template.id === "promo-offer";
+  const model = promo ? assetRefOf(data,"model") : null;
+  const rightDates = promo && format.id === "wide" && data.dates?.items.length && data.dates.wideRight;
+  const modelInLayout = model?.assetId && !model.place;
+  const sources = promo && !model?.assetId
+    ? layout.elements.filter(el => el.type !== "object" || el.field !== "model")
+    : layout.elements;
+  const elements = sources.map((source): Element => {
     const el = mirror ? mirrorElement(source) : source;
+    if (rightDates && !("parent" in el && el.parent)) {
+      if (el.type === "stack") {
+        const title = el.items.some(i => i.field === "title");
+        const values = el.items.some(i => i.field === "value");
+        if (title || values) {
+          // Диагональ по безопасной зоне. Раздельные полосы оставляют зазор даже у длинного заголовка.
+          const box = title ? {x:0,y:0,w:0.66,h:0.52} : {x:0.47,y:0.56,w:0.53,h:0.44};
+          const items = el.items.map(item => item.field === "title"
+            ? {...item,size:{...item.size,max:0.076}} : item);
+          return {...el,box,noLogoBox:box,items,valign:title ? "top" : "bottom",align:title ? "left" : "right"};
+        }
+      }
+      if (el.type === "object" && el.field === "model" && modelInLayout) {
+        return {...el,abs:true,anchor:"bottom",box:{x:0,y:0.56,w:0.45,h:0.44}};
+      }
+    }
     if (wideCut && el.type === "stack" && !el.parent) {
       const left = (wideCut.side < 0) !== !!eventRef?.flip;
       const box = {x:left ? 0.54 : 0, y:lowerEvent ? 0.25 : 0, w:0.46, h:0.75};
@@ -685,7 +708,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     if (theme) return isAnchor(e) ? e.noLogoBox ?? e.box : e.box;
     return e.noLogoBox && logoHidden ? e.noLogoBox : e.box;
   };
-  const alignOf = (e: Extract<Element, { type: "stack" }>): Align => (template.alignOptions?.includes(data.align as Align) ? data.align : null) ?? e.align ?? template.defaultAlign ?? "left";
+  const alignOf = (e: Extract<Element, { type: "stack" }>): Align => rightDates && e.align ? e.align : (template.alignOptions?.includes(data.align as Align) ? data.align : null) ?? e.align ?? template.defaultAlign ?? "left";
   const probeStack = (e: Extract<Element, { type: "stack" }>, box: Rect, avoid: Rect | null) => {
     const probe: { total: number; capOffset?: number; tail?: number } = { total: 0 };
     drawStack(ctx, env, brand, template.fields, data, lang, input, box, e.items, e.gap * W, e.valign, alignOf(e), W, tracking, format.minFont ?? null, [], S, false, probe, undefined, isAnchor(e), avoid);
