@@ -138,3 +138,12 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),texta
   .editor-preview {padding:14px}
   .lang-cols {grid-template-columns:1fr}
 }
+
+.highlight-tools {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.highlight-tools button {display:flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:8px;padding:6px 9px;color:var(--c-text-muted);background:none;cursor:pointer;font:500 14px var(--font-text)}
+.highlight-tools button:hover {background:var(--c-surface-2);color:var(--c-text)}
+.highlight-tools [aria-pressed=true] {border-color:var(--lime);background:var(--well);color:var(--c-text)}
+.highlight-tools b {display:grid;place-items:center;width:22px;height:20px;font:bold 16px var(--font-display)}
+.highlight-tools .color {color:var(--lime)}
+.highlight-tools .marker {color:#111311;background:#1fdb01;clip-path:polygon(5% 7%,100% 0,96% 90%,0 100%)}
+.highlight-tools button:last-child {margin-left:auto}

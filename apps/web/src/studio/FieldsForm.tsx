@@ -1,3 +1,4 @@
+import { HighlightTools } from "./HighlightTools";
 import { AssetImage } from "../components/AssetImage";
 import { useEffect, useState, type ReactNode } from "react";
 import { backgroundCrop, type BackgroundCrop, logoDecorKeys, accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, partnerIds, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type PostData, type Template, type TextValue } from "@gp/core";
@@ -419,15 +420,18 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                     <div key={lang} className="lang-col">
                       {tag(<Counter len={val.length} max={def.maxChars} />)}
                       {def.type === "textarea" ? (
-                        <textarea rows={3} value={val} onChange={(e) => onChange(e.target.value)} />
+                        <textarea data-lang={lang} rows={3} value={val} onChange={(e) => onChange(e.target.value)} />
                       ) : (
-                        <textarea className="short-text" aria-label={def.label + " · " + lang.toUpperCase()} rows={2} value={val} onChange={(e) => onChange(e.target.value.replace(/\r?\n/g, " "))} />
+                        <textarea data-lang={lang} className="short-text" aria-label={def.label + " · " + lang.toUpperCase()} rows={2} value={val} onChange={(e) => onChange(e.target.value.replace(/\r?\n/g, " "))} />
                       )}
                     </div>
                   );
                 })}
               </div>
-              {(def.hint || (def.type === "list" && def.maxChars)) && (
+              {def.type !== "list" && <HighlightTools field={def.id} style={data.highlightStyles?.[def.id] ?? "color"} change={update} />}
+              {def.hint?.includes("*звёздочках*") ? (
+                <small className="ff-hint">Выделите слова и нажмите «Цвет» или «Маркер». Стиль общий для RU и EN. Можно вводить *слова* вручную.</small>
+              ) : (def.hint || (def.type === "list" && def.maxChars)) && (
                 <small className="ff-hint">{def.hint}{def.hint && def.type === "list" && def.maxChars ? " " : ""}{def.type === "list" && def.maxChars ? `До ${def.maxChars} знаков в пункте.` : ""}</small>
               )}
             </div>

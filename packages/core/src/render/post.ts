@@ -72,6 +72,9 @@ export function carryOverData(old: PostData, from: Template, to: Template): Post
   next.logoPos = old.logoPos;
   if (to.mirrorable) next.mirror = old.mirror;
   // Цвета текста переносим только для полей, которые есть и в новом шаблоне
+  if (old.highlightStyles) {
+    next.highlightStyles = Object.fromEntries(Object.entries(old.highlightStyles).filter(([id]) => to.fields.some(f => f.id === id)));
+  }
   if (old.colors) {
     const kept = Object.fromEntries(Object.entries(old.colors).filter(([id]) => to.fields.some((f) => f.id === id)));
     if (Object.keys(kept).length) next.colors = kept;

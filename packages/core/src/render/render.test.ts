@@ -483,13 +483,18 @@ describe("рендер шаблонов", () => {
     it("подсветка слов в звёздочках красит их акцентом и не ломает перенос", () => {
       const t = templates.find((x) => x.id === "new-feature")!;
       const format = formats.find((f) => f.id === "square")!;
-      const shot = (title: string) => {
+      const shot = (title: string, marker = false) => {
         const canvas = createCanvas(360, 360);
         const d = { ...defaultPostData(t) };
+        if (marker) d.highlightStyles = {title: "marker"};
         d.fields = { ...d.fields, title: { ru: title, en: title } };
         renderPost(canvas.getContext("2d"), env, { brand, template: t, format: { ...format, width: 360, height: 360 }, lang: "ru", data: d, images, logos, assets: {} });
         return canvas.toBuffer("image/png").toString("base64");
       };
+      const wrapped = "*Напомните игрокам забрать награду*";
+      expect(shot(wrapped, true)).not.toBe(shot(wrapped));
+      expect(shot(wrapped, true)).toBe(shot(wrapped, true));
+      expect(shot("Без акцента", true)).toBe(shot("Без акцента"));
       expect(shot("Напомните игрокам *забрать награду*")).not.toBe(shot("Напомните игрокам забрать награду"));
     });
 

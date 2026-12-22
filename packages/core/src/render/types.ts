@@ -148,6 +148,7 @@ export interface PostData {
   profileBackgrounds?: Record<string, BackgroundCrop>;
   /** Ключ акцентного цвета: primary или ключ продукта */
   accent: string;
+  highlightStyles?: Record<string, "color" | "marker">;
   align: Align | null;
   /** Выбранная композиция (id из template.compositions), по умолчанию первая */
   composition?: string;

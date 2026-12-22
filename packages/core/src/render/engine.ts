@@ -1,3 +1,4 @@
+import { paintMarker } from "./marker";
 import { logoBadges } from "./logoBadge";
 import { isHex, luminance } from "../color";
 import type { BrandTokens } from "../tokens";
@@ -1319,6 +1320,7 @@ function drawStack(
     } else {
       const t = textOf(data, def, lang);
       const sp = t ? splitHighlight(prepare(brand, t, lang)) : null;
+      if (sp?.hl && data.highlightStyles?.[def.id] === "marker") base.lh = Math.max(1.12, base.lh);
       if (t && sp) entries.push({ ...base, text: sp.plain, hl: sp.hl, bullet: false, gapAfter: (item.gapAfter ?? 0) * W, gapIsInner: false });
     }
   }
@@ -1517,7 +1519,7 @@ function drawStack(
         ctx.fillRect(box.x + (size * 0.3 - m) / 2, baseline - size * 0.5 - m / 2 + size * 0.1 + dy * 0, m, m);
         ctx.restore();
       }
-      if (counterEntry === e && ms?.counter != null && li === lines.findIndex((l) => /\d/.test(l))) {
+      if (counterEntry === e && !(e.hl && data.highlightStyles?.[e.field] === "marker") && ms?.counter != null && li === lines.findIndex((l) => /\d/.test(l))) {
         // Положение считаем по итоговому тексту: строка и ячейки цифр стоят на месте, ничего не сдвигается
         const finalW = ctx.measureText(line).width;
         const startX = textAlign === "center" ? x - finalW / 2 : textAlign === "right" ? x - finalW : x;
@@ -1557,7 +1559,9 @@ function drawStack(
         const keep = ctx.fillStyle;
         ctx.textAlign = "left";
         for (const r of runs) {
-          ctx.fillStyle = r.on ? accentHex : keep;
+          const marker = r.on && data.highlightStyles?.[e.field] === "marker";
+          if (marker) paintMarker(ctx, sx, baseline, ctx.measureText(r.t).width, size, lineH);
+          ctx.fillStyle = marker ? "#111311" : r.on ? accentHex : keep;
           ctx.fillText(r.t, sx, baseline);
           sx += ctx.measureText(r.t).width;
         }
