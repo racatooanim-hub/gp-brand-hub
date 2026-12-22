@@ -1,0 +1,16 @@
+{
+  "name": "GamePush Brand Hub",
+  "id": "1640904802671283905",
+  "api": "1.0.0",
+  "editorType": [
+    "figma"
+  ],
+  "main": "code.js",
+  "ui": "ui.html",
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "https://gp-brand-hub.racatoo-anim.workers.dev"
+    ]
+  }
+}

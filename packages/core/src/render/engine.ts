@@ -453,6 +453,7 @@ function drawObject(
       }
       drawCover(oc, pImg, { x: screen.x - t.dx, y: screen.y - t.dy, w: screen.w, h: screen.h }, o.photo?.ref?.scale || 1, o.photo?.ref?.dx || 0, o.photo?.ref?.dy || 0);
       if (o.flipY) oc.setTransform(1, 0, 0, 1, 0, 0);
+      env.photoMask?.(off, key.mask, t);
       oc.globalCompositeOperation = "destination-in";
       oc.drawImage(key.mask, t.sx, t.sy, t.sw, t.sh, 0, 0, off.width, off.height);
       c.drawImage(off, t.dx, t.dy);
@@ -703,6 +704,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     .filter((p) => !!p.ref?.place);
   const layerObjects = { list: placedObjects, S, brand };
 
+  env.layerStart?.("back");
   drawLayerImages(ctx, env, input, W, H, false, layerObjects);
 
   const partners = partnerIds(data);
@@ -971,6 +973,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   };
 
   for (const el of elements) {
+    env.layerStart?.(el.type);
     switch (el.type) {
       case "card": {
         let r = place(el.box, safe);
@@ -1289,6 +1292,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     }
   }
 
+  env.layerStart?.("front");
   drawLayerImages(ctx, env, input, W, H, true, layerObjects);
   return { issues };
 }

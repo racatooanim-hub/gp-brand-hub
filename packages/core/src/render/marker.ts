@@ -1,4 +1,5 @@
 export function paintMarker(ctx: any, x: number, baseline: number, width: number, size: number, lineHeight: number, openLeft: boolean, openRight: boolean) {
+  ctx.beginMarker?.();
   ctx.save();
   ctx.translate(x, baseline);
   ctx.scale(size, size);
@@ -56,4 +57,5 @@ export function paintMarker(ctx: any, x: number, baseline: number, width: number
     stroke(start, Math.min(w, start + 0.12 + noise() * w * 0.55), noise(), 0.005 + noise() * 0.015, 0.04 + noise() * 0.11);
   }
   ctx.restore();
+  ctx.endMarker?.();
 }

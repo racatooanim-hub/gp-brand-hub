@@ -174,6 +174,27 @@ describe("docs-хранилище", () => {
   });
   const call = (path: string, init?: RequestInit) => app.fetch(new Request(`http://t${path}`, { ...init, headers: { Cookie: cookie, ...(init?.headers ?? {}) } }), e);
 
+  it("Figma читает библиотеку временным ключом без доступа к изменениям", async () => {
+    const { figmaKey } = await import("./auth");
+    const { key } = await (await call("/api/figma/key", {method:"POST"})).json() as {key:string};
+    const request = (path:string, method="GET", token=key) => app.fetch(new Request("http://t"+path, {
+      method, headers: { Authorization:"Bearer "+token, Origin:"null" }
+    }),e);
+    for(const path of ["/api/brand","/api/templates?all=1","/api/drafts","/api/assets","/files/library/foo/image.webp","/files/brand/fonts/Roboto_700Bold.ttf","/api/brand/logo/primary/png"]){
+      expect((await request(path,"OPTIONS")).status).toBe(204);
+      const res = await request(path);
+      expect(res.status).toBe(path.startsWith("/files") || path.endsWith("png") ? 404 : 200);
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+      expect(res.headers.get("Cache-Control")).toContain("no-store");
+    }
+    for (const path of ["/api/drafts","/api/figma/key","/api/admin/reseed"]) expect((await request(path,"POST")).status).toBe(401);
+    expect((await request("/api/drafts/id","DELETE")).status).toBe(401);
+    expect((await request("/api/changelog")).status).toBe(401);
+    expect((await request("/api/assets","GET",key+"x")).status).toBe(401);
+    expect((await request("/api/assets","GET",await figmaKey(e,"admin",Date.now()-1))).status).toBe(401);
+    expect((await call("/api/assets",{headers:{Cookie:"gpbh_session="+key}})).status).toBe(401);
+  });
+
   it("старый шаблон интерфейса получает рамку без перезаписи в D1", async () => {
     const { putDoc, getDoc } = await import("./store");
     const layer = { type: "image", field: "screenshot", box: { x: 0.1, y: 0.4, w: 0.8, h: 0.5 } };

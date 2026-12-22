@@ -82,3 +82,16 @@ export async function sessionUser(request: Request, env: AuthEnv): Promise<strin
 }
 
 export { sameSecret };
+
+export async function figmaKey(env: AuthEnv, login: string, expires = Date.now() + 30 * 60000) {
+  const payload = expires + "." + encodeURIComponent(login).replace(/\./g, "%2E");
+  return payload + "." + await hmac(env, "figma/read:" + payload);
+}
+
+export async function figmaUser(env: AuthEnv, key: string) {
+  if (!env.SESSION_SECRET || key.length > 512) return null;
+  const [expires, name] = key.split(".");
+  if (!Number.isSafeInteger(+expires) || +expires <= Date.now()) return null;
+  const user = users(env).find(u => encodeURIComponent(u.login).replace(/\./g, "%2E") === name);
+  return user && await sameSecret(key, await figmaKey(env, user.login, +expires)) ? user.login : null;
+}

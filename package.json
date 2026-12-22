@@ -11,6 +11,7 @@
     "dev": "concurrently -k -n server,web -c green,cyan \"npm:dev:server\" \"npm:dev:web\"",
     "dev:server": "npm run dev -w @gp/server",
     "dev:web": "npm run dev -w @gp/web",
+    "build:figma": "node figma/build.mjs",
     "build": "npm run build -w @gp/web",
     "build:static": "node scripts/build-static.mjs",
     "start": "npm run build && npm run start -w @gp/server",

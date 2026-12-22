@@ -2,7 +2,7 @@
 // Всё /api/*, /files/* и /seed/* проходит через воркер (run_worker_first в wrangler.jsonc):
 // сначала вход (cookie gpbh_session), потом роуты. Остальное отдаёт статика.
 import { Hono } from "hono";
-import { sessionUser, signSession, sessionCookie, clearCookie, sameSecret, users, type AuthEnv } from "./auth";
+import { figmaKey, figmaUser, sessionUser, signSession, sessionCookie, clearCookie, sameSecret, users, type AuthEnv } from "./auth";
 import { ensureSchema, ensureSeed, getDoc, delDoc, fetchSeed, importSeed, type Env } from "./store";
 import { serveFile } from "./files";
 import { readChanges, logChange } from "./changelog";
@@ -56,7 +56,18 @@ app.get("/api/me", async (c) => {
 app.use("*", async (c, next) => {
   const path = new URL(c.req.url).pathname;
   if (!path.startsWith("/api/") && !path.startsWith("/files/") && !path.startsWith("/seed/")) return next();
-  const user = await sessionUser(c.req.raw, c.env);
+  const readable = /^\/(?:api\/(?:brand|assets|templates|drafts|brand\/logo\/[\w-]+\/png)|files\/(?:library\/[\w-]+\/(?:image\.webp|alternate\.webp|original\.svg|alternate\.svg)|brand\/(?:fonts|logos)\/[-\w.]+\.(?:ttf|woff2?|svg|png)))$/;
+  const plugin = readable.test(path) && (c.req.method === "OPTIONS" ||
+    (c.req.method === "GET" && c.req.header("Authorization")?.startsWith("Bearer ")));
+  if (plugin) {
+    c.header("Access-Control-Allow-Origin", "*");
+    c.header("Access-Control-Allow-Headers", "Authorization");
+    c.header("Access-Control-Allow-Methods", "GET");
+    if (c.req.method === "OPTIONS") return c.body(null, 204);
+    c.header("Cache-Control", "private, no-store");
+  }
+  const user = plugin ? await figmaUser(c.env, c.req.header("Authorization")!.slice(7))
+    : await sessionUser(c.req.raw, c.env);
   if (!user) return c.json({ error: "Нужно войти" }, 401);
   c.set("user", user);
   // Ленивая схема: /files тоже читает D1 (загруженные файлы)
@@ -64,7 +75,16 @@ app.use("*", async (c, next) => {
     await ensureSchema(c.env);
     if (!path.startsWith("/files/")) await ensureSeed(c.env);
   }
-  return next();
+  await next();
+  if (plugin) {
+    c.header("Access-Control-Allow-Origin", "*");
+    c.header("Cache-Control", "private, no-store");
+  }
+});
+
+app.post("/api/figma/key", async c => {
+  c.header("Cache-Control", "private, no-store");
+  return c.json({ key: await figmaKey(c.env, c.get("user")) });
 });
 
 app.get("/api/health", (c) => c.json({ ok: true }));

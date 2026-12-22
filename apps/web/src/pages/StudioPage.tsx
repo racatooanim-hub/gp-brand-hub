@@ -2,7 +2,7 @@ import { TaskLink } from "../studio/TaskBrief";
 import { Like } from "../components/Likes";
 import { useMemo, useState } from "react";
 import { defaultPostData, postTitle, type PipelineTask, type Template } from "@gp/core";
-import { api, STATIC, createDraft, deleteDraft, deleteExport, fetchDrafts, fetchExports, fetchTemplates, saveDraft, type DraftDto, type ExportDto } from "../api";
+import { api, CLOUD, STATIC, createDraft, deleteDraft, deleteExport, fetchDrafts, fetchExports, fetchTemplates, saveDraft, type DraftDto, type ExportDto } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
 import { useToast } from "../toast";
@@ -136,6 +136,7 @@ function StudioHome() {
           <h1>Студия постов</h1>
           <p className="muted">Выберите шаблон, заполните текст на русском и английском, проверьте превью во всех форматах и скачайте ZIP. Всё сохраняется автоматически.</p>
         </div>
+        {CLOUD && <FigmaAccess />}
       </div>
 
       {error && <p className="form-error">{error}</p>}
@@ -243,4 +244,31 @@ function StudioHome() {
       </ul>}
     </div>
   );
+}
+
+function FigmaAccess() {
+  const [key, setKey] = useState("");
+  const [status, setStatus] = useState("");
+  async function connect() {
+    setStatus("Подключаем…");
+    try {
+      const result = await api<{key: string}>("/api/figma/key", {method:"POST"});
+      setKey(result.key);
+      try {
+        await navigator.clipboard.writeText(result.key);
+        setStatus("Ключ скопирован");
+      } catch {
+        setStatus("Скопируйте ключ вручную");
+      }
+    } catch { setStatus("Не удалось получить ключ"); }
+  }
+  return <div style={{maxWidth:280,flexShrink:0}}>
+    <button className="chip" onClick={connect}>Подключить Figma</button>
+    <div role="status">{status}</div>
+    {key && <>
+      <input type="password" aria-label="Ключ Figma" readOnly value={key} onFocus={e=>e.target.select()} />
+      <button className="chip" onClick={()=>{setKey("");setStatus("")}}>Скрыть</button>
+      <p className="muted">Вставьте ключ в плагин GamePush Brand Hub. Он даёт доступ к чтению постов и ассетов на 30 минут. Не делитесь им.</p>
+    </>}
+  </div>;
 }

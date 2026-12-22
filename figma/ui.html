@@ -1,0 +1,15 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111311;color:#fafbf9;font:13px/1.45 Inter,Arial,sans-serif;color-scheme:dark}main{padding:18px}header,.row,label{display:flex;align-items:center;gap:8px}header{justify-content:space-between;margin-bottom:16px}b{font-size:17px;letter-spacing:-.6px}em{color:#1fdb01;font-style:normal}h1{font-size:32px;line-height:1.04;letter-spacing:-1.3px;margin:42px 0 16px}p,small{color:#b3beb4}p{font-size:14px;line-height:1.55}input,button,select{font:inherit;color:inherit;background:#202420;border:1px solid #444d44;border-radius:9px;padding:10px;min-width:0}button{cursor:pointer;font-weight:600}button:hover,input:focus,select:focus{border-color:#1fdb01}button:disabled{opacity:.5;cursor:wait}.cta{background:#1fdb01;color:#081007;border:0;padding:13px}.row>*{flex:1}input:not([type=checkbox]),select,.full{width:100%;margin:5px 0}input[type=checkbox]{accent-color:#1fdb01;margin:0}.active{background:#233f20;border-color:#1fdb01}#list{height:143px;overflow:auto;border-bottom:1px solid #353d35}#list button{display:block;width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:3px 0;padding:7px 10px}#list small{display:block;font-weight:400}.options{display:grid;grid-template-columns:125px 1fr;gap:15px;margin:14px 0}#preview{width:125px;height:135px;object-fit:contain;background:#080908;border-radius:8px}label{padding:3px 0}#langs{margin-top:5px;display:flex;gap:18px}#status{color:#bdcfba;overflow-wrap:anywhere;margin-top:8px}#status.error{color:#ffac91}#logout{font-size:12px;padding:6px}fieldset{border:0;margin:0;padding:0;min-width:0}[hidden]{display:none!important}
+</style><main><header><b><em>Game</em>Push　/　Студия</b><button hidden id="logout">Отключиться</button></header>
+<form id="auth"><h1>Посты из хаба<br>по слоям</h1><p>Откройте студию в браузере и нажмите «Подключить Figma». Вставьте временный ключ ниже.</p>
+<button type="button" class="full" id="open">Открыть студию ↗</button>
+<input type="password" id="key" autocomplete="off" placeholder="Ключ из Бренд-хаба" required><button class="full cta">Подключиться</button>
+<p>Только чтение. Ключ действует 30 минут и хранится в памяти до закрытия плагина.</p></form>
+<fieldset id="library" hidden>
+<div class="row"><button id="drafts" class="active">Черновики</button><button id="examples">Образцы</button><button id="refresh">Обновить</button></div>
+<input type="search" placeholder="Найти пост или шаблон" id="search"><div id="list"></div>
+<div class="options"><canvas id="preview"></canvas><div><div id="formats"></div><div id="langs"></div></div></div>
+<label><input type="checkbox" id="ref" checked>Скрытый оригинал для сверки</label>
+<div class="row"><button class="cta" id="insert">Вставить слои</button><button id="replace">Обновить фрейм</button></div>
+</fieldset><div id="status" role="status"></div></main><script>/*bundle*/</script></html>

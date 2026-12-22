@@ -316,6 +316,8 @@ export interface Issue {
 
 /** Минимальный набор возможностей холста, общий для браузера и Node. */
 export interface RenderEnv {
+  layerStart?(kind: string): void;
+  photoMask?(canvas: any, mask: any, crop: {sx:number; sy:number; sw:number; sh:number}): void;
   createCanvas(width: number, height: number): any;
 }
 
