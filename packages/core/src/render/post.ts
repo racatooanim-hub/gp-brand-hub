@@ -34,6 +34,11 @@ export function defaultPostData(template: Template): PostData {
 
 /** При смене шаблона переносим то, что совпадает по id и типу. */
 export function carryOverData(old: PostData, from: Template, to: Template): PostData {
+  // Общая раскладка дат: при смене категории сохраняем все слои, цвета и подписи.
+  if ((from.id === "promo-offer" && to.id === "service-notice") ||
+      (from.id === "service-notice" && to.id === "promo-offer" && (old.dates || old.fields.value))) {
+    return {...old, fields:{...old.fields}};
+  }
   const next = defaultPostData(to);
   for (const def of to.fields) {
     const prev = from.fields.find((f) => f.id === def.id);

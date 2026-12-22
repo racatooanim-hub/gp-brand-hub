@@ -626,3 +626,40 @@ describe("Даты в promo-offer", () => {
     });
   }
 });
+
+describe("service-notice · перенос из акций", () => {
+  const service = templates.find(t => t.id === "service-notice")!;
+  const promo = templates.find(t => t.id === "promo-offer")!;
+  it("оставляет текст сервиса и распознаёт даты при переключении", () => {
+    const data = defaultPostData(service);
+    const date = {ru:"31 декабря — 10 января",en:""};
+    data.fields.date = date;
+    const dates = initialDates(data);
+    expect(dates.items).toEqual([{day:"31",month:12},{day:"10",month:1}]);
+    expect(checkPost(service,{...data,dates},["ru","en"],{}).some(i=>i.field==="date")).toBe(false);
+    expect(data.fields.date).toEqual(date);
+  });
+  for (const id of service.formats) {
+    it(id + " · одинаково рисует старые подписи и диапазоны", () => {
+      const format = formats.find(f=>f.id===id)!;
+      const base = defaultPostData(promo);
+      base.fields.title = {ru:"Поддержка и модерация на *каникулах*",en:"Holiday support"};
+      base.fields.value = {ru:"31 10",en:""};
+      base.fields.unit = {ru:"декабря",en:"December"};
+      const draw = (template:Template,data:PostData) => {
+        const c = createCanvas(format.width!,format.height!);
+        renderPost(c.getContext("2d"),env,{template,data,format,lang:"ru",brand,images:{},logos,assets:{},placeholders:true});
+        return c.toBuffer("image/png");
+      };
+      for (const composition of ["top","bottom"]) {
+        for (const dates of [undefined,{...initialDates(base),wideRight:true}]) {
+          const post = {...base,composition,dates};
+          const moved = carryOverData(post,promo,service);
+          expect(moved).toEqual(post);
+          expect(carryOverData(moved,service,promo)).toEqual(post);
+          expect(draw(service,moved).equals(draw(promo,post))).toBe(true);
+        }
+      }
+    });
+  }
+});

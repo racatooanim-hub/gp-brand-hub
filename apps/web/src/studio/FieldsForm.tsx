@@ -1,5 +1,5 @@
 import { DateFields } from "./DateFields";
-import { initialDates, type DateLayout } from "@gp/core";
+import { noticeFields, initialDates, type DateLayout } from "@gp/core";
 import { HighlightTools } from "./HighlightTools";
 import { AssetImage } from "../components/AssetImage";
 import { useEffect, useState, type ReactNode } from "react";
@@ -75,9 +75,11 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
   const textVal = (def: FieldDef): TextValue => (data.fields[def.id] as TextValue) ?? { ru: "", en: "" };
   const listVal = (def: FieldDef): ListValue => (data.fields[def.id] as ListValue) ?? { ru: [], en: [] };
 
-  const promo = template.id === "promo-offer";
+  const notice = template.id === "service-notice";
+  const fields = notice ? noticeFields(template.fields,data) : template.fields;
+  const promo = template.id === "promo-offer" || notice;
   const [savedDates, setSavedDates] = useState<DateLayout>();
-  const translatable = template.fields.filter((f) => isTranslatable(f) && !(promo && data.dates && f.id === "unit"));
+  const translatable = fields.filter((f) => isTranslatable(f) && !(promo && data.dates && f.id === "unit"));
 
   async function translate(from: "ru" | "en") {
     const to = from === "ru" ? "en" : "ru";
@@ -369,7 +371,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           </div>
         )}
 
-        {template.fields.map((def) => {
+        {fields.map((def) => {
           if (template.profileLogo && def.id === "logoDecor") return <div key={def.id} className="ff">
             {decorationKeys.map((id, i) => imageField({ ...def, id, label: "Украшение " + (i + 1), hint: undefined }, i))}
             <button className="btn" onClick={() => setPicker({
@@ -398,13 +400,13 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             );
           }
 
-          const offer = promo && def.id === "value";
+          const offer = promo && (def.id === "value" || def.id === "date");
           if (promo && data.dates && def.id === "unit") return null;
           const single = !isTranslatable(def);
           const langs = single ? (["ru"] as const) : (["ru", "en"] as const);
           return (
             <div className="ff" key={def.id}>
-              {offer && <Seg value={data.dates ? "dates" : "offer"} options={[["offer","Оффер или цифра"],["dates","Даты"]]}
+              {offer && <Seg value={data.dates ? "dates" : "offer"} options={[["offer",notice ? (data.fields.value ? "Число и подпись" : "Дата или сервис") : "Оффер или цифра"],["dates","Даты"]]}
                 onChange={mode => {
                   if (data.dates) setSavedDates(data.dates);
                   const dates = mode === "dates" ? data.dates ?? savedDates ?? initialDates(data) : undefined;

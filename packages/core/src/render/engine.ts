@@ -1,5 +1,5 @@
 import { fitFrame } from "./frameFit";
-import { dateWidth, drawDates, validDate, type DateLayout } from "./dates";
+import { noticeFields, supportsDates, dateWidth, drawDates, validDate, type DateLayout } from "./dates";
 import { paintMarker } from "./marker";
 import { logoBadges } from "./logoBadge";
 import { isHex, luminance } from "../color";
@@ -130,8 +130,9 @@ export function checkPost(
   assets: Record<string, { name: string; status: string } | undefined>,
 ): Issue[] {
   const out: Issue[] = [];
-  for (const def of template.fields) {
-    if (template.id === "promo-offer" && data.dates?.items.length) {
+  const fields = template.id === "service-notice" ? noticeFields(template.fields,data) : template.fields;
+  for (const def of fields) {
+    if (supportsDates(template.id) && data.dates?.items.length) {
       if (def.id === "unit") continue;
       if (def.id === "value") {
         data.dates.items.forEach((d,i) => {
@@ -555,7 +556,9 @@ function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number
 }
 
 export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): RenderResult {
-  const { template, format, lang, data } = input;
+  const { format, lang, data } = input;
+  const notice = input.template.id === "service-notice";
+  const template = notice ? {...input.template, fields:noticeFields(input.template.fields,data)} : input.template;
   // Плоский фон: палитра берётся из выбранного цвета (по умолчанию чёрный)
   const theme = template.solidBg ? themeOf(data) : null;
   const brand = theme ? themedBrand(input.brand, theme) : input.brand;
@@ -629,7 +632,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const eventImg = eventRef?.assetId && input.images[eventRef.assetId];
   const wideCut = W > H && eventImg && !eventRef?.place && Math.abs(eventRef?.rotate ?? 0) <= 20
     ? screenKey(env,eventImg)?.cuts.x : undefined;
-  const promo = template.id === "promo-offer";
+  const promo = supportsDates(template.id);
   const model = promo ? assetRefOf(data,"model") : null;
   const rightDates = promo && format.id === "wide" && data.dates?.items.length && data.dates.wideRight;
   const modelInLayout = model?.assetId && !model.place;
@@ -637,7 +640,15 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     ? layout.elements.filter(el => el.type !== "object" || el.field !== "model")
     : layout.elements;
   const elements = sources.map((source): Element => {
-    const el = mirror ? mirrorElement(source) : source;
+    let el = mirror ? mirrorElement(source) : source;
+    if (notice && (data.dates || data.fields.value) && el.type === "stack") {
+      const wide = format.id === "wide";
+      const combined = el.items.some(i => i.field === "title");
+      el = {...el, items:el.items.flatMap((i): TextItem[] => i.field !== "date" ? [i] : [
+        {...i,field:"value",size:{max:wide ? 0.17 : combined ? 0.3 : 0.34,min:wide ? 0.06 : 0.07}},
+        {field:"unit",role:"text",weight:500,size:wide ? {max:0.036,min:0.03} : {max:0.06,min:0.04},color:"text",maxLines:2},
+      ])};
+    }
     if (rightDates && !("parent" in el && el.parent)) {
       if (el.type === "stack") {
         const title = el.items.some(i => i.field === "title");
@@ -672,7 +683,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         return {type:"image",field:"photo",abs:true,box:{x:0,y:0,w:1,h:1},radius:"none",fadeBottom:0.62,storyFill:false};
       }
     }
-    if (vertical && !(template.id === "promo-offer" && data.dates?.items.length) && el.type === "stack" && !el.parent && el.box.y > 0) {
+    if (vertical && !(promo && data.dates?.items.length) && el.type === "stack" && !el.parent && el.box.y > 0) {
       return {...el, items:el.items.map(item => item.size && item.size.max > 0.225
         ? {...item,size:{...item.size,max:Math.max(item.size.min,0.225)}} : item)};
     }
@@ -1381,7 +1392,7 @@ function drawStack(
 ) {
   // Список абзацев с их стилями
   const entries: Entry[] = [];
-  const dates = input.template.id === "promo-offer" && data.dates?.items.length ? data.dates : undefined;
+  const dates = supportsDates(input.template.id) && data.dates?.items.length ? data.dates : undefined;
   for (const item of items) {
     const def = fields.find((f) => f.id === item.field);
     if (!def) continue;

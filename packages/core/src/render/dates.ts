@@ -1,4 +1,15 @@
-import type { Lang, PostData, TextValue } from "./types";
+import type { FieldDef, Lang, PostData, TextValue } from "./types";
+
+export const supportsDates = (id?: string) => id === "promo-offer" || id === "service-notice";
+
+// Перенесённые макеты сохраняют исходные значения, подписи и настройки цветов.
+export function noticeFields(fields: FieldDef[], data: PostData): FieldDef[] {
+  if (!data.fields.value && !data.dates) return fields;
+  return fields.flatMap((f): FieldDef[] => f.id !== "date" ? [f] : [
+    {id:"value", type:"text", label:"Число или период", required:true, maxChars:20, translatable:false},
+    {id:"unit", type:"text", label:"Подпись", maxChars:40},
+  ]);
+}
 
 export type PostDate = { day: string; month: number };
 export type DateLayout = { mode: "range" | "list"; items: PostDate[]; wideRight?: boolean };
@@ -11,7 +22,13 @@ export function validDate({day, month}: PostDate) {
 }
 
 export function initialDates(data: PostData): DateLayout {
-  const value = (data.fields.value as TextValue)?.ru?.replace(/\*/g, "").trim() ?? "";
+  const text = (data.fields.date as TextValue | undefined)?.ru?.trim();
+  if (!data.fields.value && text) {
+    const found = Array.from(text.toLowerCase().matchAll(/(?:^|[^0-9])([0-9]{1,2})\s+([а-яё]+)/g));
+    const named = found.map(m => ({day:m[1],month:monthNames.ru.indexOf(m[2])+1})).filter(validDate);
+    if (named.length) return {mode:named.length === 2 ? "range" : "list",items:named.slice(0,4)};
+  }
+  const value = ((data.fields.value ?? data.fields.date) as TextValue)?.ru?.replace(/\*/g, "").trim() ?? "";
   const unit = data.fields.unit as TextValue | undefined;
   const month = monthNames.ru.indexOf(unit?.ru?.trim().toLowerCase() ?? "") + 1;
   const parts = value.split(/[\s–—,-]+/);
