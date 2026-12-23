@@ -70,6 +70,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   const [showExport, setShowExport] = useState(false);
   const [decorGrid, setDecorGrid] = useState(false);
   const [guides, setGuides] = useState(false);
+  const [copying, setCopying] = useState<string | null>(null);
   const [feed, setFeed] = useState<{format: FormatItem; lang: Lang} | null>(null);
   const [big, setBig] = useState<{ format: FormatItem; lang: Lang } | null>(null);
   const [tileIssues, setTileIssues] = useState<Record<string, Issue[]>>({});
@@ -271,6 +272,26 @@ export function StudioEditor({ draftId }: { draftId: string }) {
 
   const base = { brand: brand.tokens, template, data: value.data, images, logos, assets };
   const title = name || postTitle(template, value.data);
+  const copyReady = fontsReady && !waitingForTheme && !!assetList &&
+    !Object.entries(imageUrls).some(([id, url])=>images[id]?.getAttribute("src")!==url) &&
+    brand.logos.items.every(l=>!l.file || !!logos[l.id]);
+  async function copyPost(format: FormatItem, lang: Lang, key: string) {
+    if (copying) return;
+    if (!window.ClipboardItem || !navigator.clipboard?.write) {
+      toast("Откройте хаб в Chrome или Edge с доступом к буферу обмена", "error");
+      return;
+    }
+    setCopying(key);
+    try {
+      const title = [name || postTitle(base.template,base.data),format.title,base.template.profileLogo?"":lang.toUpperCase()].filter(Boolean).join(" · ");
+      const content = import("../studio/figmaClipboard").then(async ({figmaHtml}) =>
+        new Blob([await figmaHtml({...base,format,lang,scale:1},title)],{type:"text/html"}));
+      await Promise.all([navigator.clipboard.write([new ClipboardItem({"text/html":content})]),content]);
+      toast("Скопировано. Вставьте в Figma через Ctrl+V или ⌘V");
+    } catch (e) {
+      toast((e as Error).name === "NotAllowedError" ? "Разрешите запись в буфер обмена и повторите" : "Ошибка копирования в Figma. "+(e as Error).message,"error");
+    } finally {setCopying(null)}
+  }
   const bigScale = big ? Math.min(1, (window.innerWidth * 0.86) / (big.format.width ?? 1080), (window.innerHeight * 0.78) / (big.format.height ?? 1080)) : 1;
   const toggleFormat = (id: string) => {
     const next = activeFmtIds.includes(id) ? activeFmtIds.filter((x) => x !== id) : [...activeFmtIds, id];
@@ -383,6 +404,9 @@ export function StudioEditor({ draftId }: { draftId: string }) {
                       <strong>{f.title}</strong>{!template.profileLogo && " · " + l.toUpperCase()} <small className="muted">{f.width}×{f.height}</small>
                       {n > 0 && <span className={`badge ${bad ? "bad" : "warn"}`}>{n}</span>}
                       <button className="chip" style={{marginLeft:8}} onClick={() => setFeed({format:f, lang:l})}>В соцсетях</button>
+                      <button className="chip" disabled={!copyReady || copying!==null}
+                        title={copyReady?"Скопировать этот макет по слоям для вставки через Ctrl+V":"Дождитесь загрузки шрифтов и изображений"}
+                        onClick={()=>copyPost(f,l,key)}>{copying===key?"Копирую…":"Копировать в Figma"}</button>
                     </figcaption>
                   </figure>
                 );

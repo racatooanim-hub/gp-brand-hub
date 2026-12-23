@@ -126,6 +126,10 @@ export interface DrawArgs {
   motionConfig?: MotionConfig;
 }
 
+export function sceneForPost(a: DrawArgs) {
+  return { ...a, decor: decorKit, images: { ...decorImages, ...a.images } };
+}
+
 export function drawPost(canvas: HTMLCanvasElement, a: DrawArgs) {
   const W = a.format.width ?? 1080;
   const H = a.format.height ?? 1080;
@@ -136,7 +140,7 @@ export function drawPost(canvas: HTMLCanvasElement, a: DrawArgs) {
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, pw, ph);
-  return renderPost(ctx, env, { ...a, decor: decorKit, images: { ...decorImages, ...a.images } });
+  return renderPost(ctx, env, sceneForPost(a));
 }
 
 export function canvasBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {

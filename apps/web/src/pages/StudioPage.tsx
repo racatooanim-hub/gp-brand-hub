@@ -263,12 +263,12 @@ function FigmaAccess() {
     } catch { setStatus("Не удалось получить ключ"); }
   }
   return <div style={{maxWidth:280,flexShrink:0}}>
-    <button className="chip" onClick={connect}>Подключить Figma</button>
+    <button className="chip" onClick={connect}>Ключ для плагина Figma Desktop</button>
     <div role="status">{status}</div>
     {key && <>
       <input type="password" aria-label="Ключ Figma" readOnly value={key} onFocus={e=>e.target.select()} />
       <button className="chip" onClick={()=>{setKey("");setStatus("")}}>Скрыть</button>
-      <p className="muted">Вставьте ключ в плагин GamePush Brand Hub. Он даёт доступ к чтению постов и ассетов на 30 минут. Не делитесь им.</p>
+      <p className="muted">Для копирования из редактора через Ctrl+V ключ не нужен. Вставьте ключ в плагин GamePush Brand Hub. Он даёт доступ к чтению постов и ассетов на 30 минут. Не делитесь им.</p>
     </>}
   </div>;
 }

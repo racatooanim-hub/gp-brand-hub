@@ -59,7 +59,7 @@ export function capture(input, sources, createCanvas, png, reference=true) {
     flush();
     const m=ctx.measureText(str),size=parseFloat(ctx.font.match(/[\d.]+px/)[0]);
     const family=ctx.font.match(/["']([^"']+)["']/)?.[1] || "Roboto";
-    const weight=Number(ctx.font.match(/^(\d+) /)?.[1] || 400);
+    const weight=/\bbold\b/i.test(ctx.font)?700:Number(ctx.font.match(/^(\d+) /)?.[1] || 400);
     const offset=ctx.textAlign==="center"?m.width/2:ctx.textAlign==="right"?m.width:0;
     const baseline=ctx.textBaseline==="middle"?size/2:ctx.textBaseline==="top"?0:
       (size+(m.fontBoundingBoxAscent ?? size*.93)-(m.fontBoundingBoxDescent ?? size*.24))/2;
