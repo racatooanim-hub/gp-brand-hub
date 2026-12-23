@@ -22,7 +22,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       const bump = () =>
         setState((s) => {
           const versions = { ...s.versions };
-          for (const t of ["brand", "assets", "templates", "prompts", "drafts", "exports", "pipeline"]) versions[t] = (versions[t] ?? 0) + 1;
+          for (const t of ["brand", "assets", "templates", "prompts", "drafts", "exports", "pipeline", "profiles", "likes"]) versions[t] = (versions[t] ?? 0) + 1;
           return { ...s, versions, connected: true };
         });
       const running = document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.getAttribute("src");
@@ -85,7 +85,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       es.addEventListener("hello", () => {
         setState((s) => ({ ...s, connected: true }));
         // После обрыва связи могли пропустить изменения
-        if (wasConnected.current) bump(["brand", "assets", "templates", "prompts", "motion", "drafts"]);
+        if (wasConnected.current) bump(["brand", "assets", "templates", "prompts", "motion", "drafts", "profiles", "likes"]);
         wasConnected.current = true;
         arm();
       });

@@ -7,9 +7,11 @@ import { Hono } from "hono";
 import { zipSync } from "fflate";
 import { logChange } from "./changelog";
 import { safeRel } from "./files";
+import { ownerLogin, users, type AuthEnv } from "./auth";
+import { parseProfilePatch, stubProfile, type Profile } from "../../accounts";
 import { fileStatements, fileStore, getDoc, putDoc, delDoc, listDocs, type Env } from "./store";
 
-type Ctx = { Bindings: Env; Variables: { user: string } };
+type Ctx = { Bindings: Env & AuthEnv; Variables: { user: string } };
 
 export const studio = new Hono<Ctx>();
 
@@ -18,9 +20,9 @@ studio.route("/pipeline", pipeline<Env>(env => ({
     const t = await getDoc<Template>(env,"template",id);
     return t && withInterfaceFrame(t);
   },
-  openDraft: async (id, templateId, name, data) => {
+  openDraft: async (id, templateId, name, data, author) => {
     const now = new Date().toISOString();
-    const draft: DraftRow = {id,templateId,name,data,author:"",createdAt:now,updatedAt:now};
+    const draft: DraftRow = {id,templateId,name,data,author,createdAt:now,updatedAt:now};
     await env.DB.prepare("INSERT OR IGNORE INTO docs(kind,id,data,updated_at) VALUES('draft',?,?,?)")
       .bind(id,JSON.stringify(draft),Date.now()).run();
   },
@@ -69,17 +71,77 @@ interface DraftRow {
 const listDrafts = async (env: Env) =>
   (await listDocs<DraftRow>(env, "draft")).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 200);
 
-studio.get("/likes", async (c) => c.json(await listDocs<string>(c.env, "like")));
+interface LikeDoc {
+  login: string;
+  key: string;
+}
+
+/** Старые общие лайки хранились строками без логина: считаем их лайками владельца. */
+async function listLikes(env: Env & AuthEnv): Promise<LikeDoc[]> {
+  const owner = ownerLogin(env);
+  const seen = new Set<string>();
+  const out: LikeDoc[] = [];
+  for (const raw of await listDocs<string | LikeDoc>(env, "like")) {
+    const like = typeof raw === "string" ? { login: owner, key: raw } : raw;
+    if (!like.login || !like.key || seen.has(like.login + "|" + like.key)) continue;
+    seen.add(like.login + "|" + like.key);
+    out.push(like);
+  }
+  return out;
+}
+
+studio.get("/likes", async (c) => {
+  const me = c.get("user");
+  return c.json((await listLikes(c.env)).filter((l) => l.login === me).map((l) => l.key));
+});
+
+studio.get("/likes/summary", async (c) => {
+  const me = c.get("user");
+  const out: Record<string, string[]> = {};
+  for (const l of await listLikes(c.env)) if (l.login !== me) (out[l.key] ??= []).push(l.login);
+  return c.json(out);
+});
 
 studio.put("/likes/:key", async (c) => {
   const key = c.req.param("key");
+  const me = c.get("user");
   const body = await c.req.json().catch(() => null);
   if (!/^(asset|draft|export):.{1,256}$/.test(key) || typeof body?.liked !== "boolean") {
     return c.json({ error: "Некорректная отметка" }, 400);
   }
-  if (body.liked) await putDoc(c.env, "like", key, key);
-  else await delDoc(c.env, "like", key);
+  if (body.liked) await putDoc(c.env, "like", `${me}|${key}`, { login: me, key } satisfies LikeDoc);
+  else {
+    await delDoc(c.env, "like", `${me}|${key}`);
+    if (me === ownerLogin(c.env)) await delDoc(c.env, "like", key);
+  }
   return c.json({ ok: true });
+});
+
+const withDefaults = (p: Profile | null, login: string): Profile => ({ ...stubProfile(login), ...p, name: p?.name || login });
+
+studio.get("/profiles", async (c) => {
+  const byLogin = new Map<string, Profile>();
+  for (const u of users(c.env)) byLogin.set(u.login, stubProfile(u.login));
+  for (const p of await listDocs<Profile>(c.env, "profile")) byLogin.set(p.login, withDefaults(p, p.login));
+  return c.json([...byLogin.values()]);
+});
+
+studio.put("/me", async (c) => {
+  const me = c.get("user");
+  const body: any = await c.req.json().catch(() => null);
+  if (!body || typeof body !== "object") return c.json({ error: "Некорректный запрос" }, 400);
+  if (body.login !== undefined && body.login !== me) return c.json({ error: "Можно менять только свой профиль" }, 403);
+  const patch = parseProfilePatch(body);
+  if ("error" in patch) return c.json({ error: patch.error }, patch.status);
+  const cur = withDefaults(await getDoc<Profile>(c.env, "profile", me), me);
+  const next: Profile = {
+    login: me,
+    name: patch.name === undefined ? cur.name : patch.name || me,
+    avatar: patch.avatar === undefined ? cur.avatar : patch.avatar,
+    updatedAt: new Date().toISOString(),
+  };
+  await putDoc(c.env, "profile", me, next);
+  return c.json(next);
 });
 
 studio.get("/drafts", async (c) => c.json(await listDrafts(c.env)));

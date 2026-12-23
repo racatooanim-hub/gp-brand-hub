@@ -13,7 +13,14 @@ import { templatesApi } from "./templates";
 import { prompts } from "./prompts";
 import { cleanVideoTmp, video } from "./video";
 
-const app = new Hono();
+export const DEFAULT_USER = "local";
+const app = new Hono<{ Variables: { user: string } }>();
+
+app.use("/api/*", async (c, next) => {
+  const dev = c.req.header("x-dev-user")?.trim() ?? "";
+  c.set("user", /^[\w.-]{1,40}$/.test(dev) ? dev : DEFAULT_USER);
+  await next();
+});
 
 app.onError((err, c) => {
   console.error(err);

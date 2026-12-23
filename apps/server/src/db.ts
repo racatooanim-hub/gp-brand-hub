@@ -6,9 +6,27 @@ import { DIRS } from "./config";
 fs.mkdirSync(DIRS.data, { recursive: true });
 export const db = new DatabaseSync(path.join(DIRS.data, "app.db"));
 
+const oldLikes = db.prepare("PRAGMA table_info(likes)").all();
+if (oldLikes.length && !oldLikes.some((col) => col.name === "login")) {
+  db.exec(`
+    BEGIN;
+    ALTER TABLE likes RENAME TO likes_old;
+    CREATE TABLE likes (login TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (login, id));
+    INSERT INTO likes (login, id) SELECT 'local', id FROM likes_old;
+    DROP TABLE likes_old;
+    COMMIT;
+  `);
+}
+
 db.exec(`
   PRAGMA journal_mode = WAL;
-  CREATE TABLE IF NOT EXISTS likes (id TEXT PRIMARY KEY);
+  CREATE TABLE IF NOT EXISTS likes (login TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (login, id));
+  CREATE TABLE IF NOT EXISTS profiles (
+    login TEXT PRIMARY KEY,
+    name TEXT NOT NULL DEFAULT '',
+    avatar TEXT,
+    updated_at TEXT NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS drafts (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL DEFAULT '',

@@ -4,6 +4,7 @@ import { type FormatItem, type Template } from "@gp/core";
 import { fetchDrafts } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
+import { AuthorChip } from "../components/Avatar";
 import { logoUrls, useFontsReady, useImageMap } from "./browser";
 import { PostThumb, useThumbAssets } from "./PostThumb";
 
@@ -60,6 +61,7 @@ export function ExamplesRail({ template, excludeId, format, limit, storageKey, t
               <a href={`#/studio/${d.id}`} className="rail-card" title="Открыть пример">
                 <PostThumb assets={assets} template={template} data={d.data} logos={logos} ready={ready} format={format} width={WIDTH} label={template.title} />
                 <strong>{template.title}</strong>
+                <AuthorChip login={d.author} />
               </a>
               <Like kind="draft" id={d.id} />
             </div>

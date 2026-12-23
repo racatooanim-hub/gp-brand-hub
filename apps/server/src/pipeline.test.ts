@@ -1,6 +1,7 @@
 import { readTemplates } from "./templates";
 import { expect, it } from "vitest";
 import type { PipelineTask } from "@gp/core";
+import { Hono } from "hono";
 import { pipeline } from "../../pipeline";
 
 it("заявка проходит сборку, сверяет образец и версию и возвращается в работу", async () => {
@@ -61,4 +62,68 @@ it("заявка проходит сборку, сверяет образец и
   expect(files.has(id)).toBe(false);
   expect((await remove(5)).status).toBe(404);
   expect(await (await app.request("/")).json()).toEqual([]);
+});
+
+it("заявка помнит автора и того, кто её завершил, не перезаписывая автора", async () => {
+  const rows = new Map<string,PipelineTask>();
+  const drafts: string[] = [];
+  const inner = pipeline(() => ({
+    template: async () => null,
+    openDraft: async (_id,_t,_n,_d,author) => { drafts.push(author); },
+    list: async () => [...rows.values()],
+    get: async id => rows.get(id) ?? null,
+    isExample: async () => false,
+    image: async () => null,
+    remove: async () => true,
+    save: async task => { rows.set(task.id, task); return true; },
+  }));
+  const as = (user: string) => new Hono<{ Variables: { user: string } }>().use("*", async (c, next) => { c.set("user", user); await next(); }).route("/", inner);
+  const json = (body: unknown, method: string, id = "") => ({ method, body: JSON.stringify(body), headers: { "Content-Type": "application/json" }, id });
+  const created = await (await as("anna").request("/", json({ text: "Пост", createdBy: "admin" }, "POST"))).json() as PipelineTask;
+  expect(created.createdBy).toBe("anna");
+  const put = (user: string, revision: number, stage: string) => as(user).request("/" + created.id, json({ revision, stage }, "PUT"));
+  expect(await (await put("admin", 1, "ready")).json()).toMatchObject({ createdBy: "anna" });
+  const done = await (await put("admin", 2, "done")).json() as PipelineTask;
+  expect(done).toMatchObject({ createdBy: "anna", completedBy: "admin" });
+  const back = await (await put("anna", 3, "ready")).json() as PipelineTask;
+  expect(back.createdBy).toBe("anna");
+  expect(back.completedBy).toBeUndefined();
+  const old = { ...created, id: "old" } as PipelineTask;
+  delete old.createdBy;
+  rows.set("old", old);
+  expect(((await (await as("admin").request("/old/draft", { method: "POST" })).json()) as any).error).toBeDefined();
+  expect((await (await as("admin").request("/")).json() as PipelineTask[]).find(t => t.id === "old")?.createdBy).toBeUndefined();
+});
+
+it("исполнитель и срок ставятся и снимаются с проверкой версии и формата", async () => {
+  const rows = new Map<string,PipelineTask>();
+  const app = pipeline(() => ({
+    template: async () => null,
+    openDraft: async () => {},
+    list: async () => [...rows.values()],
+    get: async id => rows.get(id) ?? null,
+    isExample: async () => false,
+    image: async () => null,
+    remove: async () => true,
+    save: async (task, previous) => {
+      if (previous !== undefined && rows.get(task.id)?.revision !== previous) return false;
+      rows.set(task.id, task); return true;
+    },
+  }));
+  const json = (body: unknown, method: string) => ({ method, body: JSON.stringify(body), headers: { "Content-Type": "application/json" } });
+  const created = await (await app.request("/", json({ text: "Пост" }, "POST"))).json() as PipelineTask;
+  const put = (body: object) => app.request("/" + created.id, json(body, "PUT"));
+  expect(await (await put({ revision: 1, assignee: "anna", due: "2030-12-24" })).json()).toMatchObject({ stage: "new", assignee: "anna", due: "2030-12-24", revision: 2 });
+  expect((await put({ revision: 1, assignee: "bob" })).status).toBe(409);
+  expect((await put({ revision: 2, due: "24.12.2030" })).status).toBe(400);
+  expect((await put({ revision: 2, due: "2030-02-31" })).status).toBe(400);
+  expect((await put({ revision: 2, assignee: "" })).status).toBe(400);
+  expect((await put({ revision: 2, assignee: "x".repeat(65) })).status).toBe(400);
+  expect((await put({ revision: 2, assignee: 5 })).status).toBe(400);
+  const stage = await (await put({ revision: 2, stage: "ready" })).json() as PipelineTask;
+  expect(stage).toMatchObject({ stage: "ready", assignee: "anna", due: "2030-12-24" });
+  const cleared = await (await put({ revision: 3, assignee: null, due: null })).json() as PipelineTask;
+  expect(cleared.assignee).toBeUndefined();
+  expect(cleared.due).toBeUndefined();
+  expect(cleared.stage).toBe("ready");
 });

@@ -163,10 +163,20 @@ describe("сторис: объект заполняет место под заг
         const empty = render(t, f.id, noObj).canvas;
         const silent = render(t, f.id, noText).canvas;
         const fill = render(t, f.id, data).canvas;
+        // Шаблоны, где текст сам смещается при появлении объекта (promo-offer, service-notice: блок под заголовком уезжает вверх без пустой модели/даты),
+        // сравнение «с объектом / без» видит сдвиг текста, а не перекрытие. Для них строки с текстом берём из рендера
+        // с объектом, а перекрытие ищем как объект в этих строках при выключенном тексте (лист «объект без текста»)
+        const textMoves = t.id === "promo-offer" || t.id === "service-notice";
+        const objOnly = textMoves ? render(t, f.id, withAssets(t, { ...noText, composition: c.id })).canvas : null;
         for (const b of bands) {
           // строки, где текст реально отличает картинку от пустого текста
           for (let y = b.y; y < b.y + b.h; y += 4) {
             const h = Math.min(4, b.y + b.h - y);
+            if (objOnly) {
+              if (diffIn(fill, objOnly, b.x, y, b.w, h) < 20) continue;
+              expect(diffIn(objOnly, silent, b.x, y, b.w, h), `${t.id}${c.id ? "/" + c.id : ""}: объект перекрыл заголовок в y≈${Math.round((y / H) * 100)}%`).toBe(0);
+              continue;
+            }
             if (diffIn(empty, silent, b.x, y, b.w, h) < 20) continue; // в этой строке текста нет
             const d = diffIn(fill, empty, b.x, y, b.w, h);
             expect(d, `${t.id}${c.id ? "/" + c.id : ""}: объект перекрыл заголовок в y≈${Math.round((y / H) * 100)}%`).toBe(0);

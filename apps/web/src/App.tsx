@@ -1,7 +1,8 @@
 import { ReleaseNotice } from "./cloud/ReleaseNotice";
 import { PipelinePage } from "./pages/PipelinePage";
 import { useEffect, useState } from "react";
-import { CLOUD, STATIC, assetUrl, brandFileUrl, fetchAssets, fetchBrand, sessionLogout } from "./api";
+import { CLOUD, STATIC, assetUrl, brandFileUrl, fetchAssets, fetchBrand } from "./api";
+import { UserBlock } from "./components/UserMenu";
 import { resetStatic } from "./static/mock";
 import { logout } from "./static/session";
 import { useConfirm } from "./confirm";
@@ -95,6 +96,7 @@ export function App() {
                 <input type="checkbox" checked={designer} onChange={(e) => setDesigner(e.target.checked)} />
                 <span>Режим дизайнера</span>
               </label>
+              {!STATIC && <UserBlock />}
               <div className="theme-seg" role="radiogroup" aria-label="Тема интерфейса">
                 <button role="radio" aria-checked={theme === "dark"} className={theme === "dark" ? "on" : ""} onClick={() => setTheme("dark")}>Тёмная</button>
                 <button role="radio" aria-checked={theme === "light"} className={theme === "light" ? "on" : ""} onClick={() => setTheme("light")}>Светлая</button>
@@ -102,7 +104,6 @@ export function App() {
               {CLOUD ? (
                 <div className="conn on" title="Данные хранятся на сервере Cloudflare и общие для всей команды.">
                   <i /> Облако
-                  <button className="link-btn" onClick={() => void sessionLogout().then(() => window.location.reload())}>Выйти</button>
                 </div>
               ) : STATIC ? (
                 <div className="conn on static" title="Сервера нет: правки сохраняются только в этом браузере и пропадут, когда выйдет новая версия хаба.">

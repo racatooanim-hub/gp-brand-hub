@@ -10,6 +10,7 @@ import { partnerIds, decorGridFor, safeRect, carryOverData, checkPost, DEFAULT_M
 import { api, CLOUD, STATIC, createDraft, deleteDraft, fetchAllTemplates, fetchDraft, themedAssetUrl, backgroundUrl, saveDraft } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
+import { AuthorChip } from "../components/Avatar";
 import { useToast } from "../toast";
 import { useConfirm } from "../confirm";
 import { useFontsReady, useImageMap, logoUrls } from "../studio/browser";
@@ -66,6 +67,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   const {data: task, error: taskError} = useLive(taskId ? "pipeline" : [], () => taskId ? api<PipelineTask>("/api/pipeline/"+taskId) : Promise.resolve(null));
   const [name, setName] = useState("");
   const [loadError, setLoadError] = useState("");
+  const [author, setAuthor] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveState>("saved");
   const [fmtIds, setFmtIds] = useState<string[] | null>(null);
   const [viewLang, setViewLang] = useState<ViewLang>("ru");
@@ -95,6 +97,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
       .then((d) => {
         if (!alive) return;
         setName(d.name);
+        setAuthor(d.author || null);
         hist.reset({ templateId: d.templateId, data: d.data });
         writer.init({ name: d.name, templateId: d.templateId, data: d.data });
         loaded.current = true;
@@ -304,6 +307,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
       <div className="editor-bar">
         <a className="btn ghost" href="#/studio">← Студия</a>
         <input className="name-input" value={name} placeholder={title} onChange={(e) => setName(e.target.value)} aria-label="Название поста" />
+        {!STATIC && <span className="editor-author"><small>автор</small><AuthorChip login={author} /></span>}
         <select value={template.id} onChange={(e) => switchTemplate(e.target.value)} aria-label="Шаблон">
           {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
         </select>

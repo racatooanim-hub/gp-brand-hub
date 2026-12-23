@@ -30,6 +30,11 @@ export function users(env: AuthEnv): HubUser[] {
   return login && password ? [{ login, password }] : [];
 }
 
+/** Логин, которому достаются старые общие отметки «нравится» (HUB_LOGIN или первый из HUB_USERS). */
+export function ownerLogin(env: AuthEnv): string {
+  return env.HUB_LOGIN?.trim() || users(env)[0]?.login || "";
+}
+
 const enc = new TextEncoder();
 
 async function sha256(s: string): Promise<Uint8Array> {

@@ -4,12 +4,9 @@ import { api } from "../api";
 import { useBrand } from "../context";
 import { useToast } from "../toast";
 
-export function TaskLink({task, templates, reload, exists}:{
-  task:PipelineTask; templates:Template[]; reload:()=>void; exists:boolean;
-}) {
+export function useOpenInStudio(task: PipelineTask, reload: () => void) {
   const toast = useToast();
   const [busy,setBusy] = useState(false);
-  const selected = templates.find(t => t.id === task.templateId);
   async function open(templateId?: string) {
     setBusy(true);
     try {
@@ -27,13 +24,21 @@ export function TaskLink({task, templates, reload, exists}:{
       reload();
     } finally { setBusy(false); }
   }
-  if (exists) return <a className="btn" href={"#/studio/task_"+task.id}>Открыть в студии</a>;
+  return {busy, open};
+}
+
+export function TaskLink({task, templates, reload, exists, className = "btn"}:{
+  task:PipelineTask; templates:Template[]; reload:()=>void; exists:boolean; className?: string;
+}) {
+  const {busy, open} = useOpenInStudio(task, reload);
+  const selected = templates.find(t => t.id === task.templateId);
+  if (exists) return <a className={className} href={"#/studio/task_"+task.id}>Открыть в студии</a>;
   if (!selected) return <select className="task-choice" aria-label="Вид поста для студии" value="" disabled={busy || !templates.length}
     onChange={e => void open(e.target.value)}>
     <option value="" disabled>Выбрать вид и открыть в студии</option>
     {templates.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
   </select>;
-  return <button className="btn" disabled={busy} onClick={() => void open()}>Открыть в студии</button>;
+  return <button className={className} disabled={busy} onClick={() => void open()}>Открыть в студии</button>;
 }
 
 export function TaskBrief({task,templates}:{task: PipelineTask; templates:Template[]}) {

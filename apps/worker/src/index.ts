@@ -3,6 +3,7 @@
 // сначала вход (cookie gpbh_session), потом роуты. Остальное отдаёт статика.
 import { Hono } from "hono";
 import { figmaKey, figmaUser, sessionUser, signSession, sessionCookie, clearCookie, sameSecret, users, type AuthEnv } from "./auth";
+import type { Profile } from "../../accounts";
 import { ensureSchema, ensureSeed, getDoc, delDoc, fetchSeed, importSeed, type Env } from "./store";
 import { serveFile } from "./files";
 import { readChanges, logChange } from "./changelog";
@@ -49,7 +50,10 @@ app.post("/api/logout", (c) => c.json({ ok: true }, 200, { "Set-Cookie": clearCo
 
 app.get("/api/me", async (c) => {
   const user = await sessionUser(c.req.raw, c.env);
-  return user ? c.json({ login: user }) : c.json({ error: "unauthorized" }, 401);
+  if (!user) return c.json({ error: "unauthorized" }, 401);
+  await ensureSchema(c.env);
+  const p = await getDoc<Profile>(c.env, "profile", user);
+  return c.json({ login: user, name: p?.name || user, avatar: p?.avatar ?? null });
 });
 
 // ── Всё остальное под сессией ─────────────────────────────────────────────────

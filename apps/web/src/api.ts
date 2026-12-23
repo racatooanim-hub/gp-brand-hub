@@ -190,10 +190,20 @@ export const setPromptVersionMeta = (id: string, version: number, patch: { name?
   api<{ ok: true }>(`/api/prompts/${id}/versions/${version}/meta`, json("PUT", patch));
 
 // ── Сессия (только облачная сборка) ──────────────────────────────────────────
-export const checkSession = async (): Promise<{ login: string } | null> => {
+export interface Profile {
+  login: string;
+  name: string;
+  avatar: string | null;
+  updatedAt?: string | null;
+}
+export const checkSession = async (): Promise<Profile | null> => {
   const res = await fetch("/api/me");
   return res.ok ? res.json() : null;
 };
+export const fetchMe = () => api<Profile>("/api/me");
+export const fetchProfiles = () => api<Profile[]>("/api/profiles");
+export const saveMe = (patch: { name?: string; avatar?: string | null }) =>
+  api<Profile>("/api/me", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(patch) });
 export const sessionLogin = async (login: string, password: string) => {
   const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login, password }) });
   const body = await res.json().catch(() => ({}));

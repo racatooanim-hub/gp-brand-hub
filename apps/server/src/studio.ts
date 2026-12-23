@@ -8,8 +8,9 @@ import { zipSync } from "fflate";
 import { DIRS, readJson, safeJoin, writeFileAtomic, MIME } from "./config";
 import { db, drafts, exportsTable, newId, type ExportFile } from "./db";
 import { logChange } from "./changelog";
+import { parseProfilePatch, type Profile } from "../../accounts";
 
-export const studio = new Hono();
+export const studio = new Hono<{ Variables: { user: string } }>();
 
 db.exec("CREATE TABLE IF NOT EXISTS pipeline (id TEXT PRIMARY KEY, data TEXT NOT NULL)");
 if (!db.prepare("PRAGMA table_info(pipeline)").all().some(col => col.name === "image")) {
@@ -17,10 +18,10 @@ if (!db.prepare("PRAGMA table_info(pipeline)").all().some(col => col.name === "i
 }
 studio.route("/pipeline", pipeline(() => ({
   template: async id => (await readTemplates()).find(t => t.id === id),
-  openDraft: async (id, templateId, name, data) => {
+  openDraft: async (id, templateId, name, data, author) => {
     const now = new Date().toISOString();
-    const result = db.prepare("INSERT OR IGNORE INTO drafts (id,name,template_id,data,created_at,updated_at) VALUES (?,?,?,?,?,?)")
-      .run(id,name,templateId,JSON.stringify(data),now,now);
+    const result = db.prepare("INSERT OR IGNORE INTO drafts (id,name,template_id,data,author,created_at,updated_at) VALUES (?,?,?,?,?,?,?)")
+      .run(id,name,templateId,JSON.stringify(data),author,now,now);
     if (result.changes) emit("drafts");
   },
   list: async () => db.prepare("SELECT data FROM pipeline").all().map(row => JSON.parse(String(row.data))),
@@ -43,7 +44,14 @@ studio.route("/pipeline", pipeline(() => ({
 })));
 
 // ── Черновики ─────────────────────────────────────────────────────────────────
-studio.get("/likes", async (c) => c.json(db.prepare("SELECT id FROM likes").all().map((row) => row.id)));
+studio.get("/likes", (c) =>
+  c.json(db.prepare("SELECT id FROM likes WHERE login = ?").all(c.get("user")).map((row) => row.id)));
+
+studio.get("/likes/summary", (c) => {
+  const out: Record<string, string[]> = {};
+  for (const row of db.prepare("SELECT login, id FROM likes WHERE login <> ? ORDER BY login").all(c.get("user"))) (out[String(row.id)] ??= []).push(String(row.login));
+  return c.json(out);
+});
 
 studio.put("/likes/:key", async (c) => {
   const key = c.req.param("key");
@@ -51,9 +59,47 @@ studio.put("/likes/:key", async (c) => {
   if (!/^(asset|draft|export):.{1,256}$/.test(key) || typeof body?.liked !== "boolean") {
     return c.json({ error: "Некорректная отметка" }, 400);
   }
-  if (body.liked) db.prepare("INSERT OR IGNORE INTO likes (id) VALUES (?)").run(key);
-  else db.prepare("DELETE FROM likes WHERE id = ?").run(key);
+  if (body.liked) db.prepare("INSERT OR IGNORE INTO likes (login, id) VALUES (?, ?)").run(c.get("user"), key);
+  else db.prepare("DELETE FROM likes WHERE login = ? AND id = ?").run(c.get("user"), key);
+  emit("likes");
   return c.json({ ok: true });
+});
+
+const LOCAL_NAME = "Локальный пользователь";
+const profileOf = (login: string): Profile => {
+  const r = db.prepare("SELECT name, avatar, updated_at FROM profiles WHERE login = ?").get(login);
+  return {
+    login,
+    name: String(r?.name || (login === "local" ? LOCAL_NAME : login)),
+    avatar: (r?.avatar as string | null) ?? null,
+    updatedAt: (r?.updated_at as string | null) ?? null,
+  };
+};
+
+studio.get("/me", (c) => {
+  const { login, name, avatar } = profileOf(c.get("user"));
+  return c.json({ login, name, avatar });
+});
+
+studio.get("/profiles", (c) => {
+  const logins = new Set(["local", ...db.prepare("SELECT login FROM profiles").all().map((r) => String(r.login))]);
+  return c.json([...logins].map(profileOf));
+});
+
+studio.put("/me", async (c) => {
+  const me = c.get("user");
+  const body: any = await c.req.json().catch(() => null);
+  if (!body || typeof body !== "object") return c.json({ error: "Некорректный запрос" }, 400);
+  if (body.login !== undefined && body.login !== me) return c.json({ error: "Можно менять только свой профиль" }, 403);
+  const patch = parseProfilePatch(body);
+  if ("error" in patch) return c.json({ error: patch.error }, patch.status);
+  const cur = profileOf(me);
+  const name = patch.name === undefined ? cur.name : patch.name || (me === "local" ? LOCAL_NAME : me);
+  const avatar = patch.avatar === undefined ? cur.avatar : patch.avatar;
+  const updatedAt = new Date().toISOString();
+  db.prepare("INSERT OR REPLACE INTO profiles (login, name, avatar, updated_at) VALUES (?,?,?,?)").run(me, name, avatar, updatedAt);
+  emit("profiles");
+  return c.json({ login: me, name, avatar, updatedAt });
 });
 
 studio.get("/drafts", (c) => c.json(drafts.list()));
@@ -66,7 +112,7 @@ studio.get("/drafts/:id", (c) => {
 studio.post("/drafts", async (c) => {
   const b: any = await c.req.json().catch(() => ({}));
   if (typeof b.templateId !== "string" || !b.templateId) return c.json({ error: "Не указан шаблон" }, 400);
-  const draft = drafts.create({ name: b.name, templateId: b.templateId, data: b.data ?? {}, author: b.author });
+  const draft = drafts.create({ name: b.name, templateId: b.templateId, data: b.data ?? {}, author: c.get("user") });
   emit("drafts");
   return c.json(draft, 201);
 });
@@ -125,7 +171,7 @@ studio.post("/exports", async (c) => {
     templateId: meta.templateId,
     data: meta.data ?? {},
     files: info,
-    author: String(meta.author ?? ""),
+    author: c.get("user"),
   });
   await logChange("exports", `Экспорт «${row.name || row.templateId}»: ${info.length} файл(ов)`);
   return c.json(row, 201);

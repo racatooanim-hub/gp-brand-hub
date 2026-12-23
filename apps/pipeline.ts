@@ -3,7 +3,7 @@ import { defaultPostData, type Template, type PostData, type PipelineTask } from
 
 type Store = {
   template(id: string): Promise<Template | undefined | null>;
-  openDraft(id: string, templateId: string, name: string, data: PostData): Promise<void>;
+  openDraft(id: string, templateId: string, name: string, data: PostData, author: string): Promise<void>;
   list(): Promise<PipelineTask[]>;
   get(id: string): Promise<PipelineTask | null>;
   isExample(id: string): Promise<boolean>;
@@ -13,7 +13,8 @@ type Store = {
 };
 
 export function pipeline<E extends object>(store: (env: E) => Store) {
-  const app = new Hono<{ Bindings: E }>();
+  const app = new Hono<{ Bindings: E; Variables: { user?: string } }>();
+  const author = (c: { get(key: "user"): string | undefined }) => c.get("user") ?? "";
   app.get("/", async c => c.json((await store(c.env).list()).sort((a,b) => b.created - a.created)));
   app.get("/:id", async c => {
     const task = await store(c.env).get(c.req.param("id"));
@@ -27,7 +28,7 @@ export function pipeline<E extends object>(store: (env: E) => Store) {
     const template = task.templateId && await db.template(task.templateId);
     if (!template || template.archived || template.enabled === false)
       return c.json({error:"Выберите доступный вид поста"},400);
-    await db.openDraft(id, template.id, task.text.split("\n")[0].slice(0,80), defaultPostData(template));
+    await db.openDraft(id, template.id, task.text.split("\n")[0].slice(0,80), defaultPostData(template), author(c));
     return c.json({id});
   });
   app.get("/:id/image", async c => {
@@ -50,6 +51,7 @@ export function pipeline<E extends object>(store: (env: E) => Store) {
     if (!Array.isArray(formats) || formats.length > 50 || formats.some(id => typeof id !== "string" || !id.trim() || id.length > 100))
       return c.json({error: "Некорректный список форматов"}, 400);
     const task: PipelineTask = { formats: [...new Set<string>(formats)], id: crypto.randomUUID(), text, created: Date.now(), stage: "new", example: null, revision: 1 };
+    if (author(c)) task.createdBy = author(c);
     if (body.templateId) {
       const t = typeof body.templateId === "string" && await store(c.env).template(body.templateId);
       if (!t || t.archived || t.enabled === false) return c.json({error:"Вид поста недоступен"},400);
@@ -84,17 +86,30 @@ export function pipeline<E extends object>(store: (env: E) => Store) {
     const db = store(c.env);
     const task = await db.get(c.req.param("id"));
     if (!task) return c.json({error:"Заявка не найдена"}, 404);
-    const body = await c.req.json().catch(() => null);
+    let body = await c.req.json().catch(() => null);
+    if (body?.stage === undefined) body = { ...body, stage: task.stage, example: task.example };
     if (!["new", "ready", "done"].includes(body?.stage)) return c.json({error:"Выберите этап"}, 400);
     const example = body.stage === "done" ? body.example ?? null : null;
     if (example !== null && (typeof example !== "string" || !await db.isExample(example))) {
       return c.json({error:"Выберите пост из образцов"}, 400);
     }
-    const next = { ...task, stage: body.stage, example, revision: task.revision + 1 };
+    const next: PipelineTask = { ...task, stage: body.stage, example, revision: task.revision + 1 };
+    if (body.stage === "done" && task.stage !== "done" && author(c)) next.completedBy = author(c);
+    else if (body.stage !== "done") delete next.completedBy;
     if (body.templateId && body.templateId !== task.templateId) {
       const t = typeof body.templateId === "string" && await db.template(body.templateId);
       if (!t || t.archived || t.enabled === false) return c.json({error:"Вид поста недоступен"},400);
       next.templateId = t.id;
+    }
+    if (body.assignee !== undefined) {
+      if (body.assignee === null) delete next.assignee;
+      else if (typeof body.assignee !== "string" || !body.assignee.trim() || body.assignee.length > 64) return c.json({error:"Некорректный исполнитель"},400);
+      else next.assignee = body.assignee.trim();
+    }
+    if (body.due !== undefined) {
+      if (body.due === null) delete next.due;
+      else if (typeof body.due !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.due) || new Date(body.due + "T00:00:00Z").toISOString().slice(0,10) !== body.due) return c.json({error:"Некорректный срок"},400);
+      else next.due = body.due;
     }
     if (body.revision !== task.revision || !await db.save(next, task.revision))
       return c.json({error:"Заявку уже изменили. Проверьте её и повторите действие."}, 409);

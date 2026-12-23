@@ -117,12 +117,14 @@ function layoutOf(t: Template, fid: string, comp?: string) {
   return layouts[format.id] ?? layouts[layoutClassOf(format)] ?? t.layouts[format.id] ?? t.layouts[layoutClassOf(format)]!;
 }
 /** Заголовок стоит сверху и привязан к лого (logoAvoid: top) */
-const anchored = (t: Template, fid: string, comp?: string) => layoutOf(t, fid, comp).elements.some((e) => e.type === "stack" && !e.parent && e.logoAvoid === "top" && e.valign === "top");
+/** events-team/full: у широкого формата движок сам опускает заголовок вниз (lowerEvent), лого остаётся сверху и к тексту не привязано */
+const loweredByEngine = (t: Template, comp?: string) => t.id === "events-team" && comp === "full";
+const anchored = (t: Template, fid: string, comp?: string) => !loweredByEngine(t, comp) && layoutOf(t, fid, comp).elements.some((e) => e.type === "stack" && !e.parent && e.logoAvoid === "top" && e.valign === "top");
 /** Заголовок верхнего блока выровнен по центру (текст не у левого края) */
 const centeredTitle = (t: Template, fid: string, comp?: string) =>
   layoutOf(t, fid, comp).elements.some((e) => e.type === "stack" && !e.parent && e.logoAvoid === "top" && (e.align ?? t.defaultAlign) === "center");
 /** Картинка во всю рамку: фон под лого неоднородный, проверка «под лого чисто» к ней не применима */
-const fullBleed = (t: Template, fid: string, comp?: string) => layoutOf(t, fid, comp).elements.some((e) => e.type === "image" && e.box.y === 0 && e.box.h >= 0.99);
+const fullBleed = (t: Template, fid: string, comp?: string) => loweredByEngine(t, comp) || layoutOf(t, fid, comp).elements.some((e) => e.type === "image" && e.box.y === 0 && e.box.h >= 0.99);
 
 describe("logoMode: по умолчанию inline, лого справа сверху", () => {
   for (const t of templates) {

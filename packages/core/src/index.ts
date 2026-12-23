@@ -24,6 +24,10 @@ export interface PipelineTask {
   stage: "new" | "ready" | "done";
   example: string | null;
   revision: number;
+  createdBy?: string;
+  completedBy?: string;
+  assignee?: string;
+  due?: string;
 }
 
 export * from "./render/dates";

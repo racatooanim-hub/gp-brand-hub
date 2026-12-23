@@ -47,6 +47,19 @@ function mockDb() {
       rows.set(key(String(kind), String(id)), { kind: String(kind), id: String(id), data: String(data), updated_at: Number(updated_at) });
       return { meta: { changes: 1 } };
     }
+    if (sql.startsWith("INSERT INTO docs(kind,id,data,updated_at) VALUES('pipeline'")) {
+      const [id, data, updated_at] = binds;
+      rows.set(key("pipeline", String(id)), { kind: "pipeline", id: String(id), data: String(data), updated_at: Number(updated_at) });
+      return { meta: { changes: 1 } };
+    }
+    if (sql.startsWith("UPDATE docs SET data=?, updated_at=? WHERE kind='pipeline'")) {
+      const [data, updated_at, id, revision] = binds;
+      const row = rows.get(key("pipeline", String(id)));
+      if (!row || JSON.parse(row.data).revision !== revision) return { meta: { changes: 0 } };
+      row.data = String(data);
+      row.updated_at = Number(updated_at);
+      return { meta: { changes: 1 } };
+    }
     if (sql.startsWith("DELETE FROM docs")) {
       const lit = sql.match(/WHERE kind = '([^']+)'/);
       const byId = sql.includes("id = ?");
@@ -296,5 +309,93 @@ describe("docs-хранилище", () => {
     await call("/api/brand/file/decor", { method: "PUT", body: JSON.stringify({ content: { note: "", items: [] } }) });
     const changes = (await (await call("/api/changelog")).json()) as any[];
     expect(changes[0].who).toBe("admin");
+  });
+});
+
+describe("аккаунты", () => {
+  const PNG = "data:image/png;base64,iVBORw0KGgo=";
+  let e: CloudEnv;
+  beforeEach(() => {
+    e = { ...env(), HUB_LOGIN: undefined, HUB_PASSWORD: undefined, HUB_USERS: JSON.stringify([{ login: "admin", password: "a1" }, { login: "anna", password: "b2" }]) } as CloudEnv;
+  });
+  const enter = async (user: string, password: string) =>
+    (await app.fetch(new Request("http://t/api/login", { method: "POST", body: JSON.stringify({ login: user, password }) }), e)).headers.get("Set-Cookie")!.split(";")[0];
+  const as = (cookie: string) => (path: string, init?: RequestInit) =>
+    app.fetch(new Request(`http://t${path}`, { ...init, headers: { Cookie: cookie, ...(init?.headers ?? {}) } }), e);
+  const put = (path: string, body: unknown) => ({ method: "PUT", body: JSON.stringify(body) });
+
+  it("/api/me и /api/profiles отдают профиль и заглушки для пользователей без профиля", async () => {
+    const admin = as(await enter("admin", "a1"));
+    expect(await (await admin("/api/me")).json()).toEqual({ login: "admin", name: "admin", avatar: null });
+    expect((await app.fetch(new Request("http://t/api/me"), e)).status).toBe(401);
+    expect(await (await admin("/api/profiles")).json()).toEqual([
+      { login: "admin", name: "admin", avatar: null, updatedAt: null },
+      { login: "anna", name: "anna", avatar: null, updatedAt: null },
+    ]);
+    const saved = await (await admin("/api/me", put("/api/me", { name: " Админ ", avatar: PNG }))).json() as any;
+    expect(saved).toMatchObject({ login: "admin", name: "Админ", avatar: PNG });
+    expect(await (await admin("/api/me")).json()).toEqual({ login: "admin", name: "Админ", avatar: PNG });
+    const list = await (await admin("/api/profiles")).json() as any[];
+    expect(list.find((p) => p.login === "admin")).toMatchObject({ name: "Админ", avatar: PNG });
+    expect(list.find((p) => p.login === "anna").avatar).toBeNull();
+    await admin("/api/me", put("/api/me", { avatar: null }));
+    expect(((await (await admin("/api/me")).json()) as any).avatar).toBeNull();
+  });
+
+  it("PUT /api/me меняет только свой профиль и проверяет имя и аватарку", async () => {
+    const anna = as(await enter("anna", "b2"));
+    expect((await anna("/api/me", put("/api/me", { login: "admin", name: "Взлом" }))).status).toBe(403);
+    expect(((await (await as(await enter("admin", "a1"))("/api/me")).json()) as any).name).toBe("admin");
+    expect((await anna("/api/me", put("/api/me", { name: "x".repeat(41) }))).status).toBe(400);
+    expect((await anna("/api/me", put("/api/me", { avatar: "data:image/svg+xml;base64,AAAA" }))).status).toBe(400);
+    expect((await anna("/api/me", put("/api/me", { avatar: "http://evil/x.png" }))).status).toBe(400);
+    expect((await anna("/api/me", put("/api/me", { avatar: "data:image/webp;base64," + "A".repeat(90000) }))).status).toBe(413);
+    expect((await anna("/api/me", put("/api/me", { avatar: "data:image/webp;base64," + "A".repeat(60000) }))).status).toBe(200);
+    expect(((await (await anna("/api/me", put("/api/me", { name: "  " }))).json()) as any).name).toBe("anna");
+  });
+
+  it("исполнитель и срок задачи сохраняются и снимаются с проверкой версии", async () => {
+    const anna = as(await enter("anna", "b2"));
+    const made = await (await anna("/api/pipeline", { method: "POST", body: JSON.stringify({ text: "Пост" }) })).json() as any;
+    expect(made.createdBy).toBe("anna");
+    const admin = as(await enter("admin", "a1"));
+    const set = await admin(`/api/pipeline/${made.id}`, put("", { revision: 1, assignee: "admin", due: "2030-12-24" }));
+    expect(await set.json()).toMatchObject({ stage: "new", assignee: "admin", due: "2030-12-24", createdBy: "anna", revision: 2 });
+    expect((await admin(`/api/pipeline/${made.id}`, put("", { revision: 1, assignee: "anna" }))).status).toBe(409);
+    expect((await admin(`/api/pipeline/${made.id}`, put("", { revision: 2, due: "завтра" }))).status).toBe(400);
+    const cleared = await (await admin(`/api/pipeline/${made.id}`, put("", { revision: 2, assignee: null, due: null }))).json() as any;
+    expect(cleared.assignee).toBeUndefined();
+    expect(cleared.due).toBeUndefined();
+  });
+
+  it("автор черновика берётся из сессии, а не из тела запроса", async () => {
+    const anna = as(await enter("anna", "b2"));
+    const made = await (await anna("/api/drafts", { method: "POST", body: JSON.stringify({ templateId: "t1", data: {}, author: "admin" }) })).json() as any;
+    expect(made.author).toBe("anna");
+    const admin = as(await enter("admin", "a1"));
+    await admin(`/api/drafts/${made.id}`, put("", { name: "Правка", author: "admin" }));
+    expect(((await (await admin(`/api/drafts/${made.id}`)).json()) as any).author).toBe("anna");
+  });
+
+  it("лайки личные, summary показывает остальных, старые общие лайки достаются владельцу", async () => {
+    const { putDoc } = await import("./store");
+    const admin = as(await enter("admin", "a1"));
+    const anna = as(await enter("anna", "b2"));
+    await admin("/api/likes");
+    await putDoc(e, "like", "asset:old", "asset:old");
+    expect(await (await admin("/api/likes")).json()).toEqual(["asset:old"]);
+    expect(await (await anna("/api/likes")).json()).toEqual([]);
+    const mark = (who: typeof admin, key: string, liked: boolean) => who("/api/likes/" + encodeURIComponent(key), put("", { liked }));
+    await mark(anna, "asset:old", true);
+    await mark(anna, "draft:d1", true);
+    await mark(admin, "draft:d1", true);
+    expect((await (await anna("/api/likes")).json() as string[]).sort()).toEqual(["asset:old", "draft:d1"]);
+    expect(await (await admin("/api/likes/summary")).json()).toEqual({ "asset:old": ["anna"], "draft:d1": ["anna"] });
+    expect(await (await anna("/api/likes/summary")).json()).toEqual({ "asset:old": ["admin"], "draft:d1": ["admin"] });
+    await mark(admin, "asset:old", false);
+    expect(await (await admin("/api/likes")).json()).toEqual(["draft:d1"]);
+    expect(await (await anna("/api/likes")).json()).toEqual(["asset:old", "draft:d1"]);
+    await mark(anna, "draft:d1", false);
+    expect(await (await admin("/api/likes/summary")).json()).toEqual({ "asset:old": ["anna"] });
   });
 });

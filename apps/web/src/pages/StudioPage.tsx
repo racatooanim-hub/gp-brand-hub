@@ -6,6 +6,8 @@ import { defaultPostData, postTitle, type PipelineTask, type Template } from "@g
 import { api, CLOUD, STATIC, createDraft, deleteDraft, deleteExport, fetchDrafts, fetchExports, fetchTemplates, saveDraft, type DraftDto, type ExportDto } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
+import { AuthorChip } from "../components/Avatar";
+import { OwnerSeg, useOwnerFilter } from "../components/OwnerFilter";
 import { useToast } from "../toast";
 import { useConfirm } from "../confirm";
 import { logoUrls, useFontsReady, useImageMap } from "../studio/browser";
@@ -67,7 +69,6 @@ function StudioHome() {
   const { data: templates, error } = useLive("templates", fetchTemplates);
   const assets = useThumbAssets();
   const tasks = useLive("pipeline", () => STATIC ? Promise.resolve([]) : api<PipelineTask[]>("/api/pipeline"));
-  const active = tasks.data?.filter(t => t.stage !== "done") ?? [];
   const { data: drafts, reload: reloadDrafts } = useLive("drafts", fetchDrafts);
   const { data: exports, reload: reloadExports } = useLive([], fetchExports);
   const [busy, setBusy] = useState(false);
@@ -88,8 +89,12 @@ function StudioHome() {
     }
   }
 
-  const examples = useMemo(() => (drafts ?? []).filter((d) => d.data?.example), [drafts]);
-  const plain = useMemo(() => (drafts ?? []).filter((d) => !d.data?.example), [drafts]);
+  const owner = useOwnerFilter("studio");
+  const { keep } = owner;
+  const mineOnly = owner.mode === "mine";
+  const active = keep(tasks.data?.filter(t => t.stage !== "done") ?? [], t => t.createdBy);
+  const examples = useMemo(() => keep((drafts ?? []).filter((d) => d.data?.example), (d) => d.author), [drafts, owner.mode, keep]);
+  const plain = useMemo(() => keep((drafts ?? []).filter((d) => !d.data?.example), (d) => d.author), [drafts, owner.mode, keep]);
 
   async function unmark(d: DraftDto) {
     try {
@@ -140,14 +145,16 @@ function StudioHome() {
       </div>
 
       {error && <p className="form-error">{error}</p>}
+      {!STATIC && <div className="owner-bar"><OwnerSeg mode={owner.mode} onChange={owner.set} label="Задачи, образцы и черновики" /><span className="muted">Задачи, образцы и черновики</span></div>}
       {active.length > 0 && <section className="studio-tasks">
         <h3><a href="#/pipeline">Задачи · {active.length}</a></h3>
         <div>{active.map(task => <article key={task.id}>
           <div><strong>{task.templateId ? tplById[task.templateId]?.title ?? "Вид поста" : "Задача"}</strong>
-            <p>{task.text}</p></div>
+            <p>{task.text}</p><AuthorChip login={task.createdBy} /></div>
           <TaskLink task={task} templates={templates ?? []} reload={tasks.reload} exists={!!drafts?.some(d => d.id==="task_"+task.id)} />
         </article>)}</div>
       </section>}
+      {mineOnly && drafts && examples.length === 0 && <p className="muted">Ваших образцов пока нет.</p>}
       {examples.length > 0 && (
         <>
           <h3>Образцы<span className="muted"> · {examples.length}</span></h3>
@@ -171,6 +178,7 @@ function StudioHome() {
                 </a>
                 <Like kind="draft" id={d.id} />
                 <strong>{tplById[d.templateId]?.title ?? d.templateId}</strong>
+                {!STATIC && <AuthorChip login={d.author} />}
               </div>
             ))}
           </div>
@@ -179,7 +187,7 @@ function StudioHome() {
       <h3 className={`sec-head ${draftsClosed ? "closed" : ""}`} onClick={toggleDrafts} role="button" aria-expanded={!draftsClosed} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && toggleDrafts()}>
         <b className="sec-chev" aria-hidden />Черновики{plain.length > 0 && <span className="muted"> · {plain.length}</span>}
       </h3>
-      {!draftsClosed && drafts && plain.length === 0 && <div className="placeholder">Черновиков пока нет. Они появятся, как только вы начнёте новый пост.</div>}
+      {!draftsClosed && drafts && plain.length === 0 && <div className="placeholder">{mineOnly ? "У вас пока нет черновиков. Переключите «Все», чтобы увидеть чужие." : "Черновиков пока нет. Они появятся, как только вы начнёте новый пост."}</div>}
       {!draftsClosed && plain.length > 0 && (
         <ul className="example-strip draft-strip" aria-label="Черновики">
           {plain.map((d) => {
@@ -195,6 +203,7 @@ function StudioHome() {
                   <strong>{title}</strong>
                   <span className="muted">{category}</span>
                   <time className="muted" dateTime={d.updatedAt}>{fmtDate(d.updatedAt)}</time>
+                  {!STATIC && <AuthorChip login={d.author} />}
                 </a>
                 <Like kind="draft" id={d.id} />
                 <button className="x-del" title="Удалить черновик" aria-label={"Удалить черновик «" + title + "»"} onClick={() => remove(d.id)}>
@@ -231,6 +240,7 @@ function StudioHome() {
               <div className="row-main">
                 <strong>{x.name || tplById[x.templateId]?.title || x.templateId}</strong>
                 <span className="muted">{fmtDate(x.createdAt)} · файлов: {STATIC ? (x as ExportDto & { count?: number }).count ?? 0 : x.files.length}</span>
+                {!STATIC && <AuthorChip login={x.author} />}
               </div>
               <Like kind="export" id={x.id} />
               {!STATIC && <a className="btn ghost" href={`/api/exports/${x.id}/zip`}>ZIP</a>}
