@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { CLOUD } from "./api";
+import { publishedModule } from "./cloud/release";
 
 interface LiveState {
   connected: boolean;
+  update?: string;
   versions: Record<string, number>;
 }
 
@@ -12,6 +14,7 @@ const LiveCtx = createContext<LiveState>({ connected: false, versions: {} });
 export function LiveProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<LiveState>({ connected: false, versions: {} });
   const wasConnected = useRef(false);
+  const [update, setUpdate] = useState<string>();
 
   useEffect(() => {
     // В облачной версии нет SSE: данные перечитываются при возврате во вкладку и раз в минуту
@@ -22,13 +25,35 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           for (const t of ["brand", "assets", "templates", "prompts", "drafts", "exports", "pipeline"]) versions[t] = (versions[t] ?? 0) + 1;
           return { ...s, versions, connected: true };
         });
-      const onFocus = () => bump();
-      const poll = window.setInterval(bump, 60000);
-      window.addEventListener("focus", onFocus);
+      const running = document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.getAttribute("src");
+      let request: AbortController | undefined;
+      let lastCheck = 0;
+      const refresh = () => {
+        if (document.hidden || Date.now() - lastCheck < 500) return;
+        lastCheck = Date.now();
+        bump();
+        if (!running || request) return;
+        const controller = new AbortController();
+        request = controller;
+        const timeout = window.setTimeout(() => controller.abort(), 12000);
+        void publishedModule(controller.signal).then(entry => {
+          if (entry && !controller.signal.aborted) setUpdate(entry === running ? undefined : entry);
+        }).catch(() => {}).finally(() => {
+          window.clearTimeout(timeout);
+          request = undefined;
+        });
+      };
+      const poll = window.setInterval(refresh, 60000);
+      window.addEventListener("focus", refresh);
+      window.addEventListener("online", refresh);
+      document.addEventListener("visibilitychange", refresh);
       setState((s) => ({ ...s, connected: true }));
       return () => {
+        request?.abort();
         window.clearInterval(poll);
-        window.removeEventListener("focus", onFocus);
+        window.removeEventListener("focus", refresh);
+        window.removeEventListener("online", refresh);
+        document.removeEventListener("visibilitychange", refresh);
       };
     }
     let es: EventSource | null = null;
@@ -60,7 +85,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
       es.addEventListener("hello", () => {
         setState((s) => ({ ...s, connected: true }));
         // После обрыва связи могли пропустить изменения
-        if (wasConnected.current) bump(["brand", "assets", "templates", "prompts", "motion"]);
+        if (wasConnected.current) bump(["brand", "assets", "templates", "prompts", "motion", "drafts"]);
         wasConnected.current = true;
         arm();
       });
@@ -83,9 +108,10 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <LiveCtx.Provider value={state}>{children}</LiveCtx.Provider>;
+  return <LiveCtx.Provider value={{...state, update}}>{children}</LiveCtx.Provider>;
 }
 
+export const useRelease = () => useContext(LiveCtx).update;
 export const useConnected = () => useContext(LiveCtx).connected;
 
 /** Загружает данные и перезагружает их, когда сервер сообщает об изменении темы. */

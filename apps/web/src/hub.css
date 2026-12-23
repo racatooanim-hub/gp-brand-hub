@@ -154,3 +154,13 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),texta
 .offer-date input {text-align:center;font-weight:700}
 .offer-date input[aria-invalid=true] {outline:1px solid var(--c-danger)}
 .offer-date button {font-size:22px;padding:4px}
+
+.release-notice {
+  position:fixed; right:18px; bottom:18px; z-index:45;
+  width:min(360px, calc(100vw - 36px)); padding:18px;
+  color:var(--c-text); background:var(--c-surface-2);
+  border:1px solid #1fdb01; border-radius:16px; box-shadow:0 10px 32px #0003;
+  font-size:14px; line-height:1.45;
+}
+.release-notice strong {display:block; font-size:17px; margin-bottom:4px}
+.release-notice .row {margin-top:14px; gap:8px; flex-wrap:wrap}

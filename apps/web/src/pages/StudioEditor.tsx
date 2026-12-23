@@ -1,3 +1,5 @@
+import { ReleaseNotice } from "../cloud/ReleaseNotice";
+import { draftWriter, type SaveState } from "../studio/draftWriter";
 import { Icon } from "../components/Icon";
 import { TaskBrief } from "../studio/TaskBrief";
 import { FeedPreview } from "../studio/FeedPreview";
@@ -64,7 +66,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   const {data: task, error: taskError} = useLive(taskId ? "pipeline" : [], () => taskId ? api<PipelineTask>("/api/pipeline/"+taskId) : Promise.resolve(null));
   const [name, setName] = useState("");
   const [loadError, setLoadError] = useState("");
-  const [status, setStatus] = useState<"saved" | "saving" | "error">("saved");
+  const [status, setStatus] = useState<SaveState>("saved");
   const [fmtIds, setFmtIds] = useState<string[] | null>(null);
   const [viewLang, setViewLang] = useState<ViewLang>("ru");
   const [showExport, setShowExport] = useState(false);
@@ -81,48 +83,43 @@ export function StudioEditor({ draftId }: { draftId: string }) {
 
   // ── Загрузка черновика ──
   const loaded = useRef(false);
-  const savedSnapshot = useRef("");
+  const writer = useMemo(() => draftWriter<State & {name: string}>(
+    patch => saveDraft(draftId,patch), setStatus
+  ), [draftId]);
   useEffect(() => {
     loaded.current = false;
     hist.reset(null);
     setLoadError("");
+    let alive = true;
     fetchDraft(draftId)
       .then((d) => {
+        if (!alive) return;
         setName(d.name);
         hist.reset({ templateId: d.templateId, data: d.data });
-        savedSnapshot.current = JSON.stringify([d.name, d.templateId, d.data]);
+        writer.init({ name: d.name, templateId: d.templateId, data: d.data });
         loaded.current = true;
       })
-      .catch((e: Error) => setLoadError(e.message));
-  }, [draftId]);
+      .catch((e: Error) => alive && setLoadError(e.message));
+    return () => { alive = false; };
+  }, [draftId, writer]);
 
   // ── Автосохранение ──
-  const latest = useRef({ name, value });
-  latest.current = { name, value };
-  const timer = useRef<number | undefined>(undefined);
-  const flush = useCallback(async () => {
-    const { name: n, value: v } = latest.current;
-    if (!v || !loaded.current) return;
-    const snap = JSON.stringify([n, v.templateId, v.data]);
-    if (snap === savedSnapshot.current) return;
-    setStatus("saving");
-    try {
-      await saveDraft(draftId, { name: n, templateId: v.templateId, data: v.data });
-      savedSnapshot.current = snap;
-      setStatus("saved");
-    } catch {
-      setStatus("error");
-    }
-  }, [draftId]);
   useEffect(() => {
-    if (!loaded.current || !value) return;
-    if (JSON.stringify([name, value.templateId, value.data]) === savedSnapshot.current) return;
-    setStatus("saving");
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(flush, 900);
-    return () => window.clearTimeout(timer.current);
-  }, [value, name, flush]);
-  useEffect(() => () => void flush(), [flush]); // при уходе со страницы сохраняем несохранённое
+    if (loaded.current && value) writer.change({ name, templateId: value.templateId, data: value.data });
+  }, [value, name, writer]);
+
+  useEffect(() => {
+    const guard = (e: BeforeUnloadEvent) => {
+      if (!writer.dirty()) return;
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    window.addEventListener("beforeunload", guard);
+    return () => {
+      window.removeEventListener("beforeunload", guard);
+      if (loaded.current) void writer.flush();
+    };
+  }, [writer]);
 
   // ── Форматы шаблона ──
   const allFormats = useMemo(
@@ -193,10 +190,12 @@ export function StudioEditor({ draftId }: { draftId: string }) {
     if (!(await ask("Удалить черновик? Готовые экспорты в истории останутся."))) return;
     try {
       loaded.current = false;
+      writer.discard();
       await deleteDraft(draftId);
       location.hash = "#/studio";
     } catch (e) {
       loaded.current = true;
+      if (value) writer.change({name, templateId:value.templateId, data:value.data});
       toast((e as Error).message, "error");
     }
   };
@@ -300,6 +299,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
 
   return (
     <div className="editor">
+      <ReleaseNotice status={status} busy={showExport || !!copying} retry={writer.flush} />
       {task && !taskError && <TaskBrief task={task} templates={allTemplates ?? []} />}
       <div className="editor-bar">
         <a className="btn ghost" href="#/studio">← Студия</a>
@@ -308,6 +308,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
           {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
         </select>
         <div className="spacer" />
+        {status === "error" && <button className="btn ghost" onClick={writer.flush}>Сохранить снова</button>}
         <span className={`save-state ${status}`}>{status === "saving" ? "Сохраняю…" : status === "error" ? "Не сохранилось" : "Сохранено"}</span>
         <button className="btn ghost" onClick={hist.undo} disabled={!hist.canUndo} title="Отменить (Ctrl+Z)" aria-label="Отменить"><Icon name="undo" /></button>
         <button className="btn ghost" onClick={hist.redo} disabled={!hist.canRedo} title="Вернуть (Ctrl+Y или Ctrl+Shift+Z)" aria-label="Вернуть"><Icon name="redo" /></button>

@@ -19,8 +19,9 @@ studio.route("/pipeline", pipeline(() => ({
   template: async id => (await readTemplates()).find(t => t.id === id),
   openDraft: async (id, templateId, name, data) => {
     const now = new Date().toISOString();
-    db.prepare("INSERT OR IGNORE INTO drafts (id,name,template_id,data,created_at,updated_at) VALUES (?,?,?,?,?,?)")
+    const result = db.prepare("INSERT OR IGNORE INTO drafts (id,name,template_id,data,created_at,updated_at) VALUES (?,?,?,?,?,?)")
       .run(id,name,templateId,JSON.stringify(data),now,now);
+    if (result.changes) emit("drafts");
   },
   list: async () => db.prepare("SELECT data FROM pipeline").all().map(row => JSON.parse(String(row.data))),
   get: async id => JSON.parse(String(db.prepare("SELECT data FROM pipeline WHERE id=?").get(id)?.data ?? "null")),
@@ -65,18 +66,23 @@ studio.get("/drafts/:id", (c) => {
 studio.post("/drafts", async (c) => {
   const b: any = await c.req.json().catch(() => ({}));
   if (typeof b.templateId !== "string" || !b.templateId) return c.json({ error: "Не указан шаблон" }, 400);
-  return c.json(drafts.create({ name: b.name, templateId: b.templateId, data: b.data ?? {}, author: b.author }), 201);
+  const draft = drafts.create({ name: b.name, templateId: b.templateId, data: b.data ?? {}, author: b.author });
+  emit("drafts");
+  return c.json(draft, 201);
 });
 
 studio.put("/drafts/:id", async (c) => {
   const b: any = await c.req.json().catch(() => ({}));
   const d = drafts.update(c.req.param("id"), { name: b.name, templateId: b.templateId, data: b.data });
+  if (d) emit("drafts");
   return d ? c.json(d) : c.json({ error: "Черновик не найден" }, 404);
 });
 
-studio.delete("/drafts/:id", (c) =>
-  drafts.remove(c.req.param("id")) ? c.json({ ok: true }) : c.json({ error: "Черновик не найден" }, 404),
-);
+studio.delete("/drafts/:id", (c) => {
+  if (!drafts.remove(c.req.param("id"))) return c.json({ error: "Черновик не найден" }, 404);
+  emit("drafts");
+  return c.json({ ok: true });
+});
 
 // ── Экспорты (история) ────────────────────────────────────────────────────────
 /** Имя файла без путей и странных символов. */

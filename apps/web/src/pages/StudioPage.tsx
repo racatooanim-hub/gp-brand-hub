@@ -67,7 +67,7 @@ function StudioHome() {
   const assets = useThumbAssets();
   const tasks = useLive("pipeline", () => STATIC ? Promise.resolve([]) : api<PipelineTask[]>("/api/pipeline"));
   const active = tasks.data?.filter(t => t.stage !== "done") ?? [];
-  const { data: drafts, reload: reloadDrafts } = useLive([], fetchDrafts);
+  const { data: drafts, reload: reloadDrafts } = useLive("drafts", fetchDrafts);
   const { data: exports, reload: reloadExports } = useLive([], fetchExports);
   const [busy, setBusy] = useState(false);
   const [draftsBoxH, setDraftsBoxH] = useState(() => Number(localStorage.getItem("gp.draftsH")) || 0);

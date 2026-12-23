@@ -1,3 +1,4 @@
+import { ReleaseNotice } from "./cloud/ReleaseNotice";
 import { PipelinePage } from "./pages/PipelinePage";
 import { useEffect, useState } from "react";
 import { CLOUD, STATIC, assetUrl, brandFileUrl, fetchAssets, fetchBrand, sessionLogout } from "./api";
@@ -76,6 +77,7 @@ export function App() {
     <AssetsCtx.Provider value={library}><BrandCtx.Provider value={brand}>
       <DesignerCtx.Provider value={designer}>
         <div className="shell">
+          {!(route === "studio" && sub) && <ReleaseNotice newTab={route !== "studio"} />}
           <aside className="side">
             <div className="logo">
               {logoFile && <img className="logo-mark" src={brandFileUrl(logoFile)} alt="GamePush" />}
