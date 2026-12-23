@@ -1,3 +1,4 @@
+import { Icon } from "../components/Icon";
 import { TaskLink } from "../studio/TaskBrief";
 import { Like } from "../components/Likes";
 import { useMemo, useState } from "react";
@@ -70,7 +71,6 @@ function StudioHome() {
   const { data: drafts, reload: reloadDrafts } = useLive("drafts", fetchDrafts);
   const { data: exports, reload: reloadExports } = useLive([], fetchExports);
   const [busy, setBusy] = useState(false);
-  const [draftsBoxH, setDraftsBoxH] = useState(() => Number(localStorage.getItem("gp.draftsH")) || 0);
   const [draftsClosed, toggleDrafts] = useCollapsed("drafts");
   const [exportsClosed, toggleExports] = useCollapsed("exports");
 
@@ -181,30 +181,28 @@ function StudioHome() {
       </h3>
       {!draftsClosed && drafts && plain.length === 0 && <div className="placeholder">Черновиков пока нет. Они появятся, как только вы начнёте новый пост.</div>}
       {!draftsClosed && plain.length > 0 && (
-        <ul
-          className="rows drafts-box"
-          style={draftsBoxH ? { height: draftsBoxH } : undefined}
-          onPointerUp={(e) => {
-            const h = e.currentTarget.offsetHeight;
-            if (h !== draftsBoxH) {
-              setDraftsBoxH(h);
-              try { localStorage.setItem("gp.draftsH", String(h)); } catch { /* без сохранения */ }
-            }
-          }}
-        >
-          {plain.map((d) => (
-            <li key={d.id}>
-              <a href={`#/studio/${d.id}`} className="thumb-link" tabIndex={-1} aria-hidden>
-                {tplById[d.templateId] ? <PostThumb assets={assets} template={tplById[d.templateId]} data={d.data} logos={logos} ready={ready} /> : <span className="post-thumb" />}
-              </a>
-              <a href={`#/studio/${d.id}`} className="row-main">
-                <strong>{d.name || (tplById[d.templateId] ? postTitle(tplById[d.templateId], d.data) : "Без названия")}</strong>
-                <span className="muted">{tplById[d.templateId]?.title ?? d.templateId} · изменён {fmtDate(d.updatedAt)}</span>
-              </a>
-              <Like kind="draft" id={d.id} />
-              <button className="btn ghost danger" onClick={() => remove(d.id)}>Удалить</button>
-            </li>
-          ))}
+        <ul className="example-strip draft-strip" aria-label="Черновики">
+          {plain.map((d) => {
+            const template = tplById[d.templateId];
+            const title = d.name || (template ? postTitle(template, d.data) : "Без названия");
+            const category = template?.title ?? d.templateId;
+            return (
+              <li key={d.id} className="example-card draft-card">
+                <a href={`#/studio/${d.id}`} className="draft-link" title={title + " · " + category}>
+                  <span className="thumb-link">
+                    {template ? <PostThumb assets={assets} template={template} data={d.data} logos={logos} ready={ready} size={168} /> : <span className="post-thumb" />}
+                  </span>
+                  <strong>{title}</strong>
+                  <span className="muted">{category}</span>
+                  <time className="muted" dateTime={d.updatedAt}>{fmtDate(d.updatedAt)}</time>
+                </a>
+                <Like kind="draft" id={d.id} />
+                <button className="x-del" title="Удалить черновик" aria-label={"Удалить черновик «" + title + "»"} onClick={() => remove(d.id)}>
+                  <Icon name="trash" />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
 

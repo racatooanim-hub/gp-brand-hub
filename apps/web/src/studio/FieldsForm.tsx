@@ -331,6 +331,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
   return (
     <div className="fields">
       <Section id="content" title={template.profileLogo ? "Тема" : "Содержание"}>
+        {!template.profileLogo && <small className="ff-hint">Shift + Enter — перенос строки</small>}
         {template.profileLogo && <div className="ff">
           <div className="row wrap">
             <button className="btn" onClick={() => update(d => ({
@@ -429,14 +430,25 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                     );
                   if (def.type === "list") {
                     const items = listVal(def)[lang];
+                    const updateItems = (value: string) => setField(def.id, {
+                      ...listVal(def),
+                      [lang]: value.split("\n").map(item => item.replaceAll("\u2028", "\n")),
+                    });
                     return (
                       <div key={lang} className="lang-col">
                         {tag(<Counter len={items.filter((s) => s.trim()).length} max={def.maxItems} />)}
                         <textarea
                           rows={Math.min(8, Math.max(4, items.length + 1))}
-                          value={items.join("\n")}
+                          value={items.map(item => item.replaceAll("\n", "\u2028")).join("\n")}
+                          onKeyDown={(e) => {
+                            if (e.key !== "Enter" || !e.shiftKey || e.nativeEvent.isComposing) return;
+                            e.preventDefault();
+                            const input = e.currentTarget;
+                            input.setRangeText("\u2028", input.selectionStart, input.selectionEnd, "end");
+                            updateItems(input.value);
+                          }}
                           placeholder="Каждый пункт с новой строки"
-                          onChange={(e) => setField(def.id, { ...listVal(def), [lang]: e.target.value.split("\n") })}
+                          onChange={(e) => updateItems(e.target.value)}
                         />
                       </div>
                     );
@@ -449,7 +461,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                       {def.type === "textarea" ? (
                         <textarea data-lang={lang} rows={3} value={val} onChange={(e) => onChange(e.target.value)} />
                       ) : (
-                        <textarea data-lang={lang} className="short-text" aria-label={def.label + " · " + lang.toUpperCase()} rows={2} value={val} onChange={(e) => onChange(e.target.value.replace(/\r?\n/g, " "))} />
+                        <textarea data-lang={lang} className="short-text" aria-label={def.label + " · " + lang.toUpperCase()} rows={2} value={val} onChange={(e) => onChange(e.target.value)} />
                       )}
                     </div>
                   );

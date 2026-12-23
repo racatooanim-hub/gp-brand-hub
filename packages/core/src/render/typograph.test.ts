@@ -4,6 +4,12 @@ import { isHangingWord, slugify, typograph } from "./typograph";
 const N = " ";
 
 describe("typograph", () => {
+  it("сохраняет ручные переносы внутри выделения и между числами", () => {
+    expect(typograph("*Новый\nгод*")).toBe("*Новый\nгод*");
+    expect(typograph("31 -\n10", "en")).toBe("31 —\n10");
+    expect(typograph("31-\n10")).toBe("31-\n10");
+  });
+
   it("ставит ёлочки и вложенные кавычки", () => {
     expect(typograph('Игра "Космос" вышла', "ru")).toBe("Игра «Космос» вышла");
     expect(typograph('Он сказал "привет "мир""', "ru")).toContain("«привет „мир“»");

@@ -24,7 +24,7 @@ export function typograph(input: string, lang: Lang = "ru"): string {
   // Многоточие и тире
   s = s.replace(/\.{3}/g, "…");
   s = s.replace(/(^|\s)--?(\s|$)/g, `$1—$2`).replace(/(\S) — (\S)/g, `$1${NBSP}— $2`);
-  s = s.replace(/(\d)\s*[-–]\s*(\d)/g, "$1–$2");
+  s = s.replace(/(\d)[^\S\n]*[-–][^\S\n]*(\d)/g, "$1–$2");
 
   // Кавычки
   if (lang === "ru") s = quotes(s, "«", "»", "„", "“");
