@@ -727,7 +727,8 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     ? wideColumn(mapped, (field) => {
         const ref = assetRefOf(data, field);
         return ref?.assetId ? !ref.place : !!input.placeholders && !!fieldDef(field)?.required;
-      }, (field) => String((data.fields[field] as { ru?: string } | undefined)?.ru ?? "").length <= 6)
+      }, (field) => String((data.fields[field] as { ru?: string } | undefined)?.ru ?? "").length <= 6,
+      data.logoOn === false ? undefined : data.logoPos)
     : mapped;
 
   // Объекты в place-режиме рисуются слоем картинок поста, а не в раскладке
@@ -747,9 +748,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const logoHidden = data.logoOn === false && !partners.length;
   const inlineMode = (data.logoMode ?? "inline") === "inline";
   const badgeCorner = !inlineMode && theme ? data.badgeCorner : undefined;
-  const chosen: LogoPos = badgeCorner ?? (theme ? logoCornerOf(data) : "tl");
-  // На широком кадре вписанный знак всегда сверху, вровень с заголовком
-  const corner = inlineMode && theme && layoutClassOf(format) === "wide" ? (chosen.replace("b", "t") as LogoPos) : chosen;
+  const corner: LogoPos = badgeCorner ?? (theme ? logoCornerOf(data) : "tl");
   const logoEl = elements.find((e): e is Extract<Element, { type: "logo" }> => e.type === "logo");
   const themedLogo = !template.profileLogo && !!theme && !logoHidden && !!logoEl && !logoEl.parent;
   // Единый модуль отступа: шаг сетки бренда (32 px на холсте 1080), одинаков между лого и текстом
@@ -1423,7 +1422,7 @@ function placeholder(ctx: Ctx, r: Rect, label: string, S: number, brand: BrandTo
 }
 
 /** Широкий кадр: левые тексты идут одной колонкой сверху, чтобы кегль набирался крупно и без пустот между блоками */
-function wideColumn(elements: Element[], shown: (field: string) => boolean, short: (field: string) => boolean): Element[] {
+function wideColumn(elements: Element[], shown: (field: string) => boolean, short: (field: string) => boolean, logo?: LogoPos): Element[] {
   const visuals = elements.filter((e): e is Extract<Element, { type: "object" | "image" }> => (e.type === "object" || e.type === "image") && !e.parent);
   const visible = visuals.filter((v) => shown(v.field));
   const left = elements
@@ -1439,12 +1438,14 @@ function wideColumn(elements: Element[], shown: (field: string) => boolean, shor
   const w = beside.length || side ? Math.min(0.58, ...beside.map((v) => v.box.x - 0.02)) : below.length && left.length > 1 ? Math.min(...below.map((v) => v.box.x)) + 0.12 : 0.86;
   const h = below.length && left.length === 1 ? Math.max(head.box.h, Math.min(...below.map((v) => v.box.y)) - 0.02) : 1;
   const items = left.flatMap((e) => e.items);
+  // Знак внизу занимает нижнюю полосу: колонка над ним короче
+  const bottom = logo === "bl" || (logo === "br" && w > 0.8) ? 0.8 : 1;
   const title = items.find((i) => i.field === "title")!;
   const target = visible.length || side ? 0.078 : 0.1;
   const grow = Math.max(1, target / title.size.max);
   const merged: Element = {
     ...head,
-    box: { x: 0, y: 0, w: Math.max(w, 0.46), h },
+    box: { x: 0, y: 0, w: Math.max(w, 0.46), h: Math.min(h, bottom) },
     noLogoBox: undefined,
     items: items.map((i, n) => ({
       ...i,
