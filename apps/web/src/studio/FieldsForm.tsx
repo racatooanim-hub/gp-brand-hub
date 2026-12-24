@@ -533,6 +533,10 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             : "При включении фон меняется вместе с цветом поста. Для зелёного остаётся оригинал."}
           onChange={v => update(d => ({ ...d, autoBackground:v }), {separate:true})} />}
         {data.backgroundAssetId && (
+          <Toggle label="Авто-контраст текста" checked={data.autoContrast !== false}
+            onChange={v => update(d => ({ ...d, autoContrast:v }), {separate:true})} />
+        )}
+        {data.backgroundAssetId && (
           <div className="ff">
             {bgFormat && <>
               {head("Фон по форматам")}

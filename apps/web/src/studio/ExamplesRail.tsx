@@ -1,6 +1,6 @@
 import { Like } from "../components/Likes";
 import { useMemo, useState } from "react";
-import { type FormatItem, type Template } from "@gp/core";
+import { postTitle, type FormatItem, type Template } from "@gp/core";
 import { fetchDrafts } from "../api";
 import { useBrand } from "../context";
 import { useLive } from "../live";
@@ -60,7 +60,7 @@ export function ExamplesRail({ template, excludeId, format, limit, storageKey, t
             <div key={d.id} className="like-wrap">
               <a href={`#/studio/${d.id}`} className="rail-card" title="Открыть пример">
                 <PostThumb assets={assets} template={template} data={d.data} logos={logos} ready={ready} format={format} width={WIDTH} label={template.title} />
-                <strong>{template.title}</strong>
+                <strong title={template.title}>{d.name || postTitle(template, d.data)}</strong>
                 <AuthorChip login={d.author} />
               </a>
               <Like kind="draft" id={d.id} />

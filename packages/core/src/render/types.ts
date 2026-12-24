@@ -144,6 +144,8 @@ export interface PostData {
   /** Сдвиг увеличенного фона от -1 (левый/верхний край) до 1 (правый/нижний), 0 по центру */
   bgDx?: number;
   bgDy?: number;
+  /** Базовый текст поверх картинки-фона инвертируется в местах, где сливается с ней (по умолчанию включено) */
+  autoContrast?: boolean;
   verticalFit?: boolean;
   bottomFrame?: boolean;
   dates?: import("./dates").DateLayout;

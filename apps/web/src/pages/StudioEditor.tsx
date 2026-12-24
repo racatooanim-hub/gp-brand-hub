@@ -181,7 +181,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   const duplicate = async () => {
     if (!value) return;
     try {
-      const d = await createDraft(value.templateId, value.data, `${name || postTitle(template!, value.data)} (копия)`);
+      const d = await createDraft(value.templateId, { ...value.data, example: false }, `${name || postTitle(template!, value.data)} (копия)`);
       location.hash = `#/studio/${d.id}`;
       toast("Копия создана");
     } catch (e) {

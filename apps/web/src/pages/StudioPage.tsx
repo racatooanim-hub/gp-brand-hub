@@ -298,7 +298,7 @@ function StudioHome() {
                   </button>
                 </a>
                 <Like kind="draft" id={d.id} />
-                <strong>{tplById[d.templateId]?.title ?? d.templateId}</strong>
+                <strong title={tplById[d.templateId]?.title}>{d.name || (tplById[d.templateId] ? postTitle(tplById[d.templateId], d.data) : d.templateId)}</strong>
                 {!STATIC && <AuthorChip login={d.author} />}
               </div>
             ))}

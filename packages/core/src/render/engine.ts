@@ -7,10 +7,11 @@ import type { BrandTokens } from "../tokens";
 import { colorWithAlpha, cardPath, drawContain, drawCover, opaqueBounds, containRect, drawCoverFocus, drawDefaultBackground, drawGlass, drawNoise, drawSheenSweep, screenKey, type Rect } from "./paint";
 import { DEFAULT_MOTION, countText, motionAt, splitCount, type MotionState } from "./motion";
 import { isHangingWord, typograph } from "./typograph";
-import { DECOR_COLORS, themeOf, themedBrand } from "./theme";
+import { BG_THEMES, DECOR_COLORS, themeOf, themedBrand } from "./theme";
 import {
   backgroundCrop, layoutClassOf,
   type Align,
+  type BackgroundCrop,
   type AssetRef,
   type Box,
   type DecorColor,
@@ -226,7 +227,12 @@ interface Entry {
   lh: number;
   gapAfter: number;
   gapIsInner: boolean;
+  /** Строка дублируется на инверсионный слой авто-контраста */
+  inv?: boolean;
 }
+
+/** Слой инвертированного текста авто-контраста: после отрисовки обрезается маской и кладётся поверх. */
+type InvertPass = { canvas: any; ctx: Ctx; color: string; used: boolean };
 
 interface Placed {
   entry: Entry;
@@ -593,14 +599,28 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     ctx.scale(drift.kx, drift.ky);
     ctx.translate(-W / 2, -H / 2);
   }
-  if (bgImg) {
-    const crop = backgroundCrop(data, template.profileLogo ? format.id : undefined);
-    drawCoverFocus(ctx, bgImg, { x: 0, y: 0, w: W, h: H }, crop.bgScale, crop.bgDx, crop.bgDy);
+  const bgCrop = bgImg ? backgroundCrop(data, template.profileLogo ? format.id : undefined) : null;
+  if (bgImg && bgCrop) {
+    drawCoverFocus(ctx, bgImg, { x: 0, y: 0, w: W, h: H }, bgCrop.bgScale, bgCrop.bgDx, bgCrop.bgDy);
   }
   else if (!theme || bgStyle !== "none") drawDefaultBackground(ctx, brand, W, H, S, accentColor(brand, bgAccent), bgStyle, drift ? drift.phase : input.phase ?? 0);
   if (drift) {
     ctx.restore();
     drawFloatingBlobs(ctx, W, H, drift.phase, drift.strength, accentColor(brand, bgAccent));
+  }
+
+  // Маска мест картинки-фона, где базовый текст сливается с ней, и слой для его инвертированных копий
+  const textIsLight = luminance(brand.colors.text) > 0.5;
+  const contrastMask = bgImg && bgCrop && data.autoContrast !== false
+    ? contrastMaskFor(env, bgImg, { x: 0, y: 0, w: W, h: H }, bgCrop, drift, canvasW, canvasH, px, textIsLight)
+    : null;
+  let invertPass: InvertPass | null = null;
+  if (contrastMask) {
+    const canvas = env.createCanvas(canvasW, canvasH);
+    const ic = canvas.getContext("2d") as Ctx;
+    ic.setTransform(px, 0, 0, px, 0, 0);
+    ic.textBaseline = "alphabetic";
+    invertPass = { canvas, ctx: ic, color: textIsLight ? BG_THEMES.light.text : "#FFFFFF", used: false };
   }
   const grainOn = data.grainOn !== false;
   if (grainOn) drawNoise(ctx, env, { x: 0, y: 0, w: W, h: H }, brand.effects.grain, px);
@@ -1286,10 +1306,24 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         // Светлое стекло: цвета по умолчанию («текст» и «приглушённый») меняем на тёмные
         const onLight = el.parent === "card" && !!card && data.glassOn !== false && data.glassTone === "light";
         const valign = el.parent === "card" && cardBase ? "top" : el.valign;
-        drawStack(ctx, env, brand, template.fields, data, lang, input, box, el.items, el.gap * W, valign, align, W, tracking, format.minFont ?? null, issues, S, onLight, undefined, ms, isAnchor(el), ext?.avoid ?? null);
+        drawStack(ctx, env, brand, template.fields, data, lang, input, box, el.items, el.gap * W, valign, align, W, tracking, format.minFont ?? null, issues, S, onLight, undefined, ms, isAnchor(el), ext?.avoid ?? null, invertPass);
         break;
       }
     }
+  }
+
+  // Инвертированные копии базового текста обрезаются маской и ложатся поверх обычных
+  if (invertPass?.used && contrastMask) {
+    const ic = invertPass.ctx;
+    ic.save();
+    ic.setTransform(1, 0, 0, 1, 0, 0);
+    ic.globalCompositeOperation = "destination-in";
+    ic.drawImage(contrastMask, 0, 0, canvasW, canvasH);
+    ic.restore();
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(invertPass.canvas, 0, 0);
+    ctx.restore();
   }
 
   env.layerStart?.("front");
@@ -1393,6 +1427,7 @@ function drawStack(
   ms?: MotionState | null,
   capAlign = false,
   avoid: Rect | null = null,
+  inv: InvertPass | null = null,
 ) {
   // Список абзацев с их стилями
   const entries: Entry[] = [];
@@ -1402,13 +1437,16 @@ function drawStack(
     if (!def) continue;
     const roleFont = brand.fonts[item.role];
     const weight = item.weight ?? (item.role === "display" ? roleFont.weights[roleFont.weights.length - 1] : roleFont.weights[0]);
+    const own = data.colors?.[def.id];
+    const color = textColor(brand, data, def.id, item.color, onLight);
     const base = {
       field: def.id,
       family: roleFont.family,
       weight,
       maxPx: item.size.max * W,
       minPx: item.size.min * W,
-      color: textColor(brand, data, def.id, item.color, onLight),
+      color,
+      inv: !!inv && !onLight && (!own || own === "auto") && (color === brand.colors.text || color === brand.colors.textMuted),
       maxLines: item.maxLines,
       lh: item.lineHeight ?? (item.role === "display" ? brand.type.lineHeight : 1.28),
     };
@@ -1575,8 +1613,8 @@ function drawStack(
   // Позиция блока
   const startY = (valign === "top" ? box.y : valign === "middle" ? box.y + (box.h - total) / 2 : box.y + box.h - total) - capOffset;
 
-  // Проверка контраста по реальным пикселям под текстом
-  if (!ms) contrastCheck(ctx, env, input, box, startY, total, placed, issues);
+  // Проверка контраста по реальным пикселям под текстом; строки, которые покроет авто-контраст, не проверяем
+  if (!ms) contrastCheck(ctx, env, input, box, startY, total, inv ? placed.filter((p) => !p.entry.inv) : placed, issues);
 
   // Анимация текста: построчное появление, пульс акцента, счётчик у первого числа
   const nLines = placed.reduce((a, p) => a + p.lines.length, 0);
@@ -1591,6 +1629,12 @@ function drawStack(
   placed.forEach((p, i) => {
     const { entry: e, size, lines, starts } = p;
     setFont(ctx, e, size, tracking);
+    const ictx = inv && e.inv ? inv.ctx : null;
+    if (ictx && inv) {
+      setFont(ictx, e, size, tracking);
+      ictx.fillStyle = inv.color;
+      ictx.textAlign = e.bullet ? "left" : align;
+    }
     // Текст в акцентном цвете на пульсе светлеет
     ctx.fillStyle = pulse > 0 && e.color === accentHex ? mixToWhite(e.color, 0.38 * pulse) : e.color;
     const lineH = size * e.lh;
@@ -1617,6 +1661,7 @@ function drawStack(
       }
       const baseline = y + (lineH - size) / 2 + size * 0.8 + dy;
       ctx.globalAlpha = alpha;
+      if (ictx) ictx.globalAlpha = alpha;
       if (e.bullet && li === 0) {
         const m = size * 0.3 * (1 + 0.55 * pulse);
         ctx.save();
@@ -1628,6 +1673,10 @@ function drawStack(
         const width = dateWidth(e.dates) * size;
         const left = textAlign === "center" ? x - width / 2 : textAlign === "right" ? x - width : x;
         drawDates(ctx, e.dates, lang, left, y + dy, size, textColor(brand, data, "unit", "text", onLight), brand.fonts.text.family);
+        if (ictx && inv) {
+          inv.used = true;
+          drawDates(ictx, e.dates, lang, left, y + dy, size, inv.color, brand.fonts.text.family);
+        }
       } else if (counterEntry === e && !(e.hl && data.highlightStyles?.[e.field] === "marker") && ms?.counter != null && li === lines.findIndex((l) => /\d/.test(l))) {
         // Положение считаем по итоговому тексту: строка и ячейки цифр стоят на месте, ничего не сдвигается
         const finalW = ctx.measureText(line).width;
@@ -1667,19 +1716,30 @@ function drawStack(
         let sx = textAlign === "center" ? x - total / 2 : textAlign === "right" ? x - total : x;
         const keep = ctx.fillStyle;
         ctx.textAlign = "left";
+        if (ictx) ictx.textAlign = "left";
         for (const r of runs) {
           const marker = r.on && data.highlightStyles?.[e.field] === "marker";
           if (marker) paintMarker(ctx, sx, baseline, ctx.measureText(r.t).width, size, lineH, r === runs[0], r === runs[runs.length - 1]);
           ctx.fillStyle = marker ? "#111311" : r.on ? accentHex : keep;
           ctx.fillText(r.t, sx, baseline);
+          if (ictx && !r.on && inv) {
+            inv.used = true;
+            ictx.fillText(r.t, sx, baseline);
+          }
           sx += ctx.measureText(r.t).width;
         }
         ctx.fillStyle = keep;
         ctx.textAlign = textAlign;
+        if (ictx) ictx.textAlign = textAlign;
       } else {
         ctx.fillText(line, x, baseline);
+        if (ictx && inv) {
+          inv.used = true;
+          ictx.fillText(line, x, baseline);
+        }
       }
       ctx.globalAlpha = 1;
+      if (ictx) ictx.globalAlpha = 1;
       y += lineH;
     });
     if (i < placed.length - 1) y += e.gapIsInner ? e.gapAfter * size : gap * f + e.gapAfter * f;
@@ -1709,6 +1769,73 @@ function drawCountingLine(ctx: Ctx, line: string, p: number, startX: number, bas
     ctx.fillText(ch, xAt(i) + (slotW - ctx.measureText(ch).width) / 2, baseline);
   }
   if (parts.suf) ctx.fillText(parts.suf, xAt(parts.num.length), baseline);
+}
+
+const CONTRAST_MASK_CACHE = new WeakMap<object, Map<string, any>>();
+
+/** Альфа-маска картинки-фона: где базовый текст сливается с ней (для белого текста светлые места, для тёмного — тёмные). */
+function contrastMaskFor(
+  env: RenderEnv,
+  img: any,
+  rect: Rect,
+  crop: BackgroundCrop,
+  drift: { dx: number; dy: number; kx: number; ky: number } | null,
+  canvasW: number,
+  canvasH: number,
+  px: number,
+  textIsLight: boolean,
+): any | null {
+  let map = CONTRAST_MASK_CACHE.get(img);
+  const key = [canvasW, canvasH, px, crop.bgScale, crop.bgDx, crop.bgDy, drift ? [drift.dx, drift.dy, drift.kx, drift.ky].map((v) => v.toFixed(3)).join(",") : "", textIsLight ? 1 : 0].join("|");
+  const hit = map?.get(key);
+  if (hit !== undefined) return hit;
+  const src = env.createCanvas(canvasW, canvasH);
+  const sc = src.getContext("2d");
+  sc.setTransform(px, 0, 0, px, 0, 0);
+  if (drift) {
+    sc.translate(rect.w / 2 + drift.dx * rect.w, rect.h / 2 + drift.dy * rect.h);
+    sc.scale(drift.kx, drift.ky);
+    sc.translate(-rect.w / 2, -rect.h / 2);
+  }
+  drawCoverFocus(sc, img, rect, crop.bgScale, crop.bgDx, crop.bgDy);
+  const mask = lightMaskFromImage(env, src, canvasW, canvasH, textIsLight);
+  if (!map) {
+    map = new Map();
+    CONTRAST_MASK_CACHE.set(img, map);
+  }
+  if (map.size > 12) map.clear();
+  map.set(key, mask);
+  return mask;
+}
+
+/** Альфа-маска «здесь базовый текст не читается»: плавный порог по яркости, умноженный на непрозрачность пикселя. */
+export function lightMaskFromImage(env: RenderEnv, src: any, w: number, h: number, textIsLight: boolean): any | null {
+  const k = Math.min(1, 1024 / Math.max(w, h));
+  const mw = Math.max(1, Math.round(w * k));
+  const mh = Math.max(1, Math.round(h * k));
+  const small = env.createCanvas(mw, mh);
+  const sc = small.getContext("2d");
+  sc.drawImage(src, 0, 0, mw, mh);
+  const d = sc.getImageData(0, 0, mw, mh).data;
+  const out = sc.createImageData(mw, mh);
+  const o = out.data;
+  let any = false;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3] / 255;
+    if (a <= 0.03) continue;
+    const lum = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+    const need = Math.min(1, Math.max(0, ((textIsLight ? lum : 1 - lum) - 0.55) / 0.2)) * a;
+    if (need <= 0) continue;
+    any = true;
+    o[i] = 255;
+    o[i + 1] = 255;
+    o[i + 2] = 255;
+    o[i + 3] = Math.round(need * 255);
+  }
+  if (!any) return null;
+  const mask = env.createCanvas(mw, mh);
+  mask.getContext("2d").putImageData(out, 0, 0);
+  return mask;
 }
 
 /** Берёт реальные пиксели под блоком текста и сравнивает с цветом шрифта. */
