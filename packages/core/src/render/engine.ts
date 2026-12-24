@@ -1438,14 +1438,15 @@ function wideColumn(elements: Element[], shown: (field: string) => boolean, shor
   const w = beside.length || side ? Math.min(0.58, ...beside.map((v) => v.box.x - 0.02)) : below.length && left.length > 1 ? Math.min(...below.map((v) => v.box.x)) + 0.12 : 0.86;
   const h = below.length && left.length === 1 ? Math.max(head.box.h, Math.min(...below.map((v) => v.box.y)) - 0.02) : 1;
   const items = left.flatMap((e) => e.items);
+  const full = logo?.startsWith("b") && !beside.length && !side ? 1 : 0;
   // Знак внизу занимает нижнюю полосу: колонка над ним короче
-  const bottom = logo === "bl" || (logo === "br" && w > 0.8) ? 0.8 : 1;
+  const bottom = logo === "bl" || (logo === "br" && (full || w > 0.8)) ? 0.8 : 1;
   const title = items.find((i) => i.field === "title")!;
   const target = visible.length || side ? 0.078 : 0.1;
   const grow = Math.max(1, target / title.size.max);
   const merged: Element = {
     ...head,
-    box: { x: 0, y: 0, w: Math.max(w, 0.46), h: Math.min(h, bottom) },
+    box: { x: 0, y: 0, w: full || Math.max(w, 0.46), h: Math.min(h, bottom) },
     noLogoBox: undefined,
     items: items.map((i, n) => ({
       ...i,
@@ -1639,17 +1640,29 @@ function drawStack(
     const size = title.maxPx;
     const lines = title.maxLines;
     if (lines && step > 0) title.maxLines = lines + 1;
-    for (let k = factor; ; k = step > 0 ? Math.max(1, k * 0.96) : k) {
-      title.maxPx = size * k;
-      title.minPx = Math.min(title.minPx, title.maxPx);
-      f = 1;
-      result = measure(f);
-      if (result.ok || step < 0 || k === 1) break;
+    const others = result.placed.map((p) => p.entry).filter((e) => e !== title).map((e) => ({ e, maxPx: e.maxPx, minPx: e.minPx }));
+    // Крупнее: заголовку отдаётся место остальных абзацев, они уступают, но не больше чем вдвое
+    // Сначала бережём остальные абзацы: берём самый крупный заголовок при наименьшей их уступке
+    const grow = step > 0 ? [factor, 1.24, 1.15, 1.1].filter((k) => k <= factor) : [factor];
+    let done = false;
+    for (const g of step > 0 ? [1, 0.92, 0.84, 0.75, 0.66, 0.58, 0.5, 0.45] : [1]) {
+      for (const k of grow) {
+        title.maxPx = size * k;
+        title.minPx = Math.min(title.minPx, title.maxPx);
+        for (const o of others) Object.assign(o.e, { maxPx: o.maxPx * g, minPx: Math.min(o.minPx, o.maxPx * g) });
+        f = 1;
+        result = measure(f);
+        done = result.ok || step < 0;
+        if (done) break;
+      }
+      if (done) break;
     }
-    if (!result.ok) {
+    if (!done) {
+      for (const o of others) Object.assign(o.e, { maxPx: o.maxPx, minPx: o.minPx });
       title.maxPx = size;
       title.maxLines = lines;
       ({ f, result } = fit());
+      issues.push({ code: "tooLong", severity: "warn", field: "title", message: "Крупнее заголовок здесь не помещается. Сократите текст." });
     }
   }
   const { placed, total } = result;
