@@ -61,9 +61,9 @@ export function carryOverData(old: PostData, from: Template, to: Template): Post
   if (old.motion) next.motion = { ...old.motion, presets: old.motion.presets.filter((id) => !to.motion || to.motion.includes(id)) };
   next.grainOn = old.grainOn;
   next.logoOn = old.logoOn;
+  next.profileBackgrounds = old.profileBackgrounds;
   if (from.profileLogo && to.profileLogo) {
     next.profileScales = old.profileScales;
-    next.profileBackgrounds = old.profileBackgrounds;
     for (const key of Object.keys(old.fields)) {
       if (/^logoDecor-\d+$/.test(key)) next.fields[key] = old.fields[key];
     }

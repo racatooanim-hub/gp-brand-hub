@@ -496,6 +496,8 @@ h2 { text-transform: uppercase; letter-spacing: -.005em; }
 .btn.ghost { background: transparent; backdrop-filter: none; }
 .chip { border-color: var(--line); background: var(--glass); }
 .chip.on { background: var(--btn-grad); border-color: transparent; color: #04210a; font-weight: 600; }
+.chip-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); margin-left: 6px; vertical-align: 2px; }
+.chip.on .chip-dot { background: #04210a; }
 input, select, textarea { background: var(--well, rgba(0,0,0,.35)); border-color: var(--line); }
 input:focus, select:focus, textarea:focus { border-color: color-mix(in srgb, var(--lime) 70%, transparent); }
 .btn:focus-visible, .chip:focus-visible, .tab:focus-visible, .asset-card:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: var(--lime); }

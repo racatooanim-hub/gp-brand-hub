@@ -608,7 +608,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     ctx.scale(drift.kx, drift.ky);
     ctx.translate(-W / 2, -H / 2);
   }
-  const bgCrop = bgImg ? backgroundCrop(data, template.profileLogo ? format.id : undefined) : null;
+  const bgCrop = bgImg ? backgroundCrop(data, format.id) : null;
   if (bgImg && bgCrop) {
     drawCoverFocus(ctx, bgImg, { x: 0, y: 0, w: W, h: H }, bgCrop.bgScale, bgCrop.bgDx, bgCrop.bgDy);
   }

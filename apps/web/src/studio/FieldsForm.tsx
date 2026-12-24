@@ -317,7 +317,9 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
   );
   const [selectedBgFormat, selectBgFormat] = useState("");
   const bgFormats = brand.formats.items.filter(f => formatIds.includes(f.id));
-  const bgFormat = template.profileLogo ? bgFormats.find(f => f.id === selectedBgFormat) ?? bgFormats[0] : undefined;
+  const bgFormat = template.profileLogo
+    ? bgFormats.find(f => f.id === selectedBgFormat) ?? bgFormats[0]
+    : bgFormats.find(f => f.id === selectedBgFormat);
   const crop = backgroundCrop(data, bgFormat?.id);
   const bgScale = Math.max(1, Math.min(3, crop.bgScale));
   const setBg = (patch: Partial<BackgroundCrop>, separate = false) => update(d => {
@@ -325,7 +327,15 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
     const next = { ...backgroundCrop(d, bgFormat.id), ...patch };
     return { ...d, profileBackgrounds: { ...d.profileBackgrounds, [bgFormat.id]: next } };
   }, separate ? { separate: true } : undefined);
-  const dropBg = () => update((d) => ({ ...d, backgroundAssetId: null }), { separate: true });
+  const dropBg = () => update((d) => ({ ...d, backgroundAssetId: null, profileBackgrounds: undefined }), { separate: true });
+  const resetBg = () => update((d) => {
+    if (!bgFormat) return { ...d, bgScale: undefined, bgDx: undefined, bgDy: undefined };
+    if (!template.profileLogo) {
+      const { [bgFormat.id]: _drop, ...rest } = d.profileBackgrounds ?? {};
+      return { ...d, profileBackgrounds: Object.keys(rest).length ? rest : undefined };
+    }
+    return { ...d, profileBackgrounds: { ...d.profileBackgrounds, [bgFormat.id]: { bgScale: 1, bgDx: 0, bgDy: 0 } } };
+  }, { separate: true });
   const bgEffect = data.bgStyle ?? brand.tokens.effects.background ?? "glow";
 
   return (
@@ -515,7 +525,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             <button
               className="asset-slot wide"
               onClick={() =>
-                setPicker({ title: "Фон", category: template.visual.background.category, value: data.backgroundAssetId, onPick: (id) => { update((d) => ({ ...d, ...(template.profileLogo && id !== d.backgroundAssetId ? { profileBackgrounds: undefined, bgScale: 1, bgDx: 0, bgDy: 0 } : {}), backgroundAssetId: id, autoBackground: solid && !!nativeThemeOf(id) }), { separate: true }); setPicker(null); } })
+                setPicker({ title: "Фон", category: template.visual.background.category, value: data.backgroundAssetId, onPick: (id) => { update((d) => ({ ...d, ...(id !== d.backgroundAssetId ? { profileBackgrounds: undefined, bgScale: undefined, bgDx: undefined, bgDy: undefined } : {}), backgroundAssetId: id, autoBackground: solid && !!nativeThemeOf(id) }), { separate: true }); setPicker(null); } })
               }
             >
               {data.backgroundAssetId ? <img src={backgroundUrl(data,true)} alt="" /> : <em>{solid ? "Без картинки" : "Фон бренда"}</em>}
@@ -538,11 +548,13 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
         )}
         {data.backgroundAssetId && (
           <div className="ff">
-            {bgFormat && <>
+            {(bgFormat || !template.profileLogo) && <>
               {head("Фон по форматам")}
               <div className="chips">
-                {bgFormats.map(f => <button key={f.id} type="button" className={bgFormat.id === f.id ? "chip on" : "chip"}
-                  aria-pressed={bgFormat.id === f.id} onClick={() => selectBgFormat(f.id)}>{f.title}</button>)}
+                {!template.profileLogo && <button type="button" className={!bgFormat ? "chip on" : "chip"}
+                  aria-pressed={!bgFormat} onClick={() => selectBgFormat("")}>Общий</button>}
+                {bgFormats.map(f => <button key={f.id} type="button" className={bgFormat?.id === f.id ? "chip on" : "chip"}
+                  aria-pressed={bgFormat?.id === f.id} onClick={() => selectBgFormat(f.id)}>{f.title}{!template.profileLogo && data.profileBackgrounds?.[f.id] && <i className="chip-dot" />}</button>)}
               </div>
             </>}
             <div className="ff-head">
@@ -563,7 +575,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                   </div>
                 </div>
                 {bgFormat && bgScale === 1 && <small className="ff-hint">Сдвиг доступен по осям, где фон выходит за края. Для сдвига по обеим осям увеличьте масштаб.</small>}
-                <button className="btn ghost small" onClick={() => setBg(bgFormat ? { bgScale: 1, bgDx: 0, bgDy: 0 } : { bgScale: undefined, bgDx: undefined, bgDy: undefined }, true)}>
+                <button className="btn ghost small" onClick={resetBg}>
                   {bgFormat ? "Сбросить фон · " + bgFormat.title : "Сбросить масштаб"}
                 </button>
               </>
