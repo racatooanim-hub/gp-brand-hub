@@ -18,6 +18,7 @@ const readJson = <T>(p: string): T => JSON.parse(fs.readFileSync(path.join(ROOT,
 const brand = readJson<BrandTokens>("brand/brand.json");
 const formats = readJson<{ items: FormatItem[] }>("formats/formats.json").items;
 const template = readJson<Template>("templates/new-feature.json");
+const notice = readJson<Template>("templates/service-notice.json");
 const format = formats.find((f) => f.id === "square")!;
 const env: RenderEnv = { createCanvas: (w, h) => createCanvas(w, h) };
 let images: Record<string, any> = {};
@@ -49,9 +50,9 @@ function post(over: Partial<PostData>): PostData {
   return { ...d, ...over };
 }
 
-function render(data: PostData, lang: Lang = "ru") {
+function render(data: PostData, lang: Lang = "ru", tpl: Template = template) {
   const canvas = createCanvas(format.width!, format.height!);
-  renderPost(canvas.getContext("2d"), env, { brand, template, format, lang, data, images, logos: {}, assets: {} });
+  renderPost(canvas.getContext("2d"), env, { brand, template: tpl, format, lang, data, images, logos: {}, assets: {} });
   return canvas.getContext("2d").getImageData(0, 0, format.width!, format.height!).data;
 }
 
@@ -125,6 +126,45 @@ describe("авто-контраст текста", () => {
     let diff = 0;
     for (let i = 0; i < off.length; i += 401) if (Math.abs(off[i] - on[i]) > 4) diff++;
     expect(diff).toBe(0);
+  });
+
+  it("крупные даты с явным белым цветом поля инверсируются (регрессия: accent/override не базовый)", () => {
+    const base = defaultPostData(notice);
+    base.fields.title = { ru: "Поддержка на каникулах", en: "Support on holidays" };
+    base.composition = "top";
+    base.backgroundAssetId = "half";
+    base.grainOn = false;
+    base.dates = { mode: "range", items: [{ day: "31", month: 12 }, { day: "10", month: 1 }] };
+    base.colors = { value: "white" };
+    const off = render({ ...base, autoContrast: false }, "ru", notice);
+    const on = render(base, "ru", notice);
+    const splitX = (960 / 1600) * 1080;
+    const changed: number[] = [];
+    for (let y = 400; y < 1080; y++) {
+      for (let x = Math.round(splitX) + 30; x < 1080; x++) {
+        const o = (y * 1080 + x) * 4;
+        if (Math.abs(on[o] - off[o]) > 80) changed.push(o);
+      }
+    }
+    expect(changed.length).toBeGreaterThan(200);
+    expect(meanLum(on, changed)).toBeLessThan(100);
+    // Зелёный акцент не инвертируется: без override числа остаются акцентными
+    const accent = defaultPostData(notice);
+    accent.fields.title = { ru: "Поддержка на каникулах", en: "Support on holidays" };
+    accent.composition = "top";
+    accent.backgroundAssetId = "half";
+    accent.grainOn = false;
+    accent.dates = { mode: "range", items: [{ day: "31", month: 12 }, { day: "10", month: 1 }] };
+    const aOff = render({ ...accent, autoContrast: false }, "ru", notice);
+    const aOn = render(accent, "ru", notice);
+    let adiff = 0;
+    for (let y = 400; y < 1080; y++) {
+      for (let x = 0; x < 1080; x++) {
+        const o = (y * 1080 + x) * 4;
+        if (Math.abs(aOn[o] - aOff[o]) > 40) adiff++;
+      }
+    }
+    expect(adiff).toBeLessThan(200);
   });
 
   it("выключенный флаг повторяет прежний рендер", () => {

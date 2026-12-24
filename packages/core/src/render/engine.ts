@@ -2,7 +2,7 @@ import { fitFrame } from "./frameFit";
 import { noticeFields, supportsDates, dateWidth, drawDates, validDate, type DateLayout } from "./dates";
 import { paintMarker } from "./marker";
 import { logoBadges } from "./logoBadge";
-import { isHex, luminance } from "../color";
+import { colorFamily, isHex, luminance } from "../color";
 import type { BrandTokens } from "../tokens";
 import { colorWithAlpha, cardPath, drawContain, drawCover, opaqueBounds, containRect, drawCoverFocus, drawDefaultBackground, drawGlass, drawNoise, drawSheenSweep, screenKey, type Rect } from "./paint";
 import { DEFAULT_MOTION, countText, motionAt, splitCount, type MotionState } from "./motion";
@@ -232,7 +232,16 @@ interface Entry {
 }
 
 /** Слой инвертированного текста авто-контраста: после отрисовки обрезается маской и кладётся поверх. */
-type InvertPass = { canvas: any; ctx: Ctx; color: string; used: boolean };
+type InvertPass = { canvas: any; ctx: Ctx; color: string; used: boolean; textIsLight: boolean };
+
+/** Ахроматичный цвет текста (белый/серый/чёрный) — инвертируется авто-контрастом; цветные акценты не трогаем. */
+function isNeutral(color: string): boolean {
+  try {
+    return isHex(color) && colorFamily(color) === "neutral";
+  } catch {
+    return false;
+  }
+}
 
 interface Placed {
   entry: Entry;
@@ -620,7 +629,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     const ic = canvas.getContext("2d") as Ctx;
     ic.setTransform(px, 0, 0, px, 0, 0);
     ic.textBaseline = "alphabetic";
-    invertPass = { canvas, ctx: ic, color: textIsLight ? BG_THEMES.light.text : "#FFFFFF", used: false };
+    invertPass = { canvas, ctx: ic, color: textIsLight ? BG_THEMES.light.text : "#FFFFFF", used: false, textIsLight };
   }
   const grainOn = data.grainOn !== false;
   if (grainOn) drawNoise(ctx, env, { x: 0, y: 0, w: W, h: H }, brand.effects.grain, px);
@@ -1446,7 +1455,8 @@ function drawStack(
       maxPx: item.size.max * W,
       minPx: item.size.min * W,
       color,
-      inv: !!inv && !onLight && (!own || own === "auto") && (color === brand.colors.text || color === brand.colors.textMuted),
+      inv: !!inv && !onLight && (!own || own === "auto" || isNeutral(color))
+        && (color === brand.colors.text || color === brand.colors.textMuted || (isNeutral(color) && inv!.textIsLight === luminance(color) > 0.5)),
       maxLines: item.maxLines,
       lh: item.lineHeight ?? (item.role === "display" ? brand.type.lineHeight : 1.28),
     };
