@@ -416,14 +416,16 @@ function DraftCard({ d, tpl, assets, logos, ready, archived, onAction, onDelete,
         <div className="draft-link" title={title + " · " + category}>
           <span className="thumb-link">{thumb}</span>
           <strong>{title}</strong>
-          <span className="muted"><time dateTime={d.archivedAt ?? d.updatedAt}>{category} · в архиве {fmtDate(d.archivedAt ?? d.updatedAt)}</time></span>
+          <span className="muted">{category}</span>
+          <time className="muted" dateTime={d.archivedAt ?? d.updatedAt}>в архиве {fmtDate(d.archivedAt ?? d.updatedAt)}</time>
           {!STATIC && <AuthorChip login={d.archivedBy || d.author} prefix="архив" />}
         </div>
       ) : (
         <a href={`#/studio/${d.id}`} className="draft-link" title={title + " · " + category}>
           <span className="thumb-link">{thumb}</span>
           <strong>{title}</strong>
-          <span className="muted"><time dateTime={d.updatedAt}>{category} · {fmtDate(d.updatedAt)}</time></span>
+          <span className="muted">{category}</span>
+          <time className="muted" dateTime={d.updatedAt}>изменён {fmtDate(d.updatedAt)}</time>
           {!STATIC && <AuthorChip login={d.author} />}
         </a>
       )}
