@@ -9,6 +9,7 @@ import { DIRS, readJson, safeJoin, writeFileAtomic, MIME } from "./config";
 import { db, drafts, exportsTable, newId, type ExportFile } from "./db";
 import { logChange } from "./changelog";
 import { parseProfilePatch, type Profile } from "../../accounts";
+import { OWNER, initUsersTable, userRow } from "./users";
 
 export const studio = new Hono<{ Variables: { user: string } }>();
 
@@ -66,23 +67,26 @@ studio.put("/likes/:key", async (c) => {
 });
 
 const LOCAL_NAME = "Локальный пользователь";
+initUsersTable(db);
 const profileOf = (login: string): Profile => {
   const r = db.prepare("SELECT name, avatar, updated_at FROM profiles WHERE login = ?").get(login);
+  const u = userRow(db, login);
   return {
     login,
-    name: String(r?.name || (login === "local" ? LOCAL_NAME : login)),
+    ...(u?.title ? { title: u.title } : {}),
+    name: String(r?.name || u?.name || (login === "local" ? LOCAL_NAME : login)),
     avatar: (r?.avatar as string | null) ?? null,
     updatedAt: (r?.updated_at as string | null) ?? null,
   };
 };
 
 studio.get("/me", (c) => {
-  const { login, name, avatar } = profileOf(c.get("user"));
-  return c.json({ login, name, avatar });
+  const { login, name, avatar, title } = profileOf(c.get("user"));
+  return c.json({ login, name, avatar, title: title ?? "", admin: login === OWNER });
 });
 
 studio.get("/profiles", (c) => {
-  const logins = new Set(["local", ...db.prepare("SELECT login FROM profiles").all().map((r) => String(r.login))]);
+  const logins = new Set(["local", ...db.prepare("SELECT login FROM profiles").all().map((r) => String(r.login)), ...db.prepare("SELECT login FROM users").all().map((r) => String(r.login))]);
   return c.json([...logins].map(profileOf));
 });
 
@@ -98,8 +102,9 @@ studio.put("/me", async (c) => {
   const avatar = patch.avatar === undefined ? cur.avatar : patch.avatar;
   const updatedAt = new Date().toISOString();
   db.prepare("INSERT OR REPLACE INTO profiles (login, name, avatar, updated_at) VALUES (?,?,?,?)").run(me, name, avatar, updatedAt);
+  db.prepare("UPDATE users SET name = ? WHERE login = ?").run(name, me);
   emit("profiles");
-  return c.json({ login: me, name, avatar, updatedAt });
+  return c.json({ login: me, name, avatar, updatedAt, ...(cur.title ? { title: cur.title } : {}) });
 });
 
 studio.get("/drafts", (c) => c.json(drafts.list()));

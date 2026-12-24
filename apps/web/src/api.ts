@@ -195,7 +195,32 @@ export interface Profile {
   name: string;
   avatar: string | null;
   updatedAt?: string | null;
+  title?: string;
+  admin?: boolean;
 }
+export interface HubUser {
+  login: string;
+  name: string;
+  title: string;
+  note: string;
+  disabled: boolean;
+  source: "owner" | "secret" | "user";
+  createdAt: string | null;
+  createdBy: string | null;
+}
+export interface UserInput {
+  login: string;
+  name: string;
+  title: string;
+  note: string;
+  password: string;
+}
+export const fetchUsers = () => api<HubUser[]>("/api/admin/users");
+export const createUser = (input: UserInput) => api<HubUser>("/api/admin/users", json("POST", input));
+export const updateUser = (login: string, patch: Partial<Omit<UserInput, "login">> & { disabled?: boolean }) =>
+  api<HubUser>(`/api/admin/users/${encodeURIComponent(login)}`, json("PUT", patch));
+export const deleteUser = (login: string) => api<{ ok: true }>(`/api/admin/users/${encodeURIComponent(login)}`, { method: "DELETE" });
+export const changeMyPassword = (current: string, next: string) => api<{ ok: true }>("/api/me/password", json("PUT", { current, next }));
 export const checkSession = async (): Promise<Profile | null> => {
   const res = await fetch("/api/me");
   return res.ok ? res.json() : null;

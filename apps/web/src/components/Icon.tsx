@@ -5,6 +5,7 @@ const paths: Record<string,string> = {
   prompts:"M4 5l7 7-7 7 M13 19h8",
   studio:"M3 21l1-5L18 2l4 4L8 20Z M15 5l4 4 M13 21h8",
   templates:"M3 3h7v10H3z M14 3h7v6h-7z M3 17h7v4H3z M14 13h7v8h-7z",
+  users:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
   copy:"M8 8h13v13H8Z M4 16H3V3h13v1",
   trash:"M3 6h18 M9 6V3h6v3 M5 6l1 15h12l1-15 M10 10v7 M14 10v7",
   undo:"M8 4 3 9l5 5 M4 9h11a5 5 0 0 1 0 10h-4",

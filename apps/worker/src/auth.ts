@@ -1,5 +1,9 @@
-// Сессия: cookie gpbh_session = "login.expiry.hmac", подписана SESSION_SECRET (HMAC-SHA256).
+// Сессия: cookie gpbh_session = "login.expiry.hmac" (секретные пользователи) или
+// "login.expiry.sv.hmac" (пользователи из D1, sv — версия сессии), подпись SESSION_SECRET (HMAC-SHA256).
 // Логины и пароли — секреты воркера: HUB_LOGIN + HUB_PASSWORD, либо список HUB_USERS (JSON).
+import { derivePassword, type UserDoc } from "../../accounts";
+import { getDoc, putDoc, delDoc, type Env } from "./store";
+
 const COOKIE = "gpbh_session";
 const SESSION_DAYS = 30;
 
@@ -59,8 +63,8 @@ async function hmac(env: AuthEnv, msg: string): Promise<string> {
   return btoa(String.fromCharCode(...sig)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-export async function signSession(env: AuthEnv, login: string, expires: number): Promise<string> {
-  const payload = `${encodeURIComponent(login)}.${expires}`;
+export async function signSession(env: AuthEnv, login: string, expires: number, sv?: number): Promise<string> {
+  const payload = `${encodeURIComponent(login)}.${expires}${sv === undefined ? "" : "." + sv}`;
   return `${payload}.${await hmac(env, payload)}`;
 }
 
@@ -70,20 +74,62 @@ export function sessionCookie(token: string): string {
 
 export const clearCookie = `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
 
-/** Проверяет cookie и возвращает логин или null. Смена SESSION_SECRET разлогинивает всех. */
-export async function sessionUser(request: Request, env: AuthEnv): Promise<string | null> {
+/** Проверяет cookie и возвращает логин или null. Смена SESSION_SECRET разлогинивает всех;
+ *  пользователь из D1 должен существовать, быть включён и иметь ту же версию сессии. */
+export async function sessionUser(request: Request, env: AuthEnv & Partial<Env>): Promise<string | null> {
   if (!env.SESSION_SECRET) return null;
   const cookie = request.headers.get("Cookie") ?? "";
-  const m = cookie.match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`));
+  const m = cookie.match(new RegExp(`(?:^|;\s*)${COOKIE}=([^;]+)`));
   if (!m) return null;
   const parts = m[1].split(".");
-  if (parts.length !== 3) return null;
-  const [loginEnc, expires, sig] = parts;
-  if (Number(expires) < Date.now()) return null;
-  const expected = await hmac(env, `${loginEnc}.${expires}`);
+  if (parts.length !== 3 && parts.length !== 4) return null;
+  const sig = parts[parts.length - 1];
+  const signed = parts.slice(0, -1);
+  if (Number(signed[1]) < Date.now()) return null;
+  const expected = await hmac(env, signed.join("."));
   if (!(await sameSecret(sig, expected))) return null;
-  const login = decodeURIComponent(loginEnc);
-  return users(env).some((u) => u.login === login) ? login : null;
+  const login = decodeURIComponent(signed[0]);
+  if (parts.length === 3) return users(env).some((u) => u.login === login) ? login : null;
+  if (!env.DB) return null;
+  const doc = await getDoc<UserDoc>(env as Env, "user", login);
+  return doc && !doc.disabled && doc.sv === Number(signed[2]) ? login : null;
+}
+
+export const isOwner = (env: AuthEnv, login: string) => !!login && login === ownerLogin(env);
+
+/** Проверка пароля пользователя из D1 (хэш PBKDF2, сравнение в постоянное время). */
+export async function checkUserPassword(doc: UserDoc | null, password: string): Promise<boolean> {
+  const hash = await derivePassword(password, doc?.salt ?? "AAAAAAAAAAAAAAAAAAAAAA==", doc?.iterations ?? 100000);
+  return !!doc && (await sameSecret(hash, doc.passwordHash));
+}
+
+const FAIL_LIMIT = 5;
+const BLOCK_MS = 5 * 60000;
+const FAIL_WINDOW_MS = 15 * 60000;
+interface FailDoc {
+  count: number;
+  last: number;
+  until: number;
+}
+const failKey = (login: string) => login.trim().toLowerCase().slice(0, 64);
+
+/** Сколько минут осталось до конца блокировки логина (0 — не заблокирован). */
+export async function blockedMinutes(env: Env, login: string): Promise<number> {
+  const f = await getDoc<FailDoc>(env, "loginfail", failKey(login));
+  return f && f.until > Date.now() ? Math.ceil((f.until - Date.now()) / 60000) : 0;
+}
+
+export async function recordFail(env: Env, login: string): Promise<void> {
+  const key = failKey(login);
+  const now = Date.now();
+  const f = await getDoc<FailDoc>(env, "loginfail", key);
+  const active = !!f && now - f.last < FAIL_WINDOW_MS && !(f.until && f.until <= now);
+  const count = (active ? f!.count : 0) + 1;
+  await putDoc(env, "loginfail", key, { count, last: now, until: count >= FAIL_LIMIT ? now + BLOCK_MS : 0 } satisfies FailDoc);
+}
+
+export async function clearFails(env: Env, login: string): Promise<void> {
+  await delDoc(env, "loginfail", failKey(login));
 }
 
 export { sameSecret };
@@ -93,10 +139,13 @@ export async function figmaKey(env: AuthEnv, login: string, expires = Date.now()
   return payload + "." + await hmac(env, "figma/read:" + payload);
 }
 
-export async function figmaUser(env: AuthEnv, key: string) {
+export async function figmaUser(env: AuthEnv & Partial<Env>, key: string) {
   if (!env.SESSION_SECRET || key.length > 512) return null;
   const [expires, name] = key.split(".");
   if (!Number.isSafeInteger(+expires) || +expires <= Date.now()) return null;
   const user = users(env).find(u => encodeURIComponent(u.login).replace(/\./g, "%2E") === name);
-  return user && await sameSecret(key, await figmaKey(env, user.login, +expires)) ? user.login : null;
+  if (user) return await sameSecret(key, await figmaKey(env, user.login, +expires)) ? user.login : null;
+  if (!env.DB || !name) return null;
+  const doc = await getDoc<UserDoc>(env as Env, "user", decodeURIComponent(name));
+  return doc && !doc.disabled && await sameSecret(key, await figmaKey(env, doc.login, +expires)) ? doc.login : null;
 }

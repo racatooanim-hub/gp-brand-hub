@@ -8,7 +8,7 @@ import { zipSync } from "fflate";
 import { logChange } from "./changelog";
 import { safeRel } from "./files";
 import { ownerLogin, users, type AuthEnv } from "./auth";
-import { parseProfilePatch, stubProfile, type Profile } from "../../accounts";
+import { parseProfilePatch, stubProfile, type Profile, type UserDoc } from "../../accounts";
 import { fileStatements, fileStore, getDoc, putDoc, delDoc, listDocs, type Env } from "./store";
 
 type Ctx = { Bindings: Env & AuthEnv; Variables: { user: string } };
@@ -122,7 +122,10 @@ const withDefaults = (p: Profile | null, login: string): Profile => ({ ...stubPr
 studio.get("/profiles", async (c) => {
   const byLogin = new Map<string, Profile>();
   for (const u of users(c.env)) byLogin.set(u.login, stubProfile(u.login));
+  const docs = await listDocs<UserDoc>(c.env, "user");
+  for (const u of docs) byLogin.set(u.login, stubProfile(u.login, u.name || u.login));
   for (const p of await listDocs<Profile>(c.env, "profile")) byLogin.set(p.login, withDefaults(p, p.login));
+  for (const u of docs) if (u.title) byLogin.set(u.login, { ...byLogin.get(u.login)!, title: u.title });
   return c.json([...byLogin.values()]);
 });
 
@@ -141,6 +144,9 @@ studio.put("/me", async (c) => {
     updatedAt: new Date().toISOString(),
   };
   await putDoc(c.env, "profile", me, next);
+  const doc = await getDoc<UserDoc>(c.env, "user", me);
+  if (doc && doc.name !== next.name) await putDoc(c.env, "user", me, { ...doc, name: next.name });
+  if (doc?.title) next.title = doc.title;
   return c.json(next);
 });
 

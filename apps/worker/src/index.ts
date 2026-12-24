@@ -2,9 +2,10 @@
 // Всё /api/*, /files/* и /seed/* проходит через воркер (run_worker_first в wrangler.jsonc):
 // сначала вход (cookie gpbh_session), потом роуты. Остальное отдаёт статика.
 import { Hono } from "hono";
-import { figmaKey, figmaUser, sessionUser, signSession, sessionCookie, clearCookie, sameSecret, users, type AuthEnv } from "./auth";
-import type { Profile } from "../../accounts";
-import { ensureSchema, ensureSeed, getDoc, delDoc, fetchSeed, importSeed, type Env } from "./store";
+import { figmaKey, figmaUser, sessionUser, signSession, sessionCookie, clearCookie, sameSecret, users, isOwner, checkUserPassword, blockedMinutes, recordFail, clearFails, type AuthEnv } from "./auth";
+import { usersApi } from "./routes-users";
+import type { Profile, UserDoc } from "../../accounts";
+import { ensureSchema, ensureSeed, getDoc, listDocs, fetchSeed, importSeed, type Env } from "./store";
 import { serveFile } from "./files";
 import { readChanges, logChange } from "./changelog";
 import { brand } from "./routes-brand";
@@ -28,21 +29,33 @@ const NO_SERVER = "В облачной версии это недоступно"
 app.post("/api/login", async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const list = users(c.env);
-  if (!list.length) return json(c, { error: "На сервере не заданы секреты HUB_LOGIN и HUB_PASSWORD" }, 503);
   if (!c.env.SESSION_SECRET) return json(c, { error: "На сервере не задан секрет SESSION_SECRET" }, 503);
+  await ensureSchema(c.env);
   const given = String(body.login ?? "").trim();
   const pass = String(body.password ?? "").trim();
+  const wait = await blockedMinutes(c.env, given);
+  if (wait > 0) return json(c, { error: `Слишком много попыток, попробуйте через ${wait} мин` }, 429);
   let login = "";
+  let sv: number | undefined;
   for (const u of list) {
     const loginOk = await sameSecret(given, u.login);
     const passOk = await sameSecret(pass, u.password);
     if (loginOk && passOk) login = u.login;
   }
+  const doc = await getDoc<UserDoc>(c.env, "user", given.toLowerCase());
+  const passOk = await checkUserPassword(doc, pass);
+  if (!login && doc && passOk && !doc.disabled) {
+    login = doc.login;
+    sv = doc.sv;
+  }
   if (!login) {
+    if (!list.length && !(await listDocs(c.env, "user")).length) return json(c, { error: "На сервере не заданы секреты HUB_LOGIN и HUB_PASSWORD" }, 503);
+    await recordFail(c.env, given);
     await new Promise((r) => setTimeout(r, 1000));
     return json(c, { error: "Неверный логин или пароль" }, 401);
   }
-  const token = await signSession(c.env, login, Date.now() + 30 * 864e5);
+  await clearFails(c.env, given);
+  const token = await signSession(c.env, login, Date.now() + 30 * 864e5, sv);
   return c.json({ ok: true, login }, 200, { "Set-Cookie": sessionCookie(token) });
 });
 
@@ -53,7 +66,8 @@ app.get("/api/me", async (c) => {
   if (!user) return c.json({ error: "unauthorized" }, 401);
   await ensureSchema(c.env);
   const p = await getDoc<Profile>(c.env, "profile", user);
-  return c.json({ login: user, name: p?.name || user, avatar: p?.avatar ?? null });
+  const doc = await getDoc<UserDoc>(c.env, "user", user);
+  return c.json({ login: user, name: p?.name || doc?.name || user, avatar: p?.avatar ?? null, title: doc?.title ?? "", admin: isOwner(c.env, user) });
 });
 
 // ── Всё остальное под сессией ─────────────────────────────────────────────────
@@ -102,6 +116,7 @@ app.all("/api/video", (c) => c.json({ error: NO_SERVER }, 503));
 
 /** Переимпорт выбранных разделов из снимка сборки (для обновления шаблонов/бренда из git). */
 app.post("/api/admin/reseed", async (c) => {
+  if (!isOwner(c.env, c.get("user"))) return c.json({ error: "Только для владельца" }, 403);
   const body = await c.req.json().catch(() => ({}));
   const allowed = new Set(["templates", "brand", "prompts", "assets"]);
   const kinds = (Array.isArray(body.kinds) ? body.kinds : []).filter((k: string) => allowed.has(k));
@@ -124,6 +139,7 @@ app.route("/api", templatesApi);
 app.route("/api", prompts);
 app.route("/api", assetsApi);
 app.route("/api", studio);
+app.route("/api", usersApi);
 
 app.get("/files/exports/*", (c) => sendExportFile(c.env, c.req.path.replace(/^\/files\/exports\//, "")));
 app.get("/files/*", (c) => serveFile(c.req.raw, c.env));

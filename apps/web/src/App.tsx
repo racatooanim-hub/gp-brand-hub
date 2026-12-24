@@ -3,6 +3,7 @@ import { PipelinePage } from "./pages/PipelinePage";
 import { useEffect, useState } from "react";
 import { CLOUD, STATIC, assetUrl, brandFileUrl, fetchAssets, fetchBrand } from "./api";
 import { UserBlock } from "./components/UserMenu";
+import { useMe } from "./profiles";
 import { resetStatic } from "./static/mock";
 import { logout } from "./static/session";
 import { useConfirm } from "./confirm";
@@ -16,6 +17,7 @@ import { BrandPage } from "./pages/BrandPage";
 import { PromptsPage } from "./pages/PromptsPage";
 import { StudioPage } from "./pages/StudioPage";
 import { TemplatesPage } from "./pages/TemplatesPage";
+import { UsersPage } from "./pages/UsersPage";
 
 const NAV = [
   { id: "brand", label: "Бренд" },
@@ -41,6 +43,8 @@ export function App() {
   const { route, sub } = useRoute();
   const connected = useConnected();
   const ask = useConfirm();
+  const me = useMe();
+  const nav = me?.admin && !STATIC ? [...NAV, { id: "users", label: "Пользователи" }] : NAV;
   const { data: brand, error } = useLive("brand", fetchBrand);
   const [designer, setDesigner] = useState(() => localStorage.getItem("gp-designer") === "1");
   const [theme, setTheme] = useTheme();
@@ -85,7 +89,7 @@ export function App() {
               <span>Brand Hub</span>
             </div>
             <nav>
-              {NAV.map((n) => (
+              {nav.map((n) => (
                 <a key={n.id} title={n.label} aria-current={route === n.id ? "page" : undefined} href={`#/${n.id}`} className={`nav-item ${route === n.id ? "active" : ""}`}>
                   <Icon name={n.id} /><span>{n.label}</span>
                 </a>
@@ -120,7 +124,7 @@ export function App() {
             </div>
           </aside>
           <main className={`main ${(route === "studio" || route === "templates") && sub && sub !== "formats" ? "full" : ""}`}>
-            {route === "pipeline" && !STATIC ? <PipelinePage /> : route === "assets" ? <AssetsPage /> : route === "studio" ? <StudioPage draftId={sub || undefined} /> : route === "prompts" ? <PromptsPage /> : route === "templates" ? <TemplatesPage sub={sub} /> : <BrandPage />}
+            {route === "pipeline" && !STATIC ? <PipelinePage /> : route === "assets" ? <AssetsPage /> : route === "studio" ? <StudioPage draftId={sub || undefined} /> : route === "prompts" ? <PromptsPage /> : route === "templates" ? <TemplatesPage sub={sub} /> : route === "users" && !STATIC ? <UsersPage /> : <BrandPage />}
           </main>
         </div>
       </DesignerCtx.Provider>

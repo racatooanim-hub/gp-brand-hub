@@ -7,8 +7,10 @@ import { createAsset, getAsset, listAssets, migrateInbox, patchAsset, readFormat
 import { brand } from "./brand";
 import { readChanges, logChange } from "./changelog";
 import { DIRS, HOST, MIME, PORT, safeJoin } from "./config";
-import { startWatcher, subscribe } from "./events";
+import { emit, startWatcher, subscribe } from "./events";
 import { sendExportFile, studio } from "./studio";
+import { createUsersApi } from "./users";
+import { db } from "./db";
 import { templatesApi } from "./templates";
 import { prompts } from "./prompts";
 import { cleanVideoTmp, video } from "./video";
@@ -51,6 +53,7 @@ app.get("/api/changelog", async (c) => c.json(await readChanges(Number(c.req.que
 
 app.route("/api", templatesApi);
 app.route("/api", studio);
+app.route("/api", createUsersApi(db, emit));
 app.route("/api/video", video);
 app.route("/api", prompts);
 
