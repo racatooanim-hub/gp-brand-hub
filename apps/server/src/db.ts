@@ -48,6 +48,12 @@ db.exec(`
   );
 `);
 
+for (const col of ["archived_at", "archived_by"]) {
+  if (!db.prepare("PRAGMA table_info(drafts)").all().some((c) => c.name === col)) {
+    db.exec(`ALTER TABLE drafts ADD COLUMN ${col} TEXT`);
+  }
+}
+
 export function newId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
@@ -60,6 +66,8 @@ export interface DraftRow {
   author: string;
   createdAt: string;
   updatedAt: string;
+  archivedAt: string | null;
+  archivedBy: string | null;
 }
 
 function toDraft(r: any): DraftRow {
@@ -71,6 +79,8 @@ function toDraft(r: any): DraftRow {
     author: r.author,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
+    archivedAt: r.archived_at ?? null,
+    archivedBy: r.archived_by ?? null,
   };
 }
 
@@ -102,8 +112,15 @@ export const drafts = {
     );
     return drafts.get(id);
   },
+  /** by = null — вернуть из архива */
+  setArchived(id: string, by: string | null): DraftRow | null {
+    const cur = drafts.get(id);
+    if (!cur) return null;
+    db.prepare("UPDATE drafts SET archived_at = ?, archived_by = ? WHERE id = ?").run(by ? new Date().toISOString() : null, by, id);
+    return drafts.get(id);
+  },
   remove(id: string): boolean {
-    return Number(db.prepare("DELETE FROM drafts WHERE id = ?").run(id).changes) > 0;
+    return Number(db.prepare("DELETE FROM drafts WHERE id = ? AND archived_at IS NOT NULL").run(id).changes) > 0;
   },
 };
 

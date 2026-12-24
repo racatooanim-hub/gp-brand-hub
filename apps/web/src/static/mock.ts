@@ -278,7 +278,7 @@ async function route(method: string, url: URL, init: RequestInit | undefined): P
     const b = await body();
     if (!b.templateId) return fail("Не указан шаблон");
     const now = new Date().toISOString();
-    const d = { id: newId("d"), name: b.name ?? "", templateId: b.templateId, data: b.data ?? {}, author: "", createdAt: now, updatedAt: now };
+    const d = { id: newId("d"), name: b.name ?? "", templateId: b.templateId, data: b.data ?? {}, author: "", createdAt: now, updatedAt: now, archivedAt: null, archivedBy: null };
     state.drafts.unshift(d);
     save("drafts");
     return ok(d, 201);
@@ -291,11 +291,23 @@ async function route(method: string, url: URL, init: RequestInit | undefined): P
     save("drafts");
     return ok(d);
   }
+  if (method === "POST" && (r = m(/^\/api\/drafts\/([^/]+)\/(archive|restore)$/))) {
+    const d = state.drafts.find((x) => x.id === r![1]);
+    if (!d) return fail("Черновик не найден", 404);
+    d.archivedAt = r[2] === "archive" ? new Date().toISOString() : null;
+    d.archivedBy = null;
+    save("drafts");
+    log("drafts", `Черновик «${d.name || d.templateId}» ${r[2] === "archive" ? "в архиве" : "возвращён из архива"}`);
+    return ok(d);
+  }
   if (method === "DELETE" && (r = m(/^\/api\/drafts\/([^/]+)$/))) {
-    const n = state.drafts.length;
+    const d = state.drafts.find((x) => x.id === r![1]);
+    if (!d) return fail("Черновик не найден", 404);
+    if (!d.archivedAt) return fail("Удалить можно только архивный черновик: сначала отправьте его в архив", 400);
     state.drafts = state.drafts.filter((x) => x.id !== r![1]);
     save("drafts");
-    return n === state.drafts.length ? fail("Черновик не найден", 404) : ok({ ok: true });
+    log("drafts", `Черновик «${d.name || d.templateId}» удалён навсегда`);
+    return ok({ ok: true });
   }
 
   // ── История экспорта: файлы уже скачаны браузером, храним только запись

@@ -14,6 +14,7 @@ const paths: Record<string,string> = {
   grid:"M3 3h18v18H3Z M9 3v18 M15 3v18 M3 9h18 M3 15h18",
   export:"M12 3v12 M7 10l5 5 5-5 M3 15v6h18v-6",
   preview:"M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+  archive:"M3 4h18v4H3Z M5 8v12h14V8 M10 12h4",
 };
 export function Icon({name}:{name:string}) {
   return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;

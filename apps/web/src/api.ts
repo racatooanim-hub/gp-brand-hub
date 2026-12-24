@@ -116,6 +116,8 @@ export interface DraftDto {
   author: string;
   createdAt: string;
   updatedAt: string;
+  archivedAt: string | null;
+  archivedBy: string | null;
 }
 
 export interface ExportDto {
@@ -151,6 +153,8 @@ export const saveDraft = (id: string, patch: { name?: string; templateId?: strin
   api<DraftDto>(`/api/drafts/${id}`, json("PUT", patch));
 export const deleteExport = (id: string) => api(`/api/exports/${id}`, { method: "DELETE" });
 export const deleteDraft = (id: string) => api(`/api/drafts/${id}`, { method: "DELETE" });
+export const archiveDraft = (id: string) => api<DraftDto>(`/api/drafts/${id}/archive`, { method: "POST" });
+export const restoreDraft = (id: string) => api<DraftDto>(`/api/drafts/${id}/restore`, { method: "POST" });
 export const translateTexts = (items: string[], from: "ru" | "en") =>
   api<{ items: string[] }>("/api/translate", json("POST", { items, from }));
 

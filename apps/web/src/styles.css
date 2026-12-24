@@ -250,6 +250,24 @@ textarea.code { font-family: var(--font-mono); font-size: 13px; line-height: 1.5
 .draft-card .x-del { width: 30px; height: 30px; }
 .draft-card .x-del svg { width: 16px; height: 16px; }
 @media (hover: none) { .draft-card .x-del { opacity: 1; } }
+
+.draft-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.draft-tools .owner-seg { flex: none; }
+.draft-search { width: 220px; max-width: 100%; }
+.draft-tools select { min-width: 0; max-width: 220px; }
+.flt { position: relative; }
+.flt-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--well, rgba(0,0,0,.35)); color: var(--c-text); font: inherit; font-size: 13px; cursor: pointer; }
+.flt-btn:hover { border-color: color-mix(in srgb, var(--lime) 50%, transparent); }
+.flt-btn .sec-chev { margin-left: 2px; }
+.flt-menu { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; min-width: 200px; max-height: 280px; overflow-y: auto; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--c-surface); box-shadow: 0 14px 34px -14px rgba(0,0,0,.5); }
+.flt-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 9px; border: 0; border-radius: 8px; background: transparent; color: var(--c-text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.flt-menu button:hover { background: var(--well, rgba(0,0,0,.3)); }
+.flt-menu button[aria-selected="true"] { color: var(--lime); }
+.flt-menu button .muted { margin-left: auto; }
+.avatar-empty { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1px dashed var(--line); }
+.undo-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 8px 14px; border: 1px solid color-mix(in srgb, var(--lime) 40%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--lime) 10%, var(--c-surface)); font-size: 13px; }
+.draft-actions { display: flex; gap: 6px; margin-top: 6px; }
+.draft-actions .btn { flex: none; }
 .row-main { flex: 1; display: flex; flex-direction: column; min-width: 0; text-decoration: none; }
 .row-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .thumbs { display: flex; gap: 4px; flex: none; }

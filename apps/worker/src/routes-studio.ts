@@ -66,6 +66,8 @@ interface DraftRow {
   author: string;
   createdAt: string;
   updatedAt: string;
+  archivedAt?: string | null;
+  archivedBy?: string | null;
 }
 
 const listDrafts = async (env: Env) =>
@@ -175,8 +177,33 @@ studio.put("/drafts/:id", async (c) => {
   return c.json(d);
 });
 
+studio.post("/drafts/:id/archive", async (c) => {
+  const d = await getDoc<DraftRow>(c.env, "draft", c.req.param("id"));
+  if (!d) return c.json({ error: "Черновик не найден" }, 404);
+  d.archivedAt = new Date().toISOString();
+  d.archivedBy = c.get("user");
+  await putDoc(c.env, "draft", d.id, d);
+  await logChange(c.env, "drafts", `Черновик «${d.name || d.templateId}» в архиве`, c.get("user"));
+  return c.json(d);
+});
+
+studio.post("/drafts/:id/restore", async (c) => {
+  const d = await getDoc<DraftRow>(c.env, "draft", c.req.param("id"));
+  if (!d) return c.json({ error: "Черновик не найден" }, 404);
+  d.archivedAt = null;
+  d.archivedBy = null;
+  await putDoc(c.env, "draft", d.id, d);
+  await logChange(c.env, "drafts", `Черновик «${d.name || d.templateId}» возвращён из архива`, c.get("user"));
+  return c.json(d);
+});
+
 studio.delete("/drafts/:id", async (c) => {
-  return (await delDoc(c.env, "draft", c.req.param("id"))) ? c.json({ ok: true }) : c.json({ error: "Черновик не найден" }, 404);
+  const d = await getDoc<DraftRow>(c.env, "draft", c.req.param("id"));
+  if (!d) return c.json({ error: "Черновик не найден" }, 404);
+  if (!d.archivedAt) return c.json({ error: "Удалить можно только архивный черновик: сначала отправьте его в архив" }, 400);
+  await delDoc(c.env, "draft", d.id);
+  await logChange(c.env, "drafts", `Черновик «${d.name || d.templateId}» удалён навсегда`, c.get("user"));
+  return c.json({ ok: true });
 });
 
 // ── Экспорт ───────────────────────────────────────────────────────────────────

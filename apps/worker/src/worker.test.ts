@@ -236,8 +236,23 @@ describe("docs-хранилище", () => {
     expect(got.name).toBe("Ч");
     await call(`/api/drafts/${made.id}`, { method: "PUT", body: JSON.stringify({ name: "Ч2" }) });
     expect(((await (await call(`/api/drafts/${made.id}`)).json()) as any).name).toBe("Ч2");
+    expect((await call(`/api/drafts/${made.id}`, { method: "DELETE" })).status).toBe(400);
+    const arch = (await (await call(`/api/drafts/${made.id}/archive`, { method: "POST" })).json()) as any;
+    expect(arch.archivedAt).toBeTruthy();
+    expect(arch.archivedBy).toBe("admin");
+    // автосохранение не сбрасывает архивность
+    await call(`/api/drafts/${made.id}`, { method: "PUT", body: JSON.stringify({ data: { b: 2 } }) });
+    expect(((await (await call(`/api/drafts/${made.id}`)).json()) as any).archivedAt).toBe(arch.archivedAt);
+    const list = (await (await call("/api/drafts")).json()) as any[];
+    expect(list.find((x) => x.id === made.id)?.archivedAt).toBeTruthy();
+    const rest = (await (await call(`/api/drafts/${made.id}/restore`, { method: "POST" })).json()) as any;
+    expect(rest.archivedAt).toBeNull();
+    expect(rest.archivedBy).toBeNull();
+    expect((await call(`/api/drafts/${made.id}`, { method: "DELETE" })).status).toBe(400);
+    await call(`/api/drafts/${made.id}/archive`, { method: "POST" });
     await call(`/api/drafts/${made.id}`, { method: "DELETE" });
     expect((await call(`/api/drafts/${made.id}`)).status).toBe(404);
+    expect((await call("/api/drafts/d_nope/archive", { method: "POST" })).status).toBe(404);
   });
 
   it("ассет загружается в D1 и отдаётся теми же байтами", async () => {

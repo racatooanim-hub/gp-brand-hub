@@ -129,9 +129,30 @@ studio.put("/drafts/:id", async (c) => {
   return d ? c.json(d) : c.json({ error: "Черновик не найден" }, 404);
 });
 
-studio.delete("/drafts/:id", (c) => {
-  if (!drafts.remove(c.req.param("id"))) return c.json({ error: "Черновик не найден" }, 404);
+studio.post("/drafts/:id/archive", async (c) => {
+  const d = drafts.setArchived(c.req.param("id"), c.get("user"));
+  if (!d) return c.json({ error: "Черновик не найден" }, 404);
   emit("drafts");
+  await logChange("drafts", `Черновик «${d.name || d.templateId}» в архиве`, c.get("user"));
+  return c.json(d);
+});
+
+studio.post("/drafts/:id/restore", async (c) => {
+  const d = drafts.setArchived(c.req.param("id"), null);
+  if (!d) return c.json({ error: "Черновик не найден" }, 404);
+  emit("drafts");
+  await logChange("drafts", `Черновик «${d.name || d.templateId}» возвращён из архива`, c.get("user"));
+  return c.json(d);
+});
+
+studio.delete("/drafts/:id", async (c) => {
+  const id = c.req.param("id");
+  const d = drafts.get(id);
+  if (!d) return c.json({ error: "Черновик не найден" }, 404);
+  if (!d.archivedAt) return c.json({ error: "Удалить можно только архивный черновик: сначала отправьте его в архив" }, 400);
+  drafts.remove(id);
+  emit("drafts");
+  await logChange("drafts", `Черновик «${d.name || d.templateId}» удалён навсегда`, c.get("user"));
   return c.json({ ok: true });
 });
 

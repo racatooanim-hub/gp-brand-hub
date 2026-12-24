@@ -207,7 +207,7 @@ export function UsersPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const counts = useMemo(() => {
     const m = new Map<string, number>();
-    for (const d of drafts.data ?? []) m.set(d.author, (m.get(d.author) ?? 0) + 1);
+    for (const d of drafts.data ?? []) if (!d.archivedAt) m.set(d.author, (m.get(d.author) ?? 0) + 1);
     return m;
   }, [drafts.data]);
 
