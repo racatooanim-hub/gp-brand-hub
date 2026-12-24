@@ -1,7 +1,8 @@
 import { ReleaseNotice } from "./cloud/ReleaseNotice";
 import { PipelinePage } from "./pages/PipelinePage";
 import { useEffect, useState } from "react";
-import { CLOUD, STATIC, assetUrl, brandFileUrl, fetchAssets, fetchBrand } from "./api";
+import type { PipelineTask } from "@gp/core";
+import { CLOUD, STATIC, api, assetUrl, brandFileUrl, fetchAssets, fetchBrand } from "./api";
 import { UserBlock } from "./components/UserMenu";
 import { useMe } from "./profiles";
 import { resetStatic } from "./static/mock";
@@ -37,6 +38,18 @@ function useRoute() {
     return () => window.removeEventListener("hashchange", on);
   }, []);
   return { route: parts[0] || "brand", sub: parts[1] || "" };
+}
+
+function TaskCounts() {
+  const { data } = useLive("pipeline", () => api<PipelineTask[]>("/api/pipeline"));
+  const count = (stage: PipelineTask["stage"]) => data?.filter((t) => t.stage === stage).length ?? 0;
+  const todo = count("new"), doing = count("ready");
+  return (
+    <em className="nav-counts">
+      {todo > 0 && <b className="todo" title={"Нужно сделать: " + todo}>{todo}</b>}
+      {doing > 0 && <b className="doing" title={"В работе: " + doing}>{doing}</b>}
+    </em>
+  );
 }
 
 export function App() {
@@ -92,6 +105,7 @@ export function App() {
               {nav.map((n) => (
                 <a key={n.id} title={n.label} aria-current={route === n.id ? "page" : undefined} href={`#/${n.id}`} className={`nav-item ${route === n.id ? "active" : ""}`}>
                   <Icon name={n.id} /><span>{n.label}</span>
+                  {n.id === "pipeline" && <TaskCounts />}
                 </a>
               ))}
             </nav>

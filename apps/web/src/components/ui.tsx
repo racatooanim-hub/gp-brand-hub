@@ -34,9 +34,9 @@ export function Section({ id, title, meta, aside, defaultOpen = true, children }
 }
 
 /** Переключатель из нескольких вариантов, выбран один */
-export function Seg<T extends string | null>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
+export function Seg<T extends string | null>({ value, options, onChange, title }: { value: T; options: [T, string][]; onChange: (v: T) => void; title?: string }) {
   return (
-    <div className="segs" role="radiogroup">
+    <div className="segs" role="radiogroup" title={title}>
       {options.map(([id, label]) => (
         <button key={String(id)} role="radio" aria-checked={value === id} className={value === id ? "on" : ""} onClick={() => onChange(id)}>
           {label}
@@ -48,10 +48,9 @@ export function Seg<T extends string | null>({ value, options, onChange }: { val
 
 export function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="sw-row">
+    <label className="sw-row" title={hint}>
       <span>
         <b>{label}</b>
-        {hint && <small>{hint}</small>}
       </span>
       <input type="checkbox" className="sw" checked={checked} onChange={(e) => onChange(e.target.checked)} />
     </label>

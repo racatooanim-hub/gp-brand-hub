@@ -40,7 +40,7 @@ export function HighlightTools({ field, style, change }: Props) {
     }, {separate:true});
     if (input) input.setSelectionRange(end,end);
   }
-  return <div className="highlight-tools" role="group" aria-label="Выделение текста">
+  return <div className="highlight-tools" role="group" aria-label="Выделение текста" title="Выделите слова и нажмите «Цвет» или «Маркер». Стиль общий для RU и EN. Можно вводить *слова* вручную.">
     {(["color","marker","clear"] as const).map(mode =>
       <button key={mode} type="button" aria-pressed={mode === "clear" ? undefined : mode === style}
         onMouseDown={e => e.preventDefault()} onClick={e => apply(e.currentTarget, mode)}

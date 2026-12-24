@@ -154,7 +154,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
       });
     };
     return (
-      <div className="ff" key={def.id}>
+      <div className="ff" key={def.id} title={def.hint}>
         <div className="ff-head"><span className="ff-label">{def.label}{def.required && <b className="req"> *</b>}</span></div>
         <div className="asset-field">
           <button
@@ -184,17 +184,17 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
         </div>
         {index >= 0 && ref.assetId && <>
           <div className="logo-modes"><Seg value={ref.logoMask ?? "over"} options={[["over", "Поверх"], ["behind", "За лого"], ["inside", "Внутри лого"], ["cutout", "Вырезать"]]}
+            title={ref.logoMask === "behind" ? "Объект расположен между фоном и логотипом." : ref.logoMask === "cutout" ? "Сквозь узор виден фон. На 100% вырез сквозной." :
+              ref.logoMask === "inside" ? "Узор виден только на буквах знака." : "Украшение может выходить за края знака."}
             onChange={logoMask => set({ logoMask })} /></div>
-          <small className="ff-hint">{ref.logoMask === "behind" ? "Объект расположен между фоном и логотипом." : ref.logoMask === "cutout" ? "Сквозь узор виден фон. На 100% вырез сквозной." :
-            ref.logoMask === "inside" ? "Узор виден только на буквах знака." : "Украшение может выходить за края знака."}</small>
           <div className="ff-head"><span className="ff-label">Интенсивность</span><span className="ff-value">{Math.round((ref.opacity ?? 1) * 100)}%</span></div>
           <input type="range" min={0} max={1} step={0.01} aria-label={"Интенсивность · " + def.label}
             value={ref.opacity ?? 1} onChange={e => set({ opacity: Number(e.target.value) })} />
         </>}
         {isObject && ref.assetId && (
           <>
-            {template.id === "events-team" && def.id === "field3" && <small className="ff-hint">Срезы закреплены у краёв холста. Целые рамки по умолчанию стоят по центру области фото.</small>}
             <Seg
+              title={template.id === "events-team" && def.id === "field3" ? "Срезы закреплены у краёв холста. Целые рамки по умолчанию стоят по центру области фото." : undefined}
               value={ref.place ? ref.place.mode : "layout"}
               options={[["layout", "По раскладке"], ["slot", "В слот"], ["free", "Свободно"]]}
               onChange={(v) =>
@@ -217,7 +217,6 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             )}
           </>
         )}
-        {def.hint && <small className="ff-hint">{def.hint}</small>}
       </div>
     );
   };
@@ -341,8 +340,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
   return (
     <div className="fields">
       <Section id="content" title={template.profileLogo ? "Тема" : "Содержание"}>
-        {!template.profileLogo && <small className="ff-hint">Shift + Enter — перенос строки</small>}
-        {template.profileLogo && <div className="ff">
+        {template.profileLogo && <div className="ff" title="Украшения меняются вместе с логотипом. Аватар скачивается квадратным.">
           <div className="row wrap">
             <button className="btn" onClick={() => update(d => ({
               ...d, backgroundAssetId: "hnw-bg-6", autoBackground: true, bgColor: "dark",
@@ -357,9 +355,8 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
               ...d, backgroundAssetId: null, profileBackgrounds: undefined, bgScale: 1, bgDx: 0, bgDy: 0, fields: withDecorations(d, [])
             }), { separate: true })}>Убрать фон и украшения</button>
           </div>
-          <small className="ff-hint">Украшения меняются вместе с логотипом. Аватар скачивается квадратным.</small>
         </div>}
-        {template.profileLogo && <div className="ff">
+        {template.profileLogo && <div className="ff" title="Нажмите на процент для сброса. При увеличении проверьте края по направляющим.">
           {head("Масштаб логотипа")}
           {brand.formats.items.filter(f => template.formats.includes(f.id)).map(f => {
             const scale = Math.round((data.profileScales?.[f.id] ?? 1) * 100);
@@ -370,7 +367,6 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
               <button type="button" className="btn ghost small" style={{minWidth: 54}} title="Сбросить до 100%" onClick={() => change(100)}>{scale}%</button>
             </div>;
           })}
-          <small className="ff-hint">Нажмите на процент для сброса. При увеличении проверьте края по направляющим.</small>
         </div>}
         {canTranslate && translatable.length > 0 && (
           <div className="ff ff-inline">
@@ -416,7 +412,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           const single = !isTranslatable(def);
           const langs = single ? (["ru"] as const) : (["ru", "en"] as const);
           return (
-            <div className="ff" key={def.id}>
+            <div className="ff" key={def.id} title={def.hint}>
               {offer && <Seg value={data.dates ? "dates" : "offer"} options={[["offer",notice ? (data.fields.value ? "Число и подпись" : "Дата или сервис") : "Оффер или цифра"],["dates","Даты"]]}
                 onChange={mode => {
                   if (data.dates) setSavedDates(data.dates);
@@ -478,11 +474,11 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                 })}
               </div>
               {def.type !== "list" && <HighlightTools field={def.id} style={data.highlightStyles?.[def.id] ?? "color"} change={update} />}
-              {def.hint?.includes("*звёздочках*") ? (
-                <small className="ff-hint">Выделите слова и нажмите «Цвет» или «Маркер». Стиль общий для RU и EN. Можно вводить *слова* вручную.</small>
-              ) : (def.hint || (def.type === "list" && def.maxChars)) && (
-                <small className="ff-hint">{def.hint}{def.hint && def.type === "list" && def.maxChars ? " " : ""}{def.type === "list" && def.maxChars ? `До ${def.maxChars} знаков в пункте.` : ""}</small>
-              )}
+              {def.id === "title" && <div className="title-size">
+                <span className="ff-label">Размер заголовка</span>
+                <Seg value={String(data.titleStep ?? 0)} options={[["-1", "Меньше"], ["0", "Стандарт"], ["1", "Больше"]]}
+                  onChange={(v) => update((d) => ({ ...d, titleStep: (Number(v) || undefined) as -1 | 1 | undefined }), { separate: true })} />
+              </div>}
               </>}
             </div>
           );
@@ -564,7 +560,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             <input type="range" min={1} max={3} step={0.01} aria-label="Масштаб фона" value={bgScale} onChange={(e) => setBg({ bgScale: Number(e.target.value) })} />
             {(bgFormat || bgScale > 1.001) && (
               <>
-                <div className="bg-shift">
+                <div className="bg-shift" title="Сдвиг доступен по осям, где фон выходит за края. Для сдвига по обеим осям увеличьте масштаб.">
                   <div className="ff">
                     <div className="ff-head"><span className="ff-label">Сдвиг по горизонтали</span></div>
                     <input type="range" min={-1} max={1} step={0.01} aria-label="Сдвиг фона X" value={crop.bgDx} onChange={(e) => setBg({ bgDx: Number(e.target.value) })} />
@@ -574,7 +570,6 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                     <input type="range" min={-1} max={1} step={0.01} aria-label="Сдвиг фона Y" value={crop.bgDy} onChange={(e) => setBg({ bgDy: Number(e.target.value) })} />
                   </div>
                 </div>
-                {bgFormat && bgScale === 1 && <small className="ff-hint">Сдвиг доступен по осям, где фон выходит за края. Для сдвига по обеим осям увеличьте масштаб.</small>}
                 <button className="btn ghost small" onClick={resetBg}>
                   {bgFormat ? "Сбросить фон · " + bgFormat.title : "Сбросить масштаб"}
                 </button>
@@ -660,7 +655,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                 }), { separate: true })}
               />
             </>}
-            <div className="corner-grid" role="radiogroup" aria-label={badgeMode ? "Положение плашек" : "Угол логотипа"}>
+            <div className="corner-grid" role="radiogroup" aria-label={badgeMode ? "Положение плашек" : "Угол логотипа"} title={badgeMode ? undefined : "Сверху знак выровнен по заглавным буквам. Заголовок учитывает место для логотипов."}>
               {LOGO_POSITIONS.map((p) => (
                 <button
                   key={p.id}
@@ -676,7 +671,6 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                 />
               ))}
             </div>
-            {!badgeMode && <small className="ff-hint">Сверху знак выровнен по заглавным буквам. Заголовок учитывает место для логотипов.</small>}
           </div>
         )}
 
@@ -760,8 +754,7 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                 </div>
                 <input type="range" min={motionCfg.duration.min} max={motionCfg.duration.max} step={0.5} value={motionDuration} onChange={(e) => setMotion({ duration: Number(e.target.value) })} />
               </div>
-              <Toggle label="Зациклить" hint="В конце появления плавно гаснут, и ролик можно крутить по кругу" checked={data.motion?.loop ?? false} onChange={(v) => setMotion({ loop: v })} />
-              <small className="ff-hint">Видео (MP4, WebM, GIF) выгружается в окне «Экспорт».</small>
+              <Toggle label="Зациклить" hint="В конце появления плавно гаснут, и ролик можно крутить по кругу. Видео (MP4, WebM, GIF) выгружается в окне «Экспорт»." checked={data.motion?.loop ?? false} onChange={(v) => setMotion({ loop: v })} />
             </>
           ) : null}
         </Section>

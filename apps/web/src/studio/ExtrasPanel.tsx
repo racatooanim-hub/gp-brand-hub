@@ -40,7 +40,7 @@ export function DecorPanel({ template, data, update, assetNames, assetCats }: Pr
   return (
     <Section id="decor" title="Абстракции" meta={items.length ? (on ? undefined : "выкл.") : "нет набора"}>
       {items.length === 0 ? (
-        <small className="ff-hint">Набор пуст. Загрузите абстрактные элементы в «Ассеты» (категория «Абстрактные элементы») и добавьте их в «Бренд» → «Абстракции»: они сами встанут одинаково во всех постах.</small>
+        <small className="ff-hint">Набор пуст. Элементы добавляются в «Бренд» → «Абстракции».</small>
       ) : (
         <>
           <Toggle label="Абстракции" hint="Общий набор бренда: стоят в одних и тех же местах во всех постах" checked={on} onChange={(v) => update((d) => ({ ...d, decorOn: v }), { separate: true })} />

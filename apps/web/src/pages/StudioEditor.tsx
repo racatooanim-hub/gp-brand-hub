@@ -301,7 +301,7 @@ export function StudioEditor({ draftId }: { draftId: string }) {
   };
 
   return (
-    <div className="editor">
+    <div className="editor studio-editor">
       <ReleaseNotice status={status} busy={showExport || !!copying} retry={writer.flush} />
       {task && !taskError && <TaskBrief task={task} templates={allTemplates ?? []} />}
       <div className="editor-bar">

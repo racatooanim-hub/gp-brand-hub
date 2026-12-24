@@ -1,4 +1,5 @@
 import { Icon } from "../components/Icon";
+import { MarkerText } from "../components/MarkerText";
 import { TaskLink } from "../studio/TaskBrief";
 import { Like } from "../components/Likes";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -256,17 +257,17 @@ function StudioHome() {
   }
 
   return (
-    <div className="page">
+    <div className="page studio-page">
       <div className="page-head">
         <div>
-          <h1>Студия постов</h1>
+          <h1>Студия <MarkerText>постов</MarkerText></h1>
           <p className="muted">Выберите шаблон, заполните текст на русском и английском, проверьте превью во всех форматах и скачайте ZIP. Всё сохраняется автоматически.</p>
         </div>
         {CLOUD && <FigmaAccess />}
       </div>
 
       {error && <p className="form-error">{error}</p>}
-      {!STATIC && <div className="owner-bar"><OwnerSeg mode={owner.mode} onChange={owner.set} label="Задачи, образцы и черновики" /><span className="muted">Задачи, образцы и черновики</span></div>}
+      {!STATIC && <div className="owner-bar"><OwnerSeg mode={owner.mode} onChange={owner.set} label="Задачи, образцы и черновики" /></div>}
       {active.length > 0 && <section className="studio-tasks">
         <h3><a href="#/pipeline">Задачи · {active.length}</a></h3>
         <div>{active.map(task => <article key={task.id}>
@@ -306,7 +307,7 @@ function StudioHome() {
         </>
       )}
       <h3 className={`sec-head ${draftsClosed ? "closed" : ""}`} onClick={toggleDrafts} role="button" aria-expanded={!draftsClosed} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && toggleDrafts()}>
-        <b className="sec-chev" aria-hidden />{view === "active" ? "Черновики" : "Архив"}
+        <b className="sec-chev" aria-hidden /><MarkerText>{view === "active" ? "Черновики" : "Архив"}</MarkerText>
         {view === "active"
           ? plain.length > 0 && <span className="muted"> · {filtersOn ? `${plain.length} из ${plainAll.length}` : plain.length}</span>
           : archived.length > 0 && <span className="muted"> · {filtersOn ? `${archived.length} из ${archivedAll.length}` : archived.length}</span>}
@@ -356,7 +357,7 @@ function StudioHome() {
         </ul>
       )}
 
-      <h3>Создать пост</h3>
+      <h3><MarkerText>Создать пост</MarkerText></h3>
       <div className="tpl-grid">
         {templates?.map((t) => <TemplateCard key={t.id} t={t} ready={ready} busy={busy} onCreate={() => create(t)} />)}
       </div>
@@ -415,16 +416,14 @@ function DraftCard({ d, tpl, assets, logos, ready, archived, onAction, onDelete,
         <div className="draft-link" title={title + " · " + category}>
           <span className="thumb-link">{thumb}</span>
           <strong>{title}</strong>
-          <span className="muted">{category}</span>
-          <time className="muted" dateTime={d.archivedAt ?? d.updatedAt}>в архиве {fmtDate(d.archivedAt ?? d.updatedAt)}</time>
+          <span className="muted"><time dateTime={d.archivedAt ?? d.updatedAt}>{category} · в архиве {fmtDate(d.archivedAt ?? d.updatedAt)}</time></span>
           {!STATIC && <AuthorChip login={d.archivedBy || d.author} prefix="архив" />}
         </div>
       ) : (
         <a href={`#/studio/${d.id}`} className="draft-link" title={title + " · " + category}>
           <span className="thumb-link">{thumb}</span>
           <strong>{title}</strong>
-          <span className="muted">{category}</span>
-          <time className="muted" dateTime={d.updatedAt}>{fmtDate(d.updatedAt)}</time>
+          <span className="muted"><time dateTime={d.updatedAt}>{category} · {fmtDate(d.updatedAt)}</time></span>
           {!STATIC && <AuthorChip login={d.author} />}
         </a>
       )}

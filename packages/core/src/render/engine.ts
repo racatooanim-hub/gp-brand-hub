@@ -669,7 +669,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const sources = promo && !model?.assetId
     ? layout.elements.filter(el => el.type !== "object" || el.field !== "model")
     : layout.elements;
-  const elements = sources.map((source): Element => {
+  const mapped = sources.map((source): Element => {
     let el = mirror ? mirrorElement(source) : source;
     if (notice && (data.dates || data.fields.value) && el.type === "stack") {
       const wide = format.id === "wide";
@@ -723,6 +723,13 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     return el;
   });
 
+  const elements = layoutClassOf(format) === "wide" && !wideCut && !lowerEvent && !rightDates
+    ? wideColumn(mapped, (field) => {
+        const ref = assetRefOf(data, field);
+        return ref?.assetId ? !ref.place : !!input.placeholders && !!fieldDef(field)?.required;
+      }, (field) => String((data.fields[field] as { ru?: string } | undefined)?.ru ?? "").length <= 6)
+    : mapped;
+
   // Объекты в place-режиме рисуются слоем картинок поста, а не в раскладке
   const placedObjects: PlacedObject[] = elements
     .filter((e): e is Extract<Element, { type: "object" }> => e.type === "object")
@@ -740,7 +747,9 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const logoHidden = data.logoOn === false && !partners.length;
   const inlineMode = (data.logoMode ?? "inline") === "inline";
   const badgeCorner = !inlineMode && theme ? data.badgeCorner : undefined;
-  const corner: LogoPos = badgeCorner ?? (theme ? logoCornerOf(data) : "tl");
+  const chosen: LogoPos = badgeCorner ?? (theme ? logoCornerOf(data) : "tl");
+  // На широком кадре вписанный знак всегда сверху, вровень с заголовком
+  const corner = inlineMode && theme && layoutClassOf(format) === "wide" ? (chosen.replace("b", "t") as LogoPos) : chosen;
   const logoEl = elements.find((e): e is Extract<Element, { type: "logo" }> => e.type === "logo");
   const themedLogo = !template.profileLogo && !!theme && !logoHidden && !!logoEl && !logoEl.parent;
   // Единый модуль отступа: шаг сетки бренда (32 px на холсте 1080), одинаков между лого и текстом
@@ -1413,6 +1422,43 @@ function placeholder(ctx: Ctx, r: Rect, label: string, S: number, brand: BrandTo
   ctx.restore();
 }
 
+/** Широкий кадр: левые тексты идут одной колонкой сверху, чтобы кегль набирался крупно и без пустот между блоками */
+function wideColumn(elements: Element[], shown: (field: string) => boolean, short: (field: string) => boolean): Element[] {
+  const visuals = elements.filter((e): e is Extract<Element, { type: "object" | "image" }> => (e.type === "object" || e.type === "image") && !e.parent);
+  const visible = visuals.filter((v) => shown(v.field));
+  const left = elements
+    .filter((e): e is Extract<Element, { type: "stack" }> => e.type === "stack" && !e.parent && e.box.x === 0)
+    .sort((a, b) => a.box.y - b.box.y);
+  const head = left.find((e) => e.items.some((i) => i.field === "title"));
+  // Подборки со списком остаются в своей сетке: три блока и так занимают всю высоту
+  if (!head || left.some((e) => e.items.some((i) => i.size.min === i.size.max))) return elements;
+  const side = elements.some((e) => e.type === "stack" && !e.parent && e.box.x > 0);
+  // Картинка в правой колонке ограничивает ширину, низкая картинка под заголовком ограничивает только высоту
+  const beside = visible.filter((v) => v.box.y < 0.4);
+  const below = visible.filter((v) => v.box.y >= 0.4);
+  const w = beside.length || side ? Math.min(0.58, ...beside.map((v) => v.box.x - 0.02)) : below.length && left.length > 1 ? Math.min(...below.map((v) => v.box.x)) + 0.12 : 0.86;
+  const h = below.length && left.length === 1 ? Math.max(head.box.h, Math.min(...below.map((v) => v.box.y)) - 0.02) : 1;
+  const items = left.flatMap((e) => e.items);
+  const title = items.find((i) => i.field === "title")!;
+  const target = visible.length || side ? 0.078 : 0.1;
+  const grow = Math.max(1, target / title.size.max);
+  const merged: Element = {
+    ...head,
+    box: { x: 0, y: 0, w: Math.max(w, 0.46), h },
+    noLogoBox: undefined,
+    items: items.map((i, n) => ({
+      ...i,
+      // Даты и числа крупнее заголовка на одну ступень, короткий оффер на две
+      size: i === title ? { min: i.size.min, max: i.size.max * grow }
+        : { min: i.size.min, max: Math.min(i.size.max * grow, title.size.max * grow * (short(i.field) ? 1.78 : 1.333)) },
+      gapAfter: n < items.length - 1 && i.field !== items[n + 1].field ? Math.max(i.gapAfter ?? 0, 0.022) : i.gapAfter,
+    })),
+  };
+  return elements
+    .filter((e) => !(e.type === "stack" && left.includes(e) && e !== head) && !((e.type === "object" || e.type === "image") && visuals.includes(e) && !shown(e.field)))
+    .map((e) => (e === head ? merged : e));
+}
+
 function drawStack(
   ctx: Ctx,
   env: RenderEnv,
@@ -1543,6 +1589,9 @@ function drawStack(
     return { placed, total, ok };
   };
 
+  const step = data.titleStep ?? 0;
+  const title = step ? entries.find((e) => e.field === "title") : undefined;
+  const fit = () => {
   let f = 1;
   let column = true;
   let result = measure(f);
@@ -1574,6 +1623,32 @@ function drawStack(
           break;
         }
       }
+    }
+  }
+  return { f, result };
+  };
+  let { f, result } = fit();
+  if (title) {
+    // Кегль заголовка: соседняя ступень типошкалы бренда от подобранного; остальные абзацы не меняются
+    const scale = brand.type.scale;
+    const design = (title.maxPx / W) * 1080;
+    const at = scale.reduce((best, v, i) => (Math.abs(v - design) < Math.abs(scale[best] - design) ? i : best), 0);
+    const factor = (scale[Math.min(scale.length - 1, Math.max(0, at + step))] ?? scale[at]) / scale[at];
+    for (const p of result.placed) Object.assign(p.entry, { maxPx: p.size, minPx: Math.min(p.entry.minPx, p.size) });
+    const size = title.maxPx;
+    const lines = title.maxLines;
+    if (lines && step > 0) title.maxLines = lines + 1;
+    for (let k = factor; ; k = step > 0 ? Math.max(1, k * 0.96) : k) {
+      title.maxPx = size * k;
+      title.minPx = Math.min(title.minPx, title.maxPx);
+      f = 1;
+      result = measure(f);
+      if (result.ok || step < 0 || k === 1) break;
+    }
+    if (!result.ok) {
+      title.maxPx = size;
+      title.maxLines = lines;
+      ({ f, result } = fit());
     }
   }
   const { placed, total } = result;

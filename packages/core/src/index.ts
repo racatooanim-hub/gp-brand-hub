@@ -31,3 +31,4 @@ export interface PipelineTask {
 }
 
 export * from "./render/dates";
+export { paintMarker } from "./render/marker";

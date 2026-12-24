@@ -51,6 +51,7 @@ export function carryOverData(old: PostData, from: Template, to: Template): Post
   next.bgDx = old.bgDx;
   next.bgDy = old.bgDy;
   next.autoContrast = old.autoContrast;
+  next.titleStep = old.titleStep;
   next.accent = old.accent;
   next.bgStyle = old.bgStyle;
   next.glass = old.glass;

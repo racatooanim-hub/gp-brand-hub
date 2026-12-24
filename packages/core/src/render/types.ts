@@ -147,6 +147,8 @@ export interface PostData {
   /** Базовый текст поверх картинки-фона инвертируется в местах, где сливается с ней (по умолчанию включено) */
   autoContrast?: boolean;
   verticalFit?: boolean;
+  /** Кегль заголовка на одну ступень типошкалы меньше или больше стандартного */
+  titleStep?: -1 | 1;
   bottomFrame?: boolean;
   dates?: import("./dates").DateLayout;
   profileBackgrounds?: Record<string, BackgroundCrop>;

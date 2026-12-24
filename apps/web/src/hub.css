@@ -217,3 +217,15 @@ html[data-theme="light"] .like-by .avatar { box-shadow: 0 0 0 2px var(--c-surfac
 .profile-dialog .dev-as { border-top: 1px dashed var(--line); padding-top: 12px; }
 .profile-dialog .dev-as .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .profile-dialog footer { justify-content: flex-end; }
+
+.nav-item .nav-counts { display: inline-flex; gap: 4px; margin-left: auto; padding: 0; border: 0; background: none; font-style: normal; }
+.nav-counts b { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 99px; font-size: 12px; font-weight: 800; line-height: 1; }
+.nav-counts .todo { background: #30352f; color: #fff; box-shadow: inset 0 0 0 1px #6a7266; }
+.nav-counts .doing { background: #1fdb01; color: #061004; }
+.nav-item.active .nav-counts b { box-shadow: 0 0 0 1.5px #061004; }
+.nav-item.active .nav-counts .todo { background: #10130f; }
+.shell:has(.main.full) .nav-item { position: relative; }
+.shell:has(.main.full) .nav-counts { position: absolute; top: -7px; right: -8px; gap: 1px; }
+.shell:has(.main.full) .nav-counts b { min-width: 17px; height: 17px; font-size: 10px; }
+.title-size { display: grid; gap: 6px; margin-top: 10px; }
+.title-size > :last-child { display: grid; grid-template-columns: repeat(3, 1fr); }

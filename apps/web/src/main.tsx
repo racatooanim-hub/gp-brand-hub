@@ -14,6 +14,15 @@ import { CloudGate } from "./cloud/Gate";
 import { CLOUD } from "./api";
 import "./styles.css";
 import "./hub.css";
+import "./studio-contrast.css";
+
+// Новое оформление студии включено всегда; ?contrast=off возвращает прежнее до ?contrast=c
+const contrast = new URLSearchParams(location.search).get("contrast") ?? localStorage.getItem("gp.contrast") ?? "c";
+if (contrast === "off") localStorage.setItem("gp.contrast", "off");
+else {
+  document.documentElement.dataset.contrast = "c";
+  localStorage.removeItem("gp.contrast");
+}
 
 const app = (
   <LiveProvider>

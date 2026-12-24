@@ -17,8 +17,7 @@ export function DateFields({dates, change}: {dates: DateLayout; change: (dates: 
     </div>)}
     {items.length < 4 && <button className="btn" onClick={() => change({...dates, mode:items.length === 1 ? "range" : "list",
       items:[...items, {day:"",month:items[items.length-1].month}]})}>+ Добавить дату</button>}
-    <Toggle label="Даты справа внизу" hint="Только для широкого формата"
+    <Toggle label="Даты справа внизу" hint="Только для широкого формата. В английской версии месяцы переведутся автоматически."
       checked={!!dates.wideRight} onChange={wideRight => change({...dates, wideRight})} />
-    <small className="ff-hint">В английской версии месяцы переведутся автоматически.</small>
   </div>;
 }

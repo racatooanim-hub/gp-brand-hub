@@ -1,4 +1,5 @@
 import { Like } from "../components/Likes";
+import { MarkerText } from "../components/MarkerText";
 import { useMemo, useState } from "react";
 import { postTitle, type FormatItem, type Template } from "@gp/core";
 import { fetchDrafts } from "../api";
@@ -50,7 +51,7 @@ export function ExamplesRail({ template, excludeId, format, limit, storageKey, t
     <aside className={`examples-rail ${closed ? "closed" : ""}`} aria-label={title}>
       <button className="rail-head" onClick={toggle} aria-expanded={!closed} title={closed ? "Показать образцы" : "Свернуть"}>
         <b className="rail-chev" aria-hidden />
-        <span>{title}</span>
+        <MarkerText>{title}</MarkerText>
         {!closed && drafts && <small className="muted"> · {items.length}</small>}
       </button>
       {!closed && (
