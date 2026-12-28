@@ -106,6 +106,7 @@ export interface Template {
 
 /** Ссылка на ассет с ручной подгонкой. dx и dy в долях размера рамки (-0.5..0.5). */
 export interface AssetRef {
+  byFormat?: Record<string, Omit<AssetRef, "assetId" | "byFormat">>;
   assetId: string | null;
   scale: number;
   dx: number;
@@ -282,6 +283,7 @@ export interface DecorOverride {
 
 /** Дополнительная картинка поста: модель, абстракция, фото. Встаёт в слот или свободно (x, y) */
 export interface ExtraImage {
+  byFormat?: Record<string, Omit<ExtraImage, "id" | "assetId" | "byFormat">>;
   id: string;
   assetId: string;
   /** Слот: автоматическое место. Без слота картинка стоит по центру x, y */

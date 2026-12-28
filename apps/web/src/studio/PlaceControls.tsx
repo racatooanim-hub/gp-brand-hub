@@ -3,6 +3,8 @@
  * размер, цвет (abstract), слой, поворот, прозрачность, отражение.
  * Используют и доп. картинки (ExtrasPanel), и основной объект (FieldsForm).
  */
+import { useState } from "react";
+import { useBrand } from "../context";
 import { DECOR_SLOT_TITLES, posToScale, scaleToPos, type DecorColor, type DecorSlot } from "@gp/core";
 import { Seg, Toggle } from "../components/ui";
 import { ColorDots } from "../components/ColorDots";
@@ -90,4 +92,25 @@ export function PlaceRows({ v, patch, showColor, showFront }: { v: PlaceValue; p
       <FxRows v={v} patch={patch} />
     </>
   );
+}
+
+export function useObjectFormats(formatIds: string[]) {
+  const formats = useBrand().formats.items.filter(f => formatIds.includes(f.id));
+  const [selected, select] = useState<Record<string, string>>({});
+  return (key: string, overrides: Record<string, unknown> | undefined, reset: (id: string) => void) => {
+    const active = formats.find(f => f.id === selected[key]);
+    const id = active?.id ?? "";
+    const choose = (value: string) => select(prev => ({ ...prev, [key]: value }));
+    const controls = (
+      <div className="chips" role="group" aria-label="Объект по форматам">
+        <button type="button" className={!id ? "chip on" : "chip"} aria-pressed={!id} onClick={() => choose("")}>Общий</button>
+        {formats.map(f => <button key={f.id} type="button" className={id === f.id ? "chip on" : "chip"}
+          aria-pressed={id === f.id} onClick={() => choose(f.id)}>{f.title}{overrides?.[f.id] != null && <i className="chip-dot" />}</button>)}
+      </div>
+    );
+    const resetButton = active && overrides?.[id] != null && (
+      <button type="button" className="btn ghost small" onClick={() => reset(id)}>Вернуть общие настройки · {active.title}</button>
+    );
+    return { id, controls, resetButton };
+  };
 }

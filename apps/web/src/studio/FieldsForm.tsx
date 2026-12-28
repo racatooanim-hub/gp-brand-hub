@@ -3,13 +3,13 @@ import { noticeFields, initialDates, type DateLayout } from "@gp/core";
 import { HighlightTools } from "./HighlightTools";
 import { AssetImage } from "../components/AssetImage";
 import { useEffect, useState, type ReactNode } from "react";
-import { backgroundCrop, type BackgroundCrop, logoDecorKeys, accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, partnerIds, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type PostData, type Template, type TextValue } from "@gp/core";
+import { changeObject, objectForFormat, backgroundCrop, type BackgroundCrop, logoDecorKeys, accentColor, applicablePresets, BG_COLORS, BG_THEMES, clampDuration, DEFAULT_MOTION, isTranslatable, partnerIds, logoCornerOf, LOGO_MODES, LOGO_POSITIONS, themeAccent, themeOf, type AssetRef, type FieldDef, type ListValue, type LogoMode, type PostData, type Template, type TextValue } from "@gp/core";
 import { CLOUD, STATIC, assetUrl, backgroundUrl, nativeThemeOf, translateReady, translateTexts } from "../api";
 import { useAssets, useBrand } from "../context";
 import { useToast } from "../toast";
 import { AssetPicker } from "./AssetPicker";
 import { DecorPanel, ExtrasPanel } from "./ExtrasPanel";
-import { FxRows, LogRange, PlaceRows, type PlaceValue } from "./PlaceControls";
+import { useObjectFormats, FxRows, LogRange, PlaceRows, type PlaceValue } from "./PlaceControls";
 import { ColorDots } from "../components/ColorDots";
 import { Section, Seg, Toggle } from "../components/ui";
 
@@ -140,9 +140,12 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
   const removeDecoration = (index: number) =>
     update(d => ({ ...d, fields: withDecorations(d, decorations.filter((_, i) => i !== index)) }), { separate: true });
 
+  const objectFormats = useObjectFormats(formatIds);
   const imageField = (def: FieldDef, index = -1) => {
-    const ref = (data.fields[def.id] as AssetRef | undefined) ?? emptyRef();
-    const set = (patch: Partial<AssetRef>) => setField(def.id, { ...ref, ...patch });
+    const base = (data.fields[def.id] as AssetRef | undefined) ?? emptyRef();
+    const scope = objectFormats(def.id, base.byFormat, id => setField(def.id, changeObject(base, id, null)));
+    const ref = objectForFormat(base, scope.id);
+    const set = (patch: Partial<AssetRef>) => setField(def.id, changeObject(base, scope.id, patch));
     const isObject = def.type === "asset" && objectFieldIds.has(def.id);
     const showColor = !!ref.assetId && assetCats[ref.assetId] === "abstract";
     const placeVal: PlaceValue | undefined = ref.place ? { ...ref.place, front: ref.front, rotate: ref.rotate, opacity: ref.opacity, flip: ref.flip, color: ref.color } : undefined;
@@ -156,13 +159,14 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
     return (
       <div className="ff" key={def.id} title={def.hint}>
         <div className="ff-head"><span className="ff-label">{def.label}{def.required && <b className="req"> *</b>}</span></div>
+        {ref.assetId && scope.controls}
         <div className="asset-field">
           <button
             className="asset-slot"
             onClick={() =>
               setPicker({ title: def.label, category: def.category ?? "3d", value: ref.assetId, onPick: (id) => {
                 if (index >= 0 && !id) removeDecoration(index);
-                else set(index >= 0 ? initialDecoration(id, index) : { assetId: id, scale: 1, dx: 0, dy: 0 });
+                else if (id !== base.assetId) setField(def.id, index >= 0 ? initialDecoration(id, index) : { ...base, assetId: id, scale: 1, dx: 0, dy: 0, byFormat: undefined });
                 setPicker(null);
               } })
             }
@@ -177,11 +181,12 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                 <LogRange label="Масштаб" inline value={ref.scale} min={0.2} max={index >= 0 ? 10 : 5} center={1} onChange={(scale) => set({ scale })} />
                 <label className="slider"><span>Сдвиг X</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dx} onChange={(e) => set({ dx: Number(e.target.value) })} /></label>
                 <label className="slider"><span>Сдвиг Y</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dy} onChange={(e) => set({ dy: Number(e.target.value) })} /></label>
-                <button className="btn ghost small" onClick={() => set(index >= 0 ? initialDecoration(ref.assetId, index) : { scale: 1, dx: 0, dy: 0 })}>Сбросить</button>
+                {!scope.id && <button className="btn ghost small" onClick={() => set(index >= 0 ? initialDecoration(ref.assetId, index) : { scale: 1, dx: 0, dy: 0 })}>Сбросить</button>}
               </>
             )}
           </div>
         </div>
+        {ref.assetId && scope.resetButton}
         {index >= 0 && ref.assetId && <>
           <div className="logo-modes"><Seg value={ref.logoMask ?? "over"} options={[["over", "Поверх"], ["behind", "За лого"], ["inside", "Внутри лого"], ["cutout", "Вырезать"]]}
             title={ref.logoMask === "behind" ? "Объект расположен между фоном и логотипом." : ref.logoMask === "cutout" ? "Сквозь узор виден фон. На 100% вырез сквозной." :

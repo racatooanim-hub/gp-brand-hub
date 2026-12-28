@@ -1,13 +1,13 @@
 import { AssetImage } from "../components/AssetImage";
 import { useState } from "react";
-import { type DecorColor, type DecorSlot, type ExtraImage, type PostData, type Template } from "@gp/core";
+import { objectForFormat, changeObject, type DecorColor, type DecorSlot, type ExtraImage, type PostData, type Template } from "@gp/core";
 import { assetUrl } from "../api";
 import { useBrand } from "../context";
 import { Section, Seg, Toggle } from "../components/ui";
 import { ColorDots } from "../components/ColorDots";
 import { SlotGrid } from "../components/SlotGrid";
 import { AssetPicker } from "./AssetPicker";
-import { LogRange, PlaceRows } from "./PlaceControls";
+import { useObjectFormats, LogRange, PlaceRows } from "./PlaceControls";
 
 type Update = (fn: (d: PostData) => PostData, opts?: { separate?: boolean }) => void;
 
@@ -92,7 +92,8 @@ const newId = () => Math.random().toString(36).slice(2, 8);
 export function ExtrasPanel({ data, update, formatIds, assetNames, assetCats }: Props) {
   const [picker, setPicker] = useState<{ title: string; category: string } | null>(null);
   const extras = data.extras ?? [];
-  const patch = (id: string, p: Partial<ExtraImage>) => update((d) => ({ ...d, extras: (d.extras ?? []).map((e) => (e.id === id ? { ...e, ...p } : e)) }));
+  const objectFormats = useObjectFormats(formatIds);
+  const patch = (id: string, format: string, p: Partial<ExtraImage> | null) => update((d) => ({ ...d, extras: (d.extras ?? []).map((e) => (e.id === id ? changeObject(e, format, p) : e)) }));
   const remove = (id: string) => update((d) => ({ ...d, extras: (d.extras ?? []).filter((e) => e.id !== id) }), { separate: true });
   const add = (assetId: string, category: string) =>
     update(
@@ -109,23 +110,29 @@ export function ExtrasPanel({ data, update, formatIds, assetNames, assetCats }: 
     );
   return (
     <Section id="extras" title="Дополнительные картинки" meta={extras.length ? String(extras.length) : undefined}>
-      {extras.map((ex) => (
-        <div key={ex.id} className="xrow">
-          <div className="xrow-head">
-            <AssetImage id={ex.assetId} category={assetCats[ex.assetId]} />
-            <strong>{assetNames[ex.assetId] ?? "Картинка"}</strong>
-            <button className="btn ghost small" onClick={() => remove(ex.id)}>
-              Убрать
-            </button>
+      {extras.map((base) => {
+        const scope = objectFormats(base.id, base.byFormat, id => patch(base.id, id, null));
+        const ex = objectForFormat(base, scope.id);
+        return (
+          <div key={ex.id} className="xrow">
+            <div className="xrow-head">
+              <AssetImage id={ex.assetId} category={assetCats[ex.assetId]} />
+              <strong>{assetNames[ex.assetId] ?? "Картинка"}</strong>
+              <button className="btn ghost small" onClick={() => remove(ex.id)}>
+                Убрать
+              </button>
+            </div>
+            {scope.controls}
+            {scope.resetButton}
+            <Seg
+              value={ex.slot ? "slot" : "free"}
+              options={[["slot", "В слот"], ["free", "Свободно"]]}
+              onChange={(v) => patch(ex.id, scope.id, v === "slot" ? { slot: ex.slot ?? "br" } : { slot: undefined })}
+            />
+            <PlaceRows v={ex} patch={(p) => patch(ex.id, scope.id, p)} showColor={assetCats[ex.assetId] === "abstract"} showFront />
           </div>
-          <Seg
-            value={ex.slot ? "slot" : "free"}
-            options={[["slot", "В слот"], ["free", "Свободно"]]}
-            onChange={(v) => patch(ex.id, v === "slot" ? { slot: ex.slot ?? "br" } : { slot: undefined })}
-          />
-          <PlaceRows v={ex} patch={(p) => patch(ex.id, p)} showColor={assetCats[ex.assetId] === "abstract"} showFront />
-        </div>
-      ))}
+        );
+      })}
       <div className="xrow-add">
         {ADD.map((a) => (
           <button key={a.category} className="btn small" onClick={() => setPicker({ title: a.title, category: a.category })}>

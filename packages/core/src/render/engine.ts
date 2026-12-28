@@ -8,6 +8,7 @@ import { colorWithAlpha, cardPath, drawContain, drawCover, opaqueBounds, contain
 import { DEFAULT_MOTION, countText, motionAt, splitCount, type MotionState } from "./motion";
 import { isHangingWord, typograph } from "./typograph";
 import { BG_THEMES, DECOR_COLORS, themeOf, themedBrand } from "./theme";
+import { objectsForFormat } from "./objectFormats";
 import {
   backgroundCrop, layoutClassOf,
   type Align,
@@ -572,7 +573,9 @@ function drawLayerImages(ctx: Ctx, env: RenderEnv, input: RenderInput, W: number
 }
 
 export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): RenderResult {
-  const { format, lang, data } = input;
+  const { format, lang } = input;
+  const data = objectsForFormat(input.data, format.id);
+  input = { ...input, data };
   const notice = input.template.id === "service-notice";
   const template = notice ? {...input.template, fields:noticeFields(input.template.fields,data)} : input.template;
   // Плоский фон: палитра берётся из выбранного цвета (по умолчанию чёрный)
