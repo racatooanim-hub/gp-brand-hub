@@ -1,3 +1,4 @@
+import { MarkerText } from "../components/MarkerText";
 import { useMemo, useState, type FormEvent } from "react";
 import { createUser, fetchDrafts, fetchUsers, deleteUser, updateUser, type HubUser } from "../api";
 import { Avatar } from "../components/Avatar";
@@ -211,8 +212,8 @@ export function UsersPage() {
     return m;
   }, [drafts.data]);
 
-  if (!me) return <div className="page"><p>Загрузка…</p></div>;
-  if (!me.admin) return <div className="page pipeline"><div className="page-head pipeline-head"><h1>Нет доступа</h1></div><p>Управлять пользователями может только владелец хаба.</p></div>;
+  if (!me) return <div className="page hub-page accounts-page"><p>Загрузка…</p></div>;
+  if (!me.admin) return <div className="page hub-page accounts-page pipeline"><div className="page-head pipeline-head"><h1><MarkerText>Нет доступа</MarkerText></h1></div><p>Управлять пользователями может только владелец хаба.</p></div>;
 
   const close = () => setDialog(null);
   const reload = () => users.reload();
@@ -231,14 +232,14 @@ export function UsersPage() {
   }
 
   return (
-    <div className="page pipeline users-page">
+    <div className="page hub-page accounts-page pipeline users-page">
       <div className="page-head pipeline-head">
-        <h1>Пользователи</h1>
+        <h1><MarkerText>Пользователи</MarkerText></h1>
         <div className="pipeline-tools">
           <button type="button" className="btn primary" onClick={() => setDialog({ kind: "create" })}>Добавить пользователя</button>
         </div>
       </div>
-      <p className="users-lead">Здесь вы создаёте аккаунты для команды, задаёте пароли и отключаете доступ. Пароль владельца меняется в настройках воркера (секреты HUB_LOGIN и HUB_PASSWORD), владельца нельзя отключить или удалить.</p>
+      <p className="users-lead">Управлять доступом команды может только владелец хаба.</p>
       {users.error && <p role="alert">{users.error}</p>}
       <div className="users-list">
         {users.data?.map((u) => {

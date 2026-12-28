@@ -1,6 +1,8 @@
+import { AssetImage } from "../components/AssetImage";
+import { MarkerText } from "../components/MarkerText";
 import { useAssets } from "../context";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { colorFamily, contrastPairs, DECOR_SLOT_TITLES, hexToRgb, isHex, rgbToCmyk, type BrandTokens, type DecorItem } from "@gp/core";
+import { BG_THEMES, DECOR_COLORS, colorFamily, contrastPairs, DECOR_SLOT_TITLES, hexToRgb, isHex, rgbToCmyk, type BrandTokens, type DecorItem } from "@gp/core";
 import { STATIC, assetUrl, brandFileUrl, fetchChanges, logoPngUrl, putFile, type LogoItem } from "../api";
 import { CornerDemo, MaterialDemo } from "../components/MaterialDemo";
 import { useBrand, useDesigner } from "../context";
@@ -15,18 +17,15 @@ import { useToast } from "../toast";
 
 const SECTIONS = [
   ["essence", "Суть"],
+  ["materials", "Материалы"],
   ["logo", "Логотип"],
   ["colors", "Цвета"],
   ["type", "Типографика"],
   ["shape", "Сетка и формы"],
-  ["materials", "Материалы"],
   ["decor", "Абстракции"],
-  ["three-d", "3D и иллюстрации"],
   ["icons", "Иконки"],
   ["voice", "Тон"],
   ["formats", "Форматы"],
-  ["examples", "Примеры"],
-  ["changelog", "Журнал"],
 ] as const;
 
 type EditorState = { name: string; title: string; initial: unknown } | null;
@@ -41,7 +40,7 @@ function Section({ id, title, hint, children, edit }: { id: string; title: strin
         </div>
         {edit}
       </header>
-      {children}
+      {["voice", "formats", "shape"].includes(id) ? <div className="brand-panel">{children}</div> : children}
     </section>
   );
 }
@@ -58,7 +57,8 @@ export function BrandPage() {
   const brand = useBrand();
   const designer = useDesigner();
   const [editor, setEditor] = useState<EditorState>(null);
-  const t = brand.tokens;
+  const { data: assets } = useAssets();
+  const hasIcons = assets?.some(a => a.category === "icons" && a.status !== "archived");
   const editBtn = (name: string, title: string, initial: unknown) =>
     designer ? (
       <button className="btn" onClick={() => setEditor({ name, title, initial })}>
@@ -67,25 +67,15 @@ export function BrandPage() {
     ) : null;
 
   return (
-    <div className="page">
-      <div className="page-head hero">
-        <svg className="brand-art" aria-hidden="true" viewBox="0 0 540 300" fill="none">
-          <path fill="#292e29" d="M170 300V185a125 125 0 0 1 250 0v115Z"/>
-          <path stroke="#747c74" strokeWidth="2" d="M0 300v-32q0-30 30-30h12q42 0 42-42v-15q0-66 66-66h233q23 0 23-23t23-23h111"/>
-          <circle cx="295" cy="115" r="10" fill="#1FDB01"/>
-          <rect x="45" y="185" width="220" height="92" rx="46" fill="#1FDB01"/>
-          <circle cx="93" cy="231" r="23" stroke="#111311" strokeWidth="10"/>
-          <circle cx="216" cy="231" r="23" stroke="#292e29" strokeWidth="10"/>
-          <path stroke="#1FDB01" strokeWidth="3" d="M216 231h124q12 0 12-12v-27q0-12 12-12h176"/>
-        </svg>
+    <div className="page hub-page brand-page">
+      <div className="page-head">
         <div>
-          <span className="eyebrow">GamePush · Brand Hub</span>
-          <h1>Бренд</h1>
+          <h1>Бренд <MarkerText>GamePush</MarkerText></h1>
         </div>
       </div>
 
       <nav className="subnav">
-        {SECTIONS.map(([id, label]) => (
+        {SECTIONS.filter(([id]) => (id !== "icons" || hasIcons) && (id !== "decor" || designer || brand.decor?.items.length)).map(([id, label]) => (
           <a key={id} href={`#/brand`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
             {label}
           </a>
@@ -93,25 +83,19 @@ export function BrandPage() {
       </nav>
 
       <Essence />
+      <Materials />
       <Logos edit={editBtn("logos", "logos.json", brand.logos)} />
       <Colors />
       <Typography />
       <Shape />
-      <Materials />
       <DecorSection />
 
-      <Section id="three-d" title="3D и иллюстрации" hint="Стиль 3D-объектов, правила света и ракурса.">
-        <p className="placeholder">Появится после утверждения 3D-стиля. Готовые объекты уже можно складывать в «Ассеты» → «3D-объекты».</p>
-      </Section>
-      <IconsSection />
+      {hasIcons && <IconsSection />}
 
       <Voice edit={editBtn("voice", "voice.md", brand.voice)} glossaryEdit={editBtn("glossary", "glossary.json", brand.glossary)} />
       <Formats edit={editBtn("formats", "formats.json", brand.formats)} />
 
-      <Section id="examples" title="Примеры применения" hint="Готовые посты, баннеры, обложки.">
-        <p className="placeholder">Появится в фазе 2, когда заработает студия постов.</p>
-      </Section>
-      <Changelog />
+      <details className="brand-fold"><summary>Журнал изменений</summary><Changelog /></details>
 
       {editor && <FileEditor {...editor} onClose={() => setEditor(null)} />}
     </div>
@@ -152,7 +136,7 @@ function IconsSection() {
 function Essence() {
   const id = useBrand().tokens.identity;
   return (
-    <Section id="essence" title="Суть бренда" hint="Миссия, позиционирование, характер и аудитория.">
+    <Section id="essence" title="Суть бренда">
       {id ? (
         <div className="essence">
           <div className="card big">
@@ -194,9 +178,9 @@ function Logos({ edit }: { edit: ReactNode }) {
   }
 
   return (
-    <Section id="logo" title="Логотип" hint={logos.note} edit={edit}>
+    <Section id="logo" title="Логотип" hint={logos.note?.includes("из прототипа") ? "Сохраняйте пропорции знака и фирменные цвета. Подбирайте версию под фон." : logos.note} edit={edit}>
       <div className="logo-grid">
-        {logos.items.map((item) => {
+        {logos.items.filter(item => designer || item.file).map((item) => {
           const ext = item.file?.split(".").pop()?.toLowerCase();
           return (
             <div key={item.id} className="card logo-card">
@@ -239,7 +223,7 @@ function Logos({ edit }: { edit: ReactNode }) {
 }
 
 // ── Цвета ─────────────────────────────────────────────────────────────────────
-function Swatch({ name, path, hex }: { name: string; path: string[]; hex: string }) {
+function Swatch({ name, path, hex }: { name: string; path?: string[]; hex: string }) {
   const { tokens } = useBrand();
   const designer = useDesigner();
   const toast = useToast();
@@ -252,7 +236,7 @@ function Swatch({ name, path, hex }: { name: string; path: string[]; hex: string
 
   function commit(next: string) {
     setValue(next);
-    if (!isHex(next) || next.length === 4) return;
+    if (!path || !isHex(next) || next.length === 4) return;
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       putFile("tokens", setPath(tokens, path, next.toUpperCase())).catch((e: Error) => toast(e.message, "error"));
@@ -272,7 +256,7 @@ function Swatch({ name, path, hex }: { name: string; path: string[]; hex: string
         <code>{hex.toUpperCase()}</code>
         <span className="muted">RGB {r} {g} {b}</span>
         <span className="muted">CMYK ≈ {c} {m} {y} {k}</span>
-        {designer && (
+        {designer && path && (
           <div className="row">
             <input type="color" value={isHex(value) && value.length === 7 ? value : "#000000"} onChange={(e) => commit(e.target.value)} />
             <input className="hex-input" value={value} onChange={(e) => commit(e.target.value)} spellCheck={false} />
@@ -300,6 +284,17 @@ function Colors() {
 
   return (
     <Section id="colors" title="Цвета" hint="Клик по цвету копирует HEX. CMYK приблизительный, для печати сверяйте с типографией.">
+      <div className="color-group">
+        <h3>В студии постов</h3>
+        <div className="swatches">
+          <Swatch name="Маркер и абстракции" hex={DECOR_COLORS.green} />
+          <Swatch name="Тёмный фон" hex={BG_THEMES.dark.bg} />
+          <Swatch name="Светлый фон" hex={BG_THEMES.light.bg} />
+          <Swatch name="Зелёный фон" hex={BG_THEMES.green.bg} />
+        </div>
+      </div>
+      <details className="brand-fold">
+      <summary>Палитра бренда и продуктов</summary>
       {groups.map(([title, items]) => (
         <div key={title} className="color-group">
           <h3>{title}</h3>
@@ -309,6 +304,7 @@ function Colors() {
         </div>
       ))}
 
+      </details>
       <details className="pairs-box">
       <summary>Пары и контраст</summary>
       <div className="pairs">
@@ -340,7 +336,7 @@ function Typography() {
   const { tokens: t } = useBrand();
   const fonts = [["Заголовки", t.fonts.display], ["Основной текст", t.fonts.text], ["Моноширинный", t.fonts.mono]] as const;
   return (
-    <Section id="type" title="Типографика" hint="Шрифты подключаются локальными файлами из brand/fonts.">
+    <Section id="type" title="Типографика">
       <div className="fonts">
         {fonts.map(([label, f]) => (
           <div key={label} className="card font-card">
@@ -349,12 +345,13 @@ function Typography() {
             <div className="font-sample" style={{ fontFamily: `"${f.family}"`, fontWeight: f.weights[0] }}>
               Аа Бб Вв Гг Дд 0123456789<br />Aa Bb Cc Dd Ee Ff Gg &amp; «» — №
             </div>
-            <span className="muted">Начертания: {f.weights.join(", ")}{f.file ? "" : " · файл не подключён, будет системный запасной"}</span>
+            <span className="muted">Начертания: {f.weights.join(", ")}{f.file || f.files?.length ? "" : " · системный шрифт"}</span>
           </div>
         ))}
       </div>
 
-      <h3>Шкала размеров</h3>
+      <details className="brand-fold">
+      <summary>Шкала размеров</summary>
       <div className="scale">
         {[...t.type.scale].reverse().map((px) => (
           <div key={px} className="scale-row">
@@ -366,6 +363,7 @@ function Typography() {
         ))}
       </div>
 
+      </details>
       <div className="rules">
         <div className="card"><span className="label">Регистр</span><p>{CASE_NAMES[t.type.case] ?? t.type.case}</p></div>
         <div className="card"><span className="label">Трекинг</span><p>{t.type.tracking} em</p></div>
@@ -398,7 +396,6 @@ function Shape() {
           </div>
         ))}
       </div>
-      <p className="muted">Corner smoothing (как у iOS): {t.radius.smoothing}. В превью ниже обычные скругления, плавные углы применятся при рендере постов в фазе 4.</p>
 
       {t.grid && (
         <>
@@ -421,12 +418,50 @@ function Shape() {
 }
 
 // ── Материалы ─────────────────────────────────────────────────────────────────
+const geometryPreviews: Record<string, string[]> = {
+  backgrounds: ["Арка · светлый", "Фокус · тёмный", "Диагональ · светлый"],
+  abstract: ["Арка", "Орбиты", "Три ступени"],
+};
+
 function Materials() {
   const { tokens: t } = useBrand();
+  const { data } = useAssets();
+  const collections = [
+    ["3d", "3D-объекты", "Выберите один объект по смыслу поста. В сторис оставьте место для заголовка."],
+    ["backgrounds", "Фоны", "Для парных фонов включите автоподбор темы. Масштаб и сдвиг настройте для каждого формата."],
+    ["abstract", "Абстракции", "Привязывайте линии к краю кадра. Цвет и положение можно менять в студии."],
+  ] as const;
   const f = t.glass.fluted;
   const fr = t.glass.frosted;
   return (
-    <Section id="materials" title="Материалы и эффекты" hint="Рецепты стекла и фона. Превью рисуется тем же кодом, что и посты: поменяли число в brand.json, поменялись и превью, и готовые картинки.">
+    <Section id="materials" title="Материалы" edit={<a className="btn" href="#/studio">Открыть студию →</a>}>
+      <div className="brand-library">
+        {collections.map(([category, label, description]) => {
+          const items = data?.filter(a => a.status !== "archived" && a.category === category) ?? [];
+          const motifs = geometryPreviews[category];
+          const previews = motifs
+            ? items.filter(a => a.name.startsWith("Геометрия")).sort((a, b) => {
+                const rank = (name: string) => {
+                  const index = motifs.findIndex(m => name.endsWith("· " + m));
+                  return index < 0 ? motifs.length : index;
+                };
+                return rank(a.name) - rank(b.name);
+              })
+            : items;
+          return (
+            <a key={category} href={"#/assets/" + category}>
+              <div className={"brand-samples samples-" + category}>
+                {previews.slice(0, 3).map(a => <AssetImage key={a.id} id={a.id} category={category} alt="" />)}
+                {!previews.length && <span>{data ? "Открыть библиотеку" : "Загрузка…"}</span>}
+              </div>
+              <strong>{label} <span aria-hidden>↗</span></strong>
+              <p>{description}</p>
+            </a>
+          );
+        })}
+      </div>
+      <details className="brand-fold">
+      <summary>Стекло, зерно и скругления</summary>
       <div className="materials">
         <div className="material">
           <MaterialDemo kind="frosted" label="Матовое стекло" />
@@ -465,6 +500,7 @@ function Materials() {
           </dl>
         </div>
       </div>
+      </details>
     </Section>
   );
 }
@@ -506,6 +542,7 @@ function DecorSection() {
   };
   const dnd = useDragReorder((from, to) => commit(moveInList(items, from, to)), designer);
 
+  if (!designer && !items.length) return null;
   return (
     <Section
       id="decor"
@@ -614,7 +651,7 @@ function Formats({ edit }: { edit: ReactNode }) {
   const { formats } = useBrand();
   return (
     <Section id="formats" title="Форматы" hint={formats.note} edit={edit}>
-      <p className="muted small">Удобный редактор размеров и безопасных зон: <a href="#/templates/formats">Шаблоны → Форматы</a>.</p>
+      <p className="muted small"><a href="#/templates/formats">Размеры и безопасные зоны →</a></p>
       <table className="table">
         <thead><tr><th>Формат</th><th>Размер</th><th>Безопасная зона</th><th>Мин. кегль</th><th>Видео</th><th>UI площадки</th></tr></thead>
         <tbody>
@@ -638,7 +675,7 @@ function Formats({ edit }: { edit: ReactNode }) {
 function Changelog() {
   const { data } = useLive(["brand", "assets"], fetchChanges);
   return (
-    <Section id="changelog" title="Журнал изменений" hint="Кто, когда и что поменял в бренде.">
+    <div id="changelog">
       {!data?.length ? (
         <p className="placeholder">Пока записей нет. Первая появится после правки бренда или загрузки ассета.</p>
       ) : (
@@ -652,7 +689,7 @@ function Changelog() {
           ))}
         </ul>
       )}
-    </Section>
+    </div>
   );
 }
 

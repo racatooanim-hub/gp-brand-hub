@@ -1,3 +1,4 @@
+import { MarkerText } from "../components/MarkerText";
 import { backgroundFile, type BackgroundTheme } from "@gp/core";
 import { Seg as ThemeSeg } from "../components/ui";
 import { useAssets } from "../context";
@@ -27,14 +28,14 @@ const FAMILIES: [string, string, string][] = [
 type Tab = "active" | "archived";
 const catLabel = (id: string) => ASSET_CATEGORIES.find((c) => c.id === id)?.label ?? id;
 
-export function AssetsPage() {
+export function AssetsPage({ initialCategory }: { initialCategory: string }) {
   const { formats } = useBrand();
   const designer = useDesigner();
   const toast = useToast();
   const { data: assets, error, reload } = useAssets();
 
   const [tab, setTab] = useState<Tab>("active");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState<string>(ASSET_CATEGORIES.find(c => c.id === initialCategory)?.id ?? "");
   const [q, setQ] = useState("");
   const [format, setFormat] = useState("");
   const [family, setFamily] = useState("");
@@ -156,17 +157,17 @@ export function AssetsPage() {
 
   const open = assets?.find((a) => a.id === openId) ?? null;
 
-  if (error && !assets) return <div className="page"><p className="form-error">{error}</p></div>;
+  if (error && !assets) return <div className="page hub-page assets-page"><p className="form-error">{error}</p></div>;
 
   return (
-    <div className="page">
+    <div className="page hub-page assets-page">
       <div className="page-head">
         <div>
-          <h1>Ассеты</h1>
+          <h1><MarkerText>Ассеты</MarkerText></h1>
           <p className="muted">
             {STATIC
               ? "Библиотека бренда. Свои файлы можно перетащить в окно или вставить из буфера (Ctrl+V): они появятся в студии, но хранятся только в этом браузере."
-              : "Общая библиотека. Всё загруженное сразу доступно в студии постов. Файлы можно перетащить в окно или вставить из буфера (Ctrl+V)."}
+              : "Перетащите файлы сюда или вставьте из буфера обмена (Ctrl + V)."}
           </p>
         </div>
         <div className="upload-box">

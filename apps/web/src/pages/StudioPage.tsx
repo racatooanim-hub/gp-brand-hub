@@ -101,7 +101,6 @@ function TemplateCard({ t, ready, onCreate, busy }: { t: Template; ready: boolea
       </div>
       <div className="tpl-info">
         <strong>{t.title}</strong>
-        <span className="muted">{t.description}</span>
         <span className="row wrap">
           <span className="badge">{t.formats.length} {t.formats.length === 1 ? "формат" : t.formats.length < 5 ? "формата" : "форматов"}</span>
           {t.brand === "conf" && <span className="badge ok">GP CONF</span>}

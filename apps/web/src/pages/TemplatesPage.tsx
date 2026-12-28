@@ -1,3 +1,4 @@
+import { MarkerText } from "../components/MarkerText";
 import { useMemo, useState } from "react";
 import { moveInList, useDragReorder } from "../dnd";
 import { defaultPostData, type Template } from "@gp/core";
@@ -94,14 +95,11 @@ function TemplatesHome() {
   }
 
   return (
-    <div className="page">
+    <div className="page hub-page templates-page">
       <div className="page-head">
         <div>
-          <h1>Шаблоны</h1>
-          <p className="muted">
-            Типы постов для студии: поля, лимиты, форматы и раскладка слоёв. Всё лежит в папке <code>templates/</code>, правки сразу видны в студии.
-            {!designer && " Смотреть могут все, менять можно в режиме дизайнера."}
-          </p>
+          <h1><MarkerText>Шаблоны</MarkerText></h1>
+          {!designer && <p className="muted">Для правки шаблонов включите режим дизайнера.</p>}
         </div>
       </div>
       <TemplatesTabs active="templates" />
@@ -139,7 +137,6 @@ function TemplatesHome() {
               </a>
               <div className="tpl-info">
                 <a href={`#/templates/${t.id}`} draggable={false} className="tpl-title"><strong>{t.title}</strong></a>
-                <span className="muted">{t.description}</span>
                 <span className="row wrap">
                   <code className="badge">{t.id}</code>
                   <span className="badge">{t.formats.length} {t.formats.length === 1 ? "формат" : t.formats.length < 5 ? "формата" : "форматов"}</span>

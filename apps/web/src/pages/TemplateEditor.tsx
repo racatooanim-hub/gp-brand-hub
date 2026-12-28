@@ -228,7 +228,7 @@ export function TemplateEditor({ id }: { id: string }) {
   const hasErrors = summary.some((s) => s.issue.severity === "error");
 
   return (
-    <div className="editor">
+    <div className="editor studio-editor template-editor">
       <div className="editor-bar">
         <button className="btn ghost" onClick={back}>← Шаблоны</button>
         <strong className="tpl-ed-title">{draft.title}</strong>

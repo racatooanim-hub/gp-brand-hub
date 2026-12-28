@@ -27,7 +27,10 @@ export function MarkerText({ children, underline = false }: { children: ReactNod
       if (underline) {
         paintMarker(ctx, padX, padT + r.height + 0.28 * size, r.width, size, 0.2 * size, true, true);
       } else {
-        paintMarker(ctx, padX + 0.06 * size, padT + r.height / 2 + 0.3 * size, r.width - 0.12 * size, size, Math.min(lineHeight, 0.94 * size), true, true);
+        const heading = el.closest(".hub-page h1");
+        const inset = heading ? 0 : 0.06 * size;
+        paintMarker(ctx, padX + inset, padT + r.height / 2 + (heading ? 0.35 : 0.3) * size,
+          r.width - 2 * inset, size, heading ? 1.12 * size : Math.min(lineHeight, 0.94 * size), true, true);
       }
     };
     let raf = requestAnimationFrame(draw);

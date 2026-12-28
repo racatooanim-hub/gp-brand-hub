@@ -137,8 +137,8 @@ export function App() {
               <div className="muted ver">Токены {brand.tokens.version}</div>
             </div>
           </aside>
-          <main className={`main ${(route === "studio" || route === "templates") && sub && sub !== "formats" ? "full" : ""}`}>
-            {route === "pipeline" && !STATIC ? <PipelinePage /> : route === "assets" ? <AssetsPage /> : route === "studio" ? <StudioPage draftId={sub || undefined} /> : route === "prompts" ? <PromptsPage /> : route === "templates" ? <TemplatesPage sub={sub} /> : route === "users" && !STATIC ? <UsersPage /> : <BrandPage />}
+          <main key={route} className={`main ${(route === "studio" || route === "templates") && sub && sub !== "formats" ? "full" : ""}`}>
+            {route === "pipeline" && !STATIC ? <PipelinePage /> : route === "assets" ? <AssetsPage key={sub} initialCategory={sub} /> : route === "studio" ? <StudioPage draftId={sub || undefined} /> : route === "prompts" ? <PromptsPage /> : route === "templates" ? <TemplatesPage sub={sub} /> : route === "users" && !STATIC ? <UsersPage /> : <BrandPage />}
           </main>
         </div>
       </DesignerCtx.Provider>

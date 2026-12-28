@@ -1,3 +1,4 @@
+import { MarkerText } from "../components/MarkerText";
 import { useEffect, useMemo, useState } from "react";
 import { FORMAT_ID_RE, LAYOUT_CLASSES, layoutClassOf, validateFormats, type FormatItem } from "@gp/core";
 import { fetchAllTemplates, putFile } from "../api";
@@ -94,14 +95,11 @@ export function FormatsEditor() {
   }
 
   return (
-    <div className="page">
+    <div className="page hub-page formats-page">
       <div className="page-head">
         <div>
-          <h1>Форматы</h1>
-          <p className="muted">
-            Справочник размеров: ширина, высота, безопасные зоны, где проходит интерфейс площадки, минимальный кегль и длительность видео. Файл <code>formats/formats.json</code>.
-            {draft.note && ` ${draft.note}`}
-          </p>
+          <h1><MarkerText>Форматы</MarkerText></h1>
+          <p className="muted">Размеры, безопасные зоны и ограничения площадок</p>
         </div>
         {designer && (
           <div className="row">

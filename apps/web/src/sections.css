@@ -1,0 +1,120 @@
+.brand-library {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));
+  gap:20px;
+}
+.brand-library a {
+  display:flex;
+  flex-direction:column;
+  background:var(--c-surface);
+  color:var(--c-text);
+  border-radius:16px;
+  overflow:hidden;
+  text-decoration:none;
+}
+.brand-library a:hover { outline:3px solid #1fdb01 }
+.brand-library strong { display:flex; justify-content:space-between; margin:22px 22px 8px; font-size:24px; letter-spacing:-.04em }
+.brand-library p { margin:0 22px 24px; color:var(--c-text-muted); font-size:15px; line-height:1.45 }
+.brand-samples { display:flex; align-items:center; justify-content:center; aspect-ratio:2; background:#161916; color:white; overflow:hidden }
+.brand-samples img { width:33.333%; height:100%; object-fit:contain; min-width:0 }
+.samples-backgrounds img { object-fit:cover }
+
+.samples-abstract { background:#c6ccc2 }
+.samples-abstract img { padding:3% }
+.brand-fold { margin-top:22px }
+.brand-fold summary { cursor:pointer; padding:16px 0; font-size:18px; font-weight:700 }
+.brand-fold .changes { max-height:350px; overflow:auto }
+.brand-page .bsec:has(table) { overflow-x:auto }
+
+html[data-contrast="c"] .hub-page {
+  --c-text:var(--ink);
+  --c-text-muted:var(--ink);
+  --line:rgba(8,10,7,.28);
+  --lime:var(--ink);
+  --t-sub:var(--ink);
+  --btn-grad:#1fdb01;
+  color:var(--ink);
+}
+html[data-contrast="c"] .hub-page :is(.page-head,.subnav,.card,.swatch,.material,.brand-library a,.pair,.asset-card,.task-card,.user-card,.tpl-card,.fmt-card,.prompt-list,.prompt-editor,.drawer,.modal,.pipeline-picker,.task-menu-list,.xrow,.btn,.chip,.tabs,.save-bar,input,select,textarea,.notice,.check-box,.icon-tile,.undo-bar,.badge,.brand-panel) {
+  --c-text:var(--pn-text);
+  --c-text-muted:var(--pn-muted);
+  --line:var(--pn-line);
+  --lime:var(--pn-lime);
+  --t-sub:var(--pn-muted);
+  color:var(--pn-text);
+}
+html[data-contrast="c"] .hub-page :is(.subnav,.card,.swatch,.material,.pair,.asset-card,.task-card,.user-card,.tpl-card,.fmt-card,.prompt-list,.prompt-editor,.xrow,.tabs,.save-bar,.notice,.check-box,.brand-panel) {
+  background:var(--pn);
+  border:0;
+  border-radius:16px;
+  box-shadow:none;
+}
+html[data-contrast="c"] .hub-page .page-head { padding:48px 0 42px; margin-bottom:30px; gap:24px; align-items:center }
+html[data-contrast="c"] .hub-page .page-head h1 { line-height:1.06; margin:0; letter-spacing:-.05em }
+html[data-contrast="c"] .brand-page h1 .marker-text { margin-left:.22em }
+html[data-contrast="c"] .hub-page .page-head .muted { max-width:540px; font-size:15px; margin-top:18px }
+html[data-contrast="c"] .hub-page .page-head .btn.primary { min-height:44px; padding:0 22px }
+html[data-contrast="c"] .hub-page :is(.btn.primary,.chip.on,.owner-seg button.on,.tabs a.on,.tab.active) { background:#1fdb01; color:#080a07; border-color:transparent; font-weight:750 }
+html[data-contrast="c"] .hub-page .btn.danger { color:var(--c-danger) }
+html[data-contrast="c"] .hub-page :is(.btn:not(.primary),button.chip:not(.on)):hover:not(:disabled) { box-shadow:inset 0 0 0 1px var(--pn-lime) }
+html[data-contrast="c"] .hub-page :is(.tabs,.subnav) { display:flex; gap:4px; padding:6px; border-radius:13px; max-width:100%; width:fit-content }
+html[data-contrast="c"] .hub-page :is(.tabs a,.tabs .tab,.subnav a) { border:0; border-radius:9px; font-size:15px; padding:10px 16px; margin:0; font-weight:650 }
+html[data-contrast="c"] .hub-page .tab.active .count { color:inherit }
+html[data-contrast="c"] .hub-page .tabs { margin-bottom:22px }
+html[data-contrast="c"] .hub-page :is(.toolbar,.filters) { margin-bottom:24px }
+html[data-contrast="c"] .hub-page .placeholder { color:var(--ink); background:var(--stage-deep); border:0; font-weight:650 }
+html[data-contrast="c"] .hub-page :is(.tpl-preview,.asset-card .thumb) { background-color:var(--pn-2) }
+html[data-contrast="c"] .hub-page :is(.tpl-card,.asset-card):hover { outline:3px solid #1fdb01 }
+html[data-contrast="c"] .hub-page .cat-filter .chip.empty { opacity:.78 }
+html[data-contrast="c"] .hub-page .asset-info { padding:14px 16px }
+html[data-contrast="c"] .hub-page .asset-info strong { font-size:16px }
+html[data-contrast="c"] .hub-page .pipeline-columns h2 { font-size:clamp(20px,1.8vw,30px); letter-spacing:-.035em; font-weight:900; font-style:italic; margin-bottom:10px; color:var(--ink) }
+html[data-contrast="c"] .hub-page .pipeline-columns h2 :is(small,span) { color:inherit; background:none; border:0; padding:0 }
+html[data-contrast="c"] .hub-page .pipeline-empty { background:var(--stage-deep); border:1px dashed var(--ink); font-weight:600 }
+html[data-contrast="c"] .hub-page .task-card { padding:22px; gap:14px }
+html[data-contrast="c"] .hub-page .task-card::before { display:none }
+html[data-contrast="c"] .hub-page .task-card h3 { font-size:21px; line-height:1.2 }
+html[data-contrast="c"] .hub-page .user-card { padding:22px }
+html[data-contrast="c"] .hub-page .users-lead { color:var(--ink); font-size:15px }
+html[data-contrast="c"] .hub-page .prompt-editor { padding:clamp(16px,2.4vw,36px) }
+html[data-contrast="c"] .hub-page .prompt-list { padding:16px; max-height:calc(100vh - 48px); overflow:auto }
+html[data-contrast="c"] .hub-page .prompt-list h4 { font-size:15px; font-weight:700; letter-spacing:0; text-transform:none }
+html[data-contrast="c"] .hub-page .prompt-item.on { background:var(--pn-2); box-shadow:inset 3px 0 #1fdb01 }
+html[data-contrast="c"] .hub-page .subnav { margin:0; width:100%; position:sticky; top:8px; z-index:4 }
+html[data-contrast="c"] .hub-page .subnav a:hover { background:#1fdb01; color:#080a07 }
+html[data-contrast="c"] .hub-page .bsec { padding:38px 0; scroll-margin-top:70px }
+html[data-contrast="c"] .hub-page .bsec > header { align-items:center; flex-wrap:wrap }
+html[data-contrast="c"] .hub-page .bsec h2 { color:var(--ink); font-size:clamp(30px,3vw,44px); font-style:italic; font-weight:900; line-height:1.07 }
+html[data-contrast="c"] .hub-page .bsec .card { padding:24px }
+html[data-contrast="c"] .hub-page .bsec .logo-card { padding:0 }
+html[data-contrast="c"] .hub-page .bsec .big p { font-size:clamp(21px,1.85vw,30px); line-height:1.2; letter-spacing:-.035em }
+html[data-contrast="c"] .hub-page .brand-panel { padding:clamp(16px,2.3vw,32px); overflow:auto }
+html[data-contrast="c"] .hub-page .brand-panel a { color:var(--pn-lime) }
+html[data-contrast="c"] .hub-page .brand-panel .table { min-width:560px }
+html[data-contrast="c"] .hub-page .brand-panel .table td { font-size:15px }
+html[data-contrast="c"] .hub-page .brand-panel .table th { white-space:nowrap }
+@media (max-width:900px) {
+  html[data-contrast="c"] .hub-page .page-head { padding:32px 0; gap:18px }
+  html[data-contrast="c"] .hub-page .page-head h1 { font-size:clamp(28px,6.6vw,52px) }
+  html[data-contrast="c"] .hub-page .page-head .muted { font-size:14px }
+  .hub-page .material.wide { grid-column:1 }
+  .hub-page :is(.materials,.fonts,.essence,.prompts-layout) { grid-template-columns:1fr }
+  html[data-contrast="c"] .hub-page .prompt-list { position:static; max-height:320px }
+}
+
+html[data-contrast="c"] .template-editor .editor-form { padding:18px 16px 64px }
+html[data-contrast="c"] :is(.template-editor,.formats-page) .tpl-fs:disabled { opacity:1 }
+html[data-contrast="c"] .hub-page .asset-card.picked { outline:3px solid #1fdb01 }
+html[data-contrast="c"] .hub-page .logo-stage.dark { background:#161a14 }
+html[data-contrast="c"] .hub-page .brand-library a { background:var(--pn) }
+html[data-contrast="c"] .hub-page .brand-library p { font-size:16px }
+html[data-contrast="c"] .hub-page .brand-fold .changes { background:var(--pn); color:var(--pn-text); --c-text-muted:var(--pn-muted); padding:0 20px; border-radius:14px }
+html[data-contrast="c"] .hub-page .page-head .marker-text { margin-right:0 }
+html[data-contrast="c"] .hub-page .page-head > div { min-width:0 }
+html[data-contrast="c"] .hub-page .task-card .btn:not(.primary) { border-color:var(--pn-line) }
+@media (max-width:740px) {
+  .hub-page .fmt-card { grid-template-columns:minmax(0,1fr) }
+  .hub-page .bsec .rules { grid-template-columns:1fr }
+  .hub-page .brand-panel .spacing { overflow:auto }
+  html[data-contrast="c"] .hub-page .brand-library p { font-size:15px }
+}

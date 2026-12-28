@@ -15,6 +15,7 @@ import { CLOUD } from "./api";
 import "./styles.css";
 import "./hub.css";
 import "./studio-contrast.css";
+import "./sections.css";
 
 // Новое оформление студии включено всегда; ?contrast=off возвращает прежнее до ?contrast=c
 const contrast = new URLSearchParams(location.search).get("contrast") ?? localStorage.getItem("gp.contrast") ?? "c";

@@ -1,3 +1,4 @@
+import { MarkerText } from "../components/MarkerText";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ASSET_CATEGORIES, brandVars, buildPrompt, type PromptCore, type PromptDef } from "@gp/core";
 import {
@@ -15,11 +16,11 @@ const fmtDate = (iso?: string) => (iso ? new Date(iso).toLocaleString("ru-RU", {
 
 export function PromptsPage() {
   return (
-    <div className="page">
+    <div className="page hub-page prompts-page">
       <div className="page-head">
         <div>
-          <h1>Промпты</h1>
-          <p className="muted">Стилевое ядро бренда и промпты под задачи. Соберите запрос, скопируйте его в генератор, а лучший результат прикрепите к версии промпта.</p>
+          <h1><MarkerText>Промпты</MarkerText></h1>
+          <p className="muted">Соберите запрос и сохраните удачные результаты в версиях.</p>
         </div>
       </div>
       <PromptsTab />

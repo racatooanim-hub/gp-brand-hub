@@ -1,3 +1,4 @@
+import { MarkerText } from "../components/MarkerText";
 import { TaskLink, useOpenInStudio } from "../studio/TaskBrief";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { postTitle, type PipelineTask, type Template } from "@gp/core";
@@ -180,9 +181,9 @@ export function PipelinePage() {
       {f.title} <small>{f.width}×{f.height}</small>
     </button>;
   };
-  return <div className="page pipeline">
+  return <div className="page hub-page tasks-page pipeline">
     <div className="page-head pipeline-head">
-      <h1>Задачи</h1>
+      <h1><MarkerText>Задачи</MarkerText></h1>
       <div className="pipeline-tools">
         <OwnerSeg mode={owner.mode} onChange={owner.set} label="Задачи" />
         <button type="button" className="btn primary" onClick={() => { setMoreFormats(false); setCreating(true); }}>Новая заявка</button>
