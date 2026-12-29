@@ -151,6 +151,7 @@ export interface PostData {
   /** Кегль заголовка на одну ступень типошкалы меньше или больше стандартного */
   titleStep?: -1 | 1;
   bottomFrame?: boolean;
+  dateLayout?: "auto" | "compact" | "template";
   dates?: import("./dates").DateLayout;
   profileBackgrounds?: Record<string, BackgroundCrop>;
   /** Ключ акцентного цвета: primary или ключ продукта */

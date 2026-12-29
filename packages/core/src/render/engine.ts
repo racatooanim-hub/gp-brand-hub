@@ -668,6 +668,8 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const promo = supportsDates(template.id);
   const model = promo ? assetRefOf(data,"model") : null;
   const rightDates = promo && format.id === "wide" && data.dates?.items.length && data.dates.wideRight;
+  const flowDates = ((notice && !data.fields.value) || (promo && data.dates?.items.length)) && !rightDates && data.dateLayout !== "template";
+  const compactDates = flowDates && data.dateLayout === "compact";
   const modelInLayout = model?.assetId && !model.place;
   const sources = promo && !model?.assetId
     ? layout.elements.filter(el => el.type !== "object" || el.field !== "model")
@@ -726,13 +728,24 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     return el;
   });
 
-  const elements = layoutClassOf(format) === "wide" && !wideCut && !lowerEvent && !rightDates
+  const arranged = layoutClassOf(format) === "wide" && !wideCut && !lowerEvent && !rightDates
     ? wideColumn(mapped, (field) => {
         const ref = assetRefOf(data, field);
         return ref?.assetId ? !ref.place : !!input.placeholders && !!fieldDef(field)?.required;
       }, (field) => String((data.fields[field] as { ru?: string } | undefined)?.ru ?? "").length <= 6,
       data.logoOn === false ? undefined : data.logoPos)
     : mapped;
+
+  const elements = compactDates ? arranged.map((el): Element => {
+    if (el.type !== "stack" || el.parent) return el;
+    const items = el.items.map(i => {
+      if (i.field === "title") return {...i, gapAfter: 0.008};
+      if (i.field !== "date" && i.field !== "value") return i;
+      const limit = layoutClassOf(format) === "wide" ? 0.094 : data.dates ? 0.18 : 0.12;
+      return {...i, size: {...i.size, max: Math.max(i.size.min, Math.min(i.size.max, limit))}};
+    });
+    return {...el, items};
+  }) : arranged;
 
   // Объекты в place-режиме рисуются слоем картинок поста, а не в раскладке
   const placedObjects: PlacedObject[] = elements
@@ -823,11 +836,36 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const slotRect = themedLogo && !badgeTitle ? inlineRectOf(corner) : null;
 
   // Прямоугольник и фактический вертикальный размер блока текста с учётом лого (сужение по ширине, если они пересекаются)
+  const topBlocks = elements.filter((e): e is Extract<Element, {type:"stack"}> =>
+    e.type === "stack" && !e.parent && e.valign === "top");
+  const heading = flowDates && topBlocks.find(e => e.items.some(i => i.field === "title"));
+  const dateBlock = heading && topBlocks.find(e => e !== heading && e.items.some(i => i.field === "date" || i.field === "value"));
   const extentCache = new Map<object, { r: Rect; top: number; total: number; tail: number; avoid: Rect | null }>();
   const stackExtent = (e: Extract<Element, { type: "stack" }>) => {
     const hit = extentCache.get(e);
     if (hit) return hit;
     let r = place(textBoxOf(e), band && !e.parent ? content : baseFor(e.parent));
+    if (e === dateBlock && heading) {
+      const title = stackExtent(heading);
+      if (title.total) {
+        const gap = compactDates ? logoGap / 2 : logoGap;
+        const bottom = title.top + title.total - title.tail;
+        const afterBadges = badges && !above && !lowBadges ? badges.rect.y + badges.rect.h : bottom;
+        const y = Math.max(bottom, afterBadges) + gap;
+        const end = r.y + r.h;
+        if (y < end) r = { ...r, y, h: end - y };
+        if (model?.front && model.place && model.assetId) {
+          const object = placedRect(W, H, model.place, 1, 1);
+          const room = object.y - Math.max(bottom, afterBadges) - 1.5 * logoGap;
+          const available = compactDates ? Math.max(room * 0.8, 0.09 * W) : room;
+          if (room > 0 && object.x < r.x + r.w && object.x + object.w > r.x && available < r.h) {
+            const fit = {...r, h: available};
+            if (probeStack(e, fit, null).total <= available) r = fit;
+            else if (compactDates && room < r.h && probeStack(e, {...r, h: room}, null).total <= room) r.h = room;
+          }
+        }
+      }
+    }
     const singleLine = e.items.length === 1 && e.items[0].maxLines === 1;
     if (band && (e === fixedList || (!e.parent && singleLine))) {
       const h = place(textBoxOf(e), safe).h;
@@ -907,7 +945,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
     for (const e of stacks) {
       const t = stackExtent(e);
       if (!t.total) continue;
-      if (e.box.y > 0 && t.r.y > cursor) {
+      if (e !== dateBlock && e.box.y > 0 && t.r.y > cursor) {
         const shift = cursor - t.r.y;
         t.r = {...t.r,y:cursor};
         t.top += shift;

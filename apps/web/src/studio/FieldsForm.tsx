@@ -424,6 +424,12 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                   const dates = mode === "dates" ? data.dates ?? savedDates ?? initialDates(data) : undefined;
                   update(d => ({...d, dates}), {separate:true});
                 }} />}
+              {offer && ((notice && !data.fields.value) || data.dates) && <>
+                {head("Расположение даты")}
+                <Seg value={data.dateLayout ?? "auto"} options={[["auto","Авто"],["compact","Компактно"],["template","По шаблону"]]}
+                  title="Авто — под заголовком с учётом модели. Компактно — меньше размер и отступ. По шаблону — исходная раскладка."
+                  onChange={dateLayout => update(d => ({...d, dateLayout}), {separate:true})} />
+              </>}
               {offer && data.dates ? <>
                 {head("Числа", false, colorRow(def))}
                 {head("Месяцы", false, colorRow({id:"unit"}))}

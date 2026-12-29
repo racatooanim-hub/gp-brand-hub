@@ -1,0 +1,27 @@
+{
+  "id": "hnw-bg-20",
+  "name": "Новый год 20 · Лунная мансарда",
+  "category": "backgrounds",
+  "nativeTheme": "dark",
+  "status": "approved",
+  "tags": [
+    "Новый год",
+    "фон",
+    "минимализм"
+  ],
+  "formats": [],
+  "safeZone": null,
+  "author": "GamePush",
+  "createdAt": "2026-12-29T09:49:27.439Z",
+  "source": {
+    "type": "generated",
+    "origin": "hnw-bg-20.svg"
+  },
+  "original": "original.svg",
+  "hasAlpha": false,
+  "dominant": "#111311",
+  "width": 3072,
+  "height": 3072,
+  "bytes": 1593,
+  "updatedAt": "2026-12-29T09:51:06.459Z"
+}
