@@ -307,8 +307,6 @@ textarea.code { font-family: var(--font-mono); font-size: 13px; line-height: 1.5
 .asset-slot em { font-style: normal; font-size: 12px; padding: 4px; text-align: center; }
 .asset-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .asset-side strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 14px; }
-.slider { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 8px; font-size: 12px; color: var(--c-text-muted); }
-.slider input { padding: 0; accent-color: var(--c-primary); }
 .dot.big { width: 30px; height: 30px; }
 .picker { width: min(920px, 100%); }
 .picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; overflow-y: auto; min-height: 120px; }
@@ -652,7 +650,6 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16p
 input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--lime); border: 3px solid #0a0f0a; }
 input[type="range"]:disabled { opacity: .5; cursor: not-allowed; }
 input[type="range"]:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
-.editor-form .slider { grid-template-columns: 62px 1fr; }
 
 /* Единый вид галочек и радио во всём хабе (переключатель — отдельно, .sw) */
 input[type="checkbox"]:not(.sw) { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 18px; height: 18px; margin: 0; padding: 0; border-radius: 5px; border: 1px solid var(--line); background: var(--well, rgba(0,0,0,.35)); cursor: pointer; transition: border-color .12s, background .12s; }
@@ -671,8 +668,14 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible, .sw:foc
 .fsec .asset-slot.wide { width: 120px; height: 72px; }
 .fsec .asset-side strong { font-size: 13px; }
 .fsec .btn.small { padding: 4px 12px; }
-.bg-shift { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 4px; }
-.bg-shift .ff-label { font-size: 12px; color: var(--c-text-muted); }
+.bg-shift { display: grid; gap: 6px; }
+.adjust-row { display: grid; grid-template-columns: auto minmax(0, 1fr) 54px; align-items: center; gap: 8px; min-height: 24px; min-width: 0; }
+.adjust-icon { display: flex; align-items: center; color: var(--c-text); font-size: 13px; }
+.adjust-icon svg { width: 18px; height: 18px; }
+.adjust-row input[type="range"] { margin: 0; width: 100%; min-width: 0; }
+.adjust-value { font: 13px/24px var(--font-mono); color: var(--lime); text-align: right; white-space: nowrap; }
+button.adjust-value { background: none; padding: 0; border: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+button.adjust-value:hover { color: var(--c-text); }
 .ff > .btn.small { align-self: flex-start; }
 
 /* ── Раздел «Шаблоны» ── */

@@ -9,7 +9,7 @@ import { useAssets, useBrand } from "../context";
 import { useToast } from "../toast";
 import { AssetPicker } from "./AssetPicker";
 import { DecorPanel, ExtrasPanel } from "./ExtrasPanel";
-import { useObjectFormats, FxRows, LogRange, PlaceRows, type PlaceValue } from "./PlaceControls";
+import { useObjectFormats, FxRows, Range, LogRange, PlaceRows, type PlaceValue } from "./PlaceControls";
 import { ColorDots } from "../components/ColorDots";
 import { Section, Seg, Toggle } from "../components/ui";
 
@@ -178,9 +178,9 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             {index >= 0 && ref.assetId && <button className="btn ghost small" onClick={() => removeDecoration(index)}>Убрать украшение</button>}
             {ref.assetId && !ref.place && (
               <>
-                <LogRange label="Масштаб" inline value={ref.scale} min={0.2} max={index >= 0 ? 10 : 5} center={1} onChange={(scale) => set({ scale })} />
-                <label className="slider"><span>Сдвиг X</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dx} onChange={(e) => set({ dx: Number(e.target.value) })} /></label>
-                <label className="slider"><span>Сдвиг Y</span><input type="range" min={-1.5} max={1.5} step={0.01} value={ref.dy} onChange={(e) => set({ dy: Number(e.target.value) })} /></label>
+                <LogRange label="Масштаб" value={ref.scale} min={0.2} max={index >= 0 ? 10 : 5} center={1} onChange={(scale) => set({ scale })} />
+                <Range icon="moveX" label="Сдвиг X" min={-1.5} max={1.5} step={0.01} value={ref.dx} onChange={dx => set({ dx })} />
+                <Range icon="moveY" label="Сдвиг Y" min={-1.5} max={1.5} step={0.01} value={ref.dy} onChange={dy => set({ dy })} />
                 {!scope.id && <button className="btn ghost small" onClick={() => set(index >= 0 ? initialDecoration(ref.assetId, index) : { scale: 1, dx: 0, dy: 0 })}>Сбросить</button>}
               </>
             )}
@@ -192,9 +192,8 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
             title={ref.logoMask === "behind" ? "Объект расположен между фоном и логотипом." : ref.logoMask === "cutout" ? "Сквозь узор виден фон. На 100% вырез сквозной." :
               ref.logoMask === "inside" ? "Узор виден только на буквах знака." : "Украшение может выходить за края знака."}
             onChange={logoMask => set({ logoMask })} /></div>
-          <div className="ff-head"><span className="ff-label">Интенсивность</span><span className="ff-value">{Math.round((ref.opacity ?? 1) * 100)}%</span></div>
-          <input type="range" min={0} max={1} step={0.01} aria-label={"Интенсивность · " + def.label}
-            value={ref.opacity ?? 1} onChange={e => set({ opacity: Number(e.target.value) })} />
+          <Range icon="opacity" label={"Интенсивность · " + def.label} min={0} max={1} step={0.01}
+            value={ref.opacity ?? 1} onChange={opacity => set({ opacity })} />
         </>}
         {isObject && ref.assetId && (
           <>
@@ -366,11 +365,8 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           {brand.formats.items.filter(f => template.formats.includes(f.id)).map(f => {
             const scale = Math.round((data.profileScales?.[f.id] ?? 1) * 100);
             const change = (v: number) => update(d => ({ ...d, profileScales: { ...d.profileScales, [f.id]: v / 100 } }));
-            return <div className="slider" style={{gridTemplateColumns:"106px minmax(0, 1fr) 54px"}} key={f.id}>
-              <span>{f.title}</span>
-              <input aria-label={"Масштаб логотипа · " + f.title} type="range" min={30} max={f.id === "avatar" ? 130 : 160} step={1} value={scale} onChange={e => change(Number(e.target.value))} />
-              <button type="button" className="btn ghost small" style={{minWidth: 54}} title="Сбросить до 100%" onClick={() => change(100)}>{scale}%</button>
-            </div>;
+            return <Range key={f.id} icon="scale" format={f.title} label={"Масштаб логотипа · " + f.title}
+              min={30} max={f.id === "avatar" ? 130 : 160} step={1} value={scale} show={scale + "%"} onChange={change} reset={() => change(100)} />;
           })}
         </div>}
         {canTranslate && translatable.length > 0 && (
@@ -564,22 +560,12 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
                   aria-pressed={bgFormat?.id === f.id} onClick={() => selectBgFormat(f.id)}>{f.title}{!template.profileLogo && data.profileBackgrounds?.[f.id] && <i className="chip-dot" />}</button>)}
               </div>
             </>}
-            <div className="ff-head">
-              <span className="ff-label">Масштаб фона</span>
-              <span className="ff-value">{Math.round(bgScale * 100)}%</span>
-            </div>
-            <input type="range" min={1} max={3} step={0.01} aria-label="Масштаб фона" value={bgScale} onChange={(e) => setBg({ bgScale: Number(e.target.value) })} />
+            <Range icon="scale" label="Масштаб фона" min={1} max={3} step={0.01} value={bgScale} onChange={bgScale => setBg({ bgScale })} />
             {(bgFormat || bgScale > 1.001) && (
               <>
                 <div className="bg-shift" title="Сдвиг доступен по осям, где фон выходит за края. Для сдвига по обеим осям увеличьте масштаб.">
-                  <div className="ff">
-                    <div className="ff-head"><span className="ff-label">Сдвиг по горизонтали</span></div>
-                    <input type="range" min={-1} max={1} step={0.01} aria-label="Сдвиг фона X" value={crop.bgDx} onChange={(e) => setBg({ bgDx: Number(e.target.value) })} />
-                  </div>
-                  <div className="ff">
-                    <div className="ff-head"><span className="ff-label">Сдвиг по вертикали</span></div>
-                    <input type="range" min={-1} max={1} step={0.01} aria-label="Сдвиг фона Y" value={crop.bgDy} onChange={(e) => setBg({ bgDy: Number(e.target.value) })} />
-                  </div>
+                  <Range icon="moveX" label="Сдвиг фона X" min={-1} max={1} step={0.01} value={crop.bgDx} onChange={bgDx => setBg({ bgDx })} />
+                  <Range icon="moveY" label="Сдвиг фона Y" min={-1} max={1} step={0.01} value={crop.bgDy} onChange={bgDy => setBg({ bgDy })} />
                 </div>
                 <button className="btn ghost small" onClick={resetBg}>
                   {bgFormat ? "Сбросить фон · " + bgFormat.title : "Сбросить масштаб"}
@@ -758,13 +744,8 @@ export function FieldsForm({ template, data, update, formatIds, assetNames, asse
           </div>
           {motionOn.length > 0 ? (
             <>
-              <div className="ff">
-                <div className="ff-head">
-                  <span className="ff-label">Длительность</span>
-                  <span className="ff-value">{motionDuration.toFixed(1)} с</span>
-                </div>
-                <input type="range" min={motionCfg.duration.min} max={motionCfg.duration.max} step={0.5} value={motionDuration} onChange={(e) => setMotion({ duration: Number(e.target.value) })} />
-              </div>
+              <Range icon="duration" label="Длительность" min={motionCfg.duration.min} max={motionCfg.duration.max} step={0.5}
+                value={motionDuration} show={motionDuration.toFixed(1) + " с"} onChange={duration => setMotion({ duration })} />
               <Toggle label="Зациклить" hint="В конце появления плавно гаснут, и ролик можно крутить по кругу. Видео (MP4, WebM, GIF) выгружается в окне «Экспорт»." checked={data.motion?.loop ?? false} onChange={(v) => setMotion({ loop: v })} />
             </>
           ) : null}

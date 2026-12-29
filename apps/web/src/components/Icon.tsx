@@ -1,4 +1,10 @@
 const paths: Record<string,string> = {
+  moveX:"M2 12h20 M7 7l-5 5 5 5 M17 7l5 5-5 5",
+  moveY:"M12 2v20 M7 7l5-5 5 5 M7 17l5 5 5-5",
+  scale:"M4 20 20 4 M4 13v7h7 M13 4h7v7",
+  rotate:"M4 10a8.5 8.5 0 1 1 1 7 M4 4v6h6",
+  opacity:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z M12 3v18 M9 4v16 M6 6v12",
+  duration:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z M12 7v5l4 2",
   brand:"M12 2 2 7.5 12 13 22 7.5Z M2 12l10 5.5L22 12 M2 16.5l10 5.5 10-5.5",
   pipeline:"M9 5H5a2 2 0 0 0-2 2v13h17V7a2 2 0 0 0-2-2h-3 M9 3h6v4H9Z M7 13l3 3 6-6",
   assets:"M3 3h18v18H3Z M3 17l6-6 5 5 3-3 4 4 M17 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0",

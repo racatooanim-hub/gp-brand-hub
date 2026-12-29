@@ -3,6 +3,7 @@
  * размер, цвет (abstract), слой, поворот, прозрачность, отражение.
  * Используют и доп. картинки (ExtrasPanel), и основной объект (FieldsForm).
  */
+import { Icon } from "../components/Icon";
 import { useState } from "react";
 import { useBrand } from "../context";
 import { DECOR_SLOT_TITLES, posToScale, scaleToPos, type DecorColor, type DecorSlot } from "@gp/core";
@@ -10,43 +11,38 @@ import { Seg, Toggle } from "../components/ui";
 import { ColorDots } from "../components/ColorDots";
 import { SlotGrid } from "../components/SlotGrid";
 
-export function Range({ label, value, min, max, step, show, onChange }: { label: string; value: number; min: number; max: number; step: number; show: string; onChange: (v: number) => void }) {
+interface RangeProps {
+  icon: "moveX" | "moveY" | "scale" | "rotate" | "opacity" | "duration";
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  show?: string;
+  onChange: (v: number) => void;
+  reset?: () => void;
+  format?: string;
+}
+
+export function Range({ icon, label, value, min, max, step, show = Math.round(value * 100) + "%", onChange, reset, format }: RangeProps) {
+  const hint = reset ? label + " · Двойной щелчок для сброса" : label;
   return (
-    <div className="ff">
-      <div className="ff-head">
-        <span className="ff-label">{label}</span>
-        <span className="ff-value">{show}</span>
-      </div>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    <div className="adjust-row">
+      <span className="adjust-icon" title={label}>{format ?? <Icon name={icon} />}</span>
+      <input type="range" min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={show}
+        title={hint} onChange={e => onChange(Number(e.target.value))} onDoubleClick={reset} />
+      {reset
+        ? <button type="button" className="adjust-value" title={"Сбросить · " + label} aria-label={"Сбросить · " + label} onClick={reset}>{show}</button>
+        : <span className="adjust-value">{show}</span>}
     </div>
   );
 }
 
 /** Ползунок масштаба на логарифмической шкале: значение по умолчанию (center) стоит посередине. В данных хранится само значение. */
-export function LogRange({ label, value, min, max, center, show, onChange, inline }: { label: string; value: number; min: number; max: number; center: number; show?: string; onChange: (v: number) => void; inline?: boolean }) {
+export function LogRange({ label, value, min, max, center, onChange }: Pick<RangeProps, "label" | "value" | "min" | "max" | "onChange"> & { center: number }) {
   const scale = { min: Math.min(min, center * 0.5), center, max: Math.max(max, center * 2) };
-  const input = (
-    <input type="range" min={0} max={1} step={0.005} value={scaleToPos(value, scale)} onChange={(e) => onChange(posToScale(Number(e.target.value), scale))} onDoubleClick={() => onChange(center)} title="Двойной щелчок: вернуть по умолчанию" />
-  );
-  if (inline) {
-    return (
-      <label className="slider">
-        <span>{label}</span>
-        {input}
-      </label>
-    );
-  }
-  return (
-    <div className="ff">
-      <div className="ff-head">
-        <span className="ff-label">{label}</span>
-        <span className="ff-value">
-          {Math.abs(value - center) > 1e-6 && <button type="button" className="link-btn" onClick={() => onChange(center)}>сбросить</button>} {show}
-        </span>
-      </div>
-      {input}
-    </div>
-  );
+  return <Range icon="scale" label={label} min={0} max={1} step={0.005} value={scaleToPos(value, scale)}
+    show={Math.round(value * 100) + "%"} onChange={pos => onChange(posToScale(pos, scale))} reset={() => onChange(center)} />;
 }
 
 export interface PlaceValue {
@@ -65,8 +61,8 @@ export interface PlaceValue {
 export function FxRows({ v, patch }: { v: PlaceValue; patch: (p: Partial<PlaceValue>) => void }) {
   return (
     <>
-      <Range label="Поворот" value={v.rotate ?? 0} min={-180} max={180} step={1} show={`${v.rotate ?? 0}°`} onChange={(rotate) => patch({ rotate })} />
-      <Range label="Прозрачность" value={v.opacity ?? 1} min={0.1} max={1} step={0.05} show={`${Math.round((v.opacity ?? 1) * 100)}%`} onChange={(opacity) => patch({ opacity })} />
+      <Range icon="rotate" label="Поворот" value={v.rotate ?? 0} min={-180} max={180} step={1} show={`${v.rotate ?? 0}°`} onChange={(rotate) => patch({ rotate })} />
+      <Range icon="opacity" label="Прозрачность" value={v.opacity ?? 1} min={0.1} max={1} step={0.05} show={`${Math.round((v.opacity ?? 1) * 100)}%`} onChange={(opacity) => patch({ opacity })} />
       <Toggle label="Отразить" checked={!!v.flip} onChange={(flip) => patch({ flip })} />
     </>
   );
@@ -82,11 +78,11 @@ export function PlaceRows({ v, patch, showColor, showFront }: { v: PlaceValue; p
         </div>
       ) : (
         <>
-          <Range label="По горизонтали" value={v.x ?? 0.5} min={-0.2} max={1.2} step={0.005} show={`${Math.round((v.x ?? 0.5) * 100)}%`} onChange={(x) => patch({ x })} />
-          <Range label="По вертикали" value={v.y ?? 0.5} min={-0.2} max={1.2} step={0.005} show={`${Math.round((v.y ?? 0.5) * 100)}%`} onChange={(y) => patch({ y })} />
+          <Range icon="moveX" label="По горизонтали" value={v.x ?? 0.5} min={-0.2} max={1.2} step={0.005} show={`${Math.round((v.x ?? 0.5) * 100)}%`} onChange={(x) => patch({ x })} />
+          <Range icon="moveY" label="По вертикали" value={v.y ?? 0.5} min={-0.2} max={1.2} step={0.005} show={`${Math.round((v.y ?? 0.5) * 100)}%`} onChange={(y) => patch({ y })} />
         </>
       )}
-      <LogRange label="Размер" value={v.size ?? 0.6} min={0.05} max={2.5} center={0.6} show={`${Math.round((v.size ?? 0.6) * 100)}%`} onChange={(size) => patch({ size })} />
+      <LogRange label="Размер" value={v.size ?? 0.6} min={0.05} max={2.5} center={0.6} onChange={(size) => patch({ size })} />
       {showColor && <ColorDots value={v.color} onChange={(color) => patch({ color })} />}
       {showFront && <Seg value={v.front ? "front" : "back"} options={[["back", "Под текстом"], ["front", "Поверх всего"]]} onChange={(f) => patch({ front: f === "front" })} />}
       <FxRows v={v} patch={patch} />

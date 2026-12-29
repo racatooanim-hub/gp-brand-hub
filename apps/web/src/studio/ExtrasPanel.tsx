@@ -61,7 +61,7 @@ export function DecorPanel({ template, data, update, assetNames, assetCats }: Pr
                       <SlotGrid value={ov?.slot ?? it.slot} onChange={(slot) => patch(it.id, { slot })} />
                       <div className="xrow-side">
                         {assetCats[it.assetId] === "abstract" && <ColorDots value={ov?.color} onChange={(color) => patch(it.id, { color })} />}
-                        <LogRange label="Размер" value={size} min={0.1} max={2} center={it.size} show={`${Math.round(size * 100)}%`} onChange={(v) => patch(it.id, { size: v })} />
+                        <LogRange label="Размер" value={size} min={0.1} max={2} center={it.size} onChange={(v) => patch(it.id, { size: v })} />
                         {(ov?.slot || ov?.size || ov?.color) && (
                           <button className="btn ghost small" onClick={() => patch(it.id, null)}>
                             Как в наборе

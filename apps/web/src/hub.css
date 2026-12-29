@@ -85,8 +85,6 @@ body :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),texta
 .ff-hint,.ff-value,.fsec-title em {font-size:14px;line-height:1.45}
 .segs {grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 .segs button {font-size:14px;padding:8px 4px;color:var(--c-text-muted)}
-.editor-form .slider {font-size:14px;grid-template-columns:72px minmax(0,1fr)}
-.editor-form .slider input {min-width:0;width:100%}
 .lang-col .short-text {field-sizing:content;min-height:4.2em;line-height:1.45}
 .lang-tag,.lang-top .counter {font-size:13px;letter-spacing:0}
 .lang-tag,.summary.ok {color:var(--lime)}
