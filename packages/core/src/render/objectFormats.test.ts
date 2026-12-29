@@ -40,6 +40,31 @@ describe("объекты по форматам", () => {
     expect(saved.fields.object.place.mode).toBe("free");
   });
 
+  it.each(["slot", "free"] as const)("рисует модель поверх и под текстом на широком формате в режиме %s", mode => {
+    const template = read("templates/service-notice.json");
+    const format = formats.find((f: { id: string }) => f.id === "wide");
+    const img = createCanvas(100, 100);
+    const ctx = img.getContext("2d");
+    ctx.fillStyle = "#ff0000";
+    ctx.fillRect(0, 0, 100, 100);
+    const data = defaultPostData(template);
+    data.fields.title = { ru: "С Новым Годом!", en: "" };
+    data.fields.date = { ru: "*2027*", en: "" };
+    data.highlightStyles = { date: "marker" };
+    data.grainOn = false;
+    for (const front of [false, true]) {
+      const place: AssetRef["place"] = mode === "slot"
+        ? { mode, slot: "br", size: .6 }
+        : { mode, x: .5, y: .7, size: .6 };
+      data.fields.model = changeObject(model, "wide", { place, front });
+      const canvas = createCanvas(format.width, format.height);
+      const output = canvas.getContext("2d");
+      renderPost(output, { createCanvas }, { format, brand, data, template, lang: "ru", images: { cube: img }, assets: {}, logos: {} });
+      const x = mode === "slot" ? format.width - 180 : format.width / 2 + 150;
+      expect([...output.getImageData(x, 500, 1, 1).data]).toEqual([255, 0, 0, 255]);
+    }
+  });
+
   it("сдвигает объект в сторис без изменения других форматов", () => {
     const img = createCanvas(120, 100);
     const c = img.getContext("2d");

@@ -748,7 +748,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   }) : arranged;
 
   // Объекты в place-режиме рисуются слоем картинок поста, а не в раскладке
-  const placedObjects: PlacedObject[] = elements
+  const placedObjects: PlacedObject[] = mapped
     .filter((e): e is Extract<Element, { type: "object" }> => e.type === "object")
     .map((el) => {
       const ref = assetRefOf(data, el.field);

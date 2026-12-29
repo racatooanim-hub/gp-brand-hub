@@ -72,6 +72,7 @@ export function FxRows({ v, patch }: { v: PlaceValue; patch: (p: Partial<PlaceVa
 export function PlaceRows({ v, patch, showColor, showFront }: { v: PlaceValue; patch: (p: Partial<PlaceValue>) => void; showColor?: boolean; showFront?: boolean }) {
   return (
     <>
+      <LogRange label="Размер" value={v.size ?? 0.6} min={0.05} max={2.5} center={0.6} onChange={(size) => patch({ size })} />
       {v.slot ? (
         <div className="xrow-body" title={`${DECOR_SLOT_TITLES[v.slot]}.${showColor ? " Крайние слоты примыкают к краю кадра. Размер считается от короткой стороны." : ""}`}>
           <SlotGrid abstract={!!showColor} value={v.slot} onChange={(slot) => patch({ slot })} />
@@ -82,7 +83,6 @@ export function PlaceRows({ v, patch, showColor, showFront }: { v: PlaceValue; p
           <Range icon="moveY" label="По вертикали" value={v.y ?? 0.5} min={-0.2} max={1.2} step={0.005} show={`${Math.round((v.y ?? 0.5) * 100)}%`} onChange={(y) => patch({ y })} />
         </>
       )}
-      <LogRange label="Размер" value={v.size ?? 0.6} min={0.05} max={2.5} center={0.6} onChange={(size) => patch({ size })} />
       {showColor && <ColorDots value={v.color} onChange={(color) => patch({ color })} />}
       {showFront && <Seg value={v.front ? "front" : "back"} options={[["back", "Под текстом"], ["front", "Поверх всего"]]} onChange={(f) => patch({ front: f === "front" })} />}
       <FxRows v={v} patch={patch} />
