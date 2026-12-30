@@ -1,5 +1,5 @@
 import {afterEach, expect, it, vi} from "vitest";
-import {draftWriter} from "./draftWriter";
+import {afterDraftSave, draftWriter, flushOnLeave} from "./draftWriter";
 import {entryModule} from "../cloud/release";
 
 afterEach(()=>{ vi.useRealTimers(); });
@@ -54,4 +54,21 @@ it("при сбое остаётся несохранённым до успеш�
   await writer.flush();
   expect(write.mock.calls).toEqual([["B"],["B"]]);
   expect(writer.dirty()).toBe(false);
+});
+
+it("ждёт последнюю позицию модели при выходе в студию и повторном открытии", async () => {
+  let finish!: () => void;
+  let stored = "corner";
+  const slow = new Promise<void>(resolve => { finish = resolve; });
+  const writer = draftWriter<string>(async value => { await slow; stored = value; }, vi.fn());
+  writer.init(stored);
+  writer.change("slot");
+  void writer.flush();
+  writer.change("free");
+  flushOnLeave("santa", writer);
+  const list = afterDraftSave(async () => stored);
+  const draft = afterDraftSave(async () => stored, "santa");
+  expect(await afterDraftSave(async () => stored, "other")).toBe("corner");
+  finish();
+  expect(await Promise.all([list, draft])).toEqual(["free", "free"]);
 });

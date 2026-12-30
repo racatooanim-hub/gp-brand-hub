@@ -27,7 +27,10 @@ studio.route("/pipeline", pipeline(() => ({
   },
   list: async () => db.prepare("SELECT data FROM pipeline").all().map(row => JSON.parse(String(row.data))),
   get: async id => JSON.parse(String(db.prepare("SELECT data FROM pipeline WHERE id=?").get(id)?.data ?? "null")),
-  isExample: async id => (drafts.get(id)?.data as {example?: boolean})?.example === true,
+  hasActivePost: async id => {
+    const draft = drafts.get(id);
+    return !!draft && !draft.archivedAt;
+  },
   image: async id => (db.prepare("SELECT image FROM pipeline WHERE id=?").get(id)?.image as Uint8Array | null) ?? null,
   remove: async (id, revision) => {
     const result = db.prepare("DELETE FROM pipeline WHERE id=? AND json_extract(data,'$.revision')=?").run(id, revision);

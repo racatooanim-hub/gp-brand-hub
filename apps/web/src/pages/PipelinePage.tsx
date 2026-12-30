@@ -16,7 +16,7 @@ import "./pipeline.css";
 const stages = [
   ["new", "Заявка", "Прикрепите фото или подготовьте картинку и загрузите её в ассеты."],
   ["ready", "Сборка", "Любой участник может собрать пост в студии в выбранных форматах."],
-  ["done", "Готово", "При завершении можно прикрепить готовый пост из образцов."],
+  ["done", "Готово", "При завершении можно прикрепить пост из студии."],
 ] as const;
 const POST_FORMATS = ["square", "portrait", "story", "wide"];
 
@@ -116,14 +116,34 @@ export function PipelinePage() {
   const [picker, setPicker] = useState<PipelineTask | null>(null);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
-  const owner = useOwnerFilter("pipeline");
-  const examples = drafts.data?.filter(d => d.data.example);
+  const owner = useOwnerFilter();
+  const postOwner = useOwnerFilter();
+  const [query, setQuery] = useState("");
+  function openPicker(task: PipelineTask) {
+    drafts.reload();
+    postOwner.set("all");
+    setQuery("");
+    setPicker(task);
+  }
+  const taskPost = "task_" + picker?.id;
+  const needle = query.trim().toLowerCase();
+  const posts = picker && drafts.data && postOwner.keep(drafts.data, d => d.author)
+    .filter(d => {
+      if (d.archivedAt) return false;
+      if (!needle) return true;
+      const template = templates.data?.find(t => t.id === d.templateId);
+      return [d.name, template?.title, template && postTitle(template, d.data), d.author,
+        d.author && profileOf(d.author).name].some(value => value?.toLowerCase().includes(needle));
+    })
+    .sort((a, b) => Number(b.id === taskPost) - Number(a.id === taskPost));
   const sample = (id: string, size = 86) => {
     const draft = drafts.data?.find(d => d.id === id);
     const template = templates.data?.find(t => t.id === draft?.templateId);
-    if (!draft || !template) return drafts.data && templates.data ? "Образец недоступен" : "Загрузка…";
+    if (!draft) return drafts.data ? "Пост недоступен" : "Загрузка…";
+    if (!template) return draft.name || draft.templateId;
     return <><PostThumb assets={assets} template={template} data={draft.data} logos={logos} ready={ready} size={size} />
-      <span><strong>{template.title}</strong><br />{draft.name || postTitle(template, draft.data)}</span></>;
+      <span><strong>{template.title}</strong><br />{draft.name || postTitle(template, draft.data)}
+        <br /><small>{draft.author ? profileOf(draft.author).name : "Без автора"}{draft.data.example && " · Образец"}{draft.id === taskPost && " · Из этой задачи"}</small></span></>;
   };
   const [deleting,setDeleting] = useState<PipelineTask | null>(null);
   async function remove(task: PipelineTask) {
@@ -221,14 +241,14 @@ export function PipelinePage() {
               <div className="task-actions">
                 {id === "new" && <button className="btn primary" disabled={busy} onClick={() => save(task, "ready")}>Картинка готова</button>}
                 {id === "ready" && (exists
-                  ? <button className="btn primary" disabled={busy} onClick={() => { drafts.reload(); setPicker(task); }}>Завершить</button>
+                  ? <button className="btn primary" disabled={busy} onClick={() => { openPicker(task); }}>Завершить</button>
                   : <TaskLink task={task} templates={available} reload={tasks.reload} exists={false} className="btn primary" />)}
-                {id === "done" && <button className="btn primary" disabled={busy} onClick={() => { drafts.reload(); setPicker(task); }}>{task.example ? "Изменить образец" : "Образец"}</button>}
+                {id === "done" && <button className="btn primary" disabled={busy} onClick={() => { openPicker(task); }}>{task.example ? "Заменить пост" : "Прикрепить пост"}</button>}
                 <Menu label="Действия с задачей">{close => <>
                   <StudioItem task={task} templates={available} reload={tasks.reload} exists={exists} close={close} />
                   <a role="menuitem" href="#/assets" onClick={close}>Ассеты</a>
                   {task.attachment && <a role="menuitem" download={task.attachment.name} href={"/api/pipeline/" + task.id + "/image"} onClick={close}>Скачать картинку</a>}
-                  {id === "ready" && !exists && <button role="menuitem" disabled={busy} onClick={() => { close(); drafts.reload(); setPicker(task); }}>Завершить</button>}
+                  {id === "ready" && !exists && <button role="menuitem" disabled={busy} onClick={() => { close(); openPicker(task); }}>Завершить</button>}
                   {me && <button role="menuitem" disabled={busy} onClick={() => { close(); void patch(task, { assignee: mine ? null : me.login }); }}>{mine ? "Снять назначение" : "Назначить на меня"}</button>}
                   {!mine && task.assignee && <button role="menuitem" disabled={busy} onClick={() => { close(); void patch(task, { assignee: null }); }}>Снять назначение</button>}
                   <label className="task-menu-field"><span>Срок</span>
@@ -307,14 +327,18 @@ export function PipelinePage() {
       </footer>
     </dialog>}
     {picker && <dialog className="pipeline-picker" ref={el => { if (el && !el.open) el.showModal(); }} onCancel={() => setPicker(null)}>
-      <h2>{picker.stage === "done" ? "Образец поста" : "Завершить задачу"}</h2>
-      <p>Выберите готовый пост из образцов студии.</p>
-      <div>{examples?.map(d => <button key={d.id} className="pipeline-sample" disabled={busy} onClick={() => save(picker, "done", d.id)}>{sample(d.id)}</button>)}
-        {!examples?.length && <p>{drafts.error || (examples ? "В студии пока нет образцов." : "Загрузка…")}</p>}
+      <h2>{picker.stage === "done" ? "Пост задачи" : "Завершить задачу"}</h2>
+      <p>Выберите пост из черновиков или образцов.</p>
+      <section className="row wrap post-filters">
+        <OwnerSeg mode={postOwner.mode} onChange={postOwner.set} label="Посты для задачи" />
+        <input type="search" aria-label="Поиск поста" placeholder="Название или автор" value={query} onChange={e => setQuery(e.target.value)} />
+      </section>
+      <div key={postOwner.mode + query}>{posts?.map(d => <button key={d.id} className="pipeline-sample" disabled={busy} onClick={() => save(picker, "done", d.id)}>{sample(d.id)}</button>)}
+        {!posts?.length && <p>{drafts.error || (!posts ? "Загрузка…" : needle ? "Посты не найдены." : postOwner.mode === "mine" ? "У вас пока нет постов." : "В студии пока нет постов.")}</p>}
       </div>
       <footer className="row wrap">
         <button className="btn" onClick={() => setPicker(null)}>Отмена</button>
-        {(picker.stage !== "done" || picker.example) && <button className="btn primary" disabled={busy} onClick={() => save(picker, "done")}>{picker.example ? "Убрать образец" : "Завершить без образца"}</button>}
+        {(picker.stage !== "done" || picker.example) && <button className="btn primary" disabled={busy} onClick={() => save(picker, "done")}>{picker.example ? "Открепить пост" : "Завершить без поста"}</button>}
       </footer>
     </dialog>}
   </div>;

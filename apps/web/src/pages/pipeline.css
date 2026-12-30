@@ -83,6 +83,9 @@ html[data-theme="light"] .task-menu-field input{color-scheme:light}
 .pipeline textarea:focus{outline:2px solid var(--lime-fill);outline-offset:1px}
 .pipeline-picker,.feed-dialog{color:var(--c-text);background:var(--c-bg,#161a14);border:1px solid var(--line);border-radius:20px;padding:24px;width:min(560px,94vw);margin:auto}
 .pipeline-picker::backdrop,.feed-dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}
+.pipeline-picker .post-filters{margin-bottom:14px;gap:12px}
+.pipeline-picker .post-filters input{flex:1;min-width:170px}
+.pipeline-sample small{color:var(--c-text-muted)}
 .pipeline-picker>div{max-height:52vh;overflow:auto}
 .pipeline-picker footer{margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .pipeline-picker h2,.pipeline-picker h3{margin:0 0 8px;font-size:20px}

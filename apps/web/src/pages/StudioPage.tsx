@@ -125,7 +125,7 @@ function StudioHome() {
   const [exportsClosed, toggleExports] = useCollapsed("exports");
   const [view, setView] = useStored<"active" | "archive">("gp.drafts.view", "active");
   const [q, setQ] = useStored<string>("gp.drafts.q", "");
-  const [fAuthor, setFAuthor] = useStored<string>("gp.drafts.author", "");
+  const [fAuthor, setFAuthor] = useState("");
   const [fTpl, setFTpl] = useStored<string>("gp.drafts.tpl", "");
   const [archivedNow, setArchivedNow] = useState<DraftDto | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -145,7 +145,7 @@ function StudioHome() {
     }
   }
 
-  const owner = useOwnerFilter("studio");
+  const owner = useOwnerFilter();
   const { keep } = owner;
   const mineOnly = owner.mode === "mine";
   const active = keep(tasks.data?.filter(t => t.stage !== "done") ?? [], t => t.createdBy);
@@ -266,7 +266,7 @@ function StudioHome() {
       </div>
 
       {error && <p className="form-error">{error}</p>}
-      {!STATIC && <div className="owner-bar"><OwnerSeg mode={owner.mode} onChange={owner.set} label="Задачи, образцы и черновики" /></div>}
+      {!STATIC && <div className="owner-bar"><OwnerSeg mode={owner.mode} onChange={mode => { setFAuthor(""); owner.set(mode); }} label="Задачи, образцы и черновики" /></div>}
       {active.length > 0 && <section className="studio-tasks">
         <h3><a href="#/pipeline">Задачи · {active.length}</a></h3>
         <div>{active.map(task => <article key={task.id}>
@@ -320,7 +320,7 @@ function StudioHome() {
               ))}
             </div>
             <input className="draft-search" type="search" placeholder="Поиск по названию и тексту" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Поиск по черновикам" />
-            {!STATIC && <AuthorFilter authors={authors} value={fAuthor} onChange={setFAuthor} />}
+            {!STATIC && !mineOnly && <AuthorFilter authors={authors} value={fAuthor} onChange={setFAuthor} />}
             <select value={fTpl} onChange={(e) => setFTpl(e.target.value)} aria-label="Фильтр по типу поста" title="Тип поста">
               <option value="">Все типы</option>
               {tplOptions.map(([id, title]) => <option key={id} value={id}>{title}</option>)}

@@ -28,7 +28,10 @@ studio.route("/pipeline", pipeline<Env>(env => ({
   },
   list: () => listDocs<PipelineTask>(env, "pipeline"),
   get: id => getDoc<PipelineTask>(env, "pipeline", id),
-  isExample: async id => (await getDoc<{data:{example?:boolean}}>(env, "draft", id))?.data?.example === true,
+  hasActivePost: async id => {
+    const draft = await getDoc<DraftRow>(env, "draft", id);
+    return !!draft && !draft.archivedAt;
+  },
   image: async id => (await fileStore.get(env, "pipeline/"+id+"/image"))?.bytes ?? null,
   remove: async (id, revision) => {
     const key = "pipeline/"+id+"/image";
@@ -71,7 +74,7 @@ interface DraftRow {
 }
 
 const listDrafts = async (env: Env) =>
-  (await listDocs<DraftRow>(env, "draft")).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 200);
+  (await listDocs<DraftRow>(env, "draft")).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
 
 interface LikeDoc {
   login: string;

@@ -46,3 +46,20 @@ export function draftWriter<T>(write: (value: T) => Promise<unknown>, onState: (
     }
   };
 }
+
+const leaving = new Map<string, Promise<void>>();
+
+export function flushOnLeave(id: string, writer: { flush(): Promise<void> | undefined }) {
+  const pending = writer.flush();
+  if (!pending) return;
+  leaving.set(id, pending);
+  void pending.finally(() => {
+    if (leaving.get(id) === pending) leaving.delete(id);
+  });
+}
+
+export async function afterDraftSave<T>(read: () => Promise<T>, id?: string): Promise<T> {
+  if (id) await leaving.get(id);
+  else await Promise.all(leaving.values());
+  return read();
+}

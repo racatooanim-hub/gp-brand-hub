@@ -1,3 +1,4 @@
+import { afterDraftSave } from "./studio/draftWriter";
 import { backgroundFile, type PostData as BackgroundPost } from "@gp/core";
 import type { AssetMeta, BrandTokens, DecorItem, FormatItem, MotionConfig } from "@gp/core";
 import { STATIC, staticAssetFile } from "./static/mock";
@@ -144,8 +145,8 @@ export const fetchTemplate = (id: string) => api<Template>(`/api/templates/${id}
 export const saveTemplate = (t: Template) => api<Template>(`/api/templates/${t.id}`, json("PUT", t));
 export const duplicateTemplate = (id: string, body: { id?: string; title?: string } = {}) => api<Template>(`/api/templates/${id}/duplicate`, json("POST", body));
 export const reorderTemplates = (ids: string[]) => api<{ ok: boolean }>("/api/templates/order", json("POST", { ids }));
-export const fetchDrafts = () => api<DraftDto[]>("/api/drafts");
-export const fetchDraft = (id: string) => api<DraftDto>(`/api/drafts/${id}`);
+export const fetchDrafts = () => afterDraftSave(() => api<DraftDto[]>("/api/drafts"));
+export const fetchDraft = (id: string) => afterDraftSave(() => api<DraftDto>(`/api/drafts/${id}`), id);
 export const fetchExports = () => api<ExportDto[]>("/api/exports");
 export const createDraft = (templateId: string, data: PostData, name = "") =>
   api<DraftDto>("/api/drafts", json("POST", { templateId, data, name }));

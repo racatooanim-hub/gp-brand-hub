@@ -43,14 +43,22 @@ const varsBlock = (sel: string, v: Record<string, string>) => `${sel}{${Object.e
 export function useBrandTheme(tokens: BrandTokens | undefined) {
   useLayoutEffect(() => {
     if (!tokens) return;
-    const v = { ...tokensToCssVars(tokens), "--well": "rgba(0,0,0,.35)", "--well-2": "rgba(0,0,0,.24)" };
+    const brand = tokensToCssVars(tokens);
+    const typography = {
+      "--font-text": brand["--font-text"],
+      "--font-display": brand["--font-text"],
+      "--font-mono": brand["--font-text"],
+      "--tracking": brand["--tracking"],
+      "--line-height": brand["--line-height"],
+    };
+    const v = { ...brand, ...typography, "--well": "rgba(0,0,0,.35)", "--well-2": "rgba(0,0,0,.24)" };
     let vars = document.getElementById("brand-vars") as HTMLStyleElement | null;
     if (!vars) {
       vars = document.createElement("style");
       vars.id = "brand-vars";
       document.head.appendChild(vars);
     }
-    const css = varsBlock("html:not([data-theme='light'])", v) + varsBlock("html[data-theme='light']", lightVars(tokens));
+    const css = varsBlock("html:not([data-theme='light'])", v) + varsBlock("html[data-theme='light']", { ...typography, ...lightVars(tokens) });
     if (vars.textContent !== css) vars.textContent = css;
 
     let style = document.getElementById("brand-fonts") as HTMLStyleElement | null;

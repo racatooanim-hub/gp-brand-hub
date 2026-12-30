@@ -17,7 +17,7 @@ it("заявка проходит сборку, сверяет образец и
     },
     list: async () => [...rows.values()],
     get: async id => rows.get(id) ?? null,
-    isExample: async id => id === "sample",
+    hasActivePost: async id => id === "sample" || id === "draft",
     image: async id => files.get(id) ?? null,
     remove: async (id, revision) => {
       if (rows.get(id)?.revision !== revision) return false;
@@ -45,7 +45,7 @@ it("заявка проходит сборку, сверяет образец и
   expect(await (await app.request("/"+id+"/draft",{method:"POST"})).json()).toEqual({id:"task_"+id});
   expect((await send({revision:1,stage:"ready"},id)).status).toBe(200);
   expect((await send({revision:1,stage:"done"},id)).status).toBe(409);
-  expect((await send({revision:2,stage:"done",example:"draft"},id)).status).toBe(400);
+  expect((await send({revision:2,stage:"done",example:"missing"},id)).status).toBe(400);
   expect((await send({revision:2,stage:"done",example:"sample"},id)).status).toBe(200);
   expect(await (await app.request("/")).json()).toMatchObject([{text:"Новый пост",stage:"done",example:"sample"}]);
   expect(rows.get(id)).toMatchObject({formats:["square","wide"],attachment:{name:"test.png",mime:"image/png"}});
@@ -53,7 +53,7 @@ it("заявка проходит сборку, сверяет образец и
   expect(image.headers.get("Content-Type")).toBe("image/png");
   expect(new Uint8Array(await image.arrayBuffer())).toEqual(bytes);
   expect(await (await send({revision:3,stage:"ready"},id)).json()).toMatchObject({stage:"ready",example:null});
-  expect((await send({revision:4,stage:"done"},id)).status).toBe(200);
+  expect(await (await send({revision:4,stage:"done",example:"draft"},id)).json()).toMatchObject({stage:"done",example:"draft"});
   const remove = (revision:number) => app.request("/"+id+"?revision="+revision,{method:"DELETE"});
   expect((await remove(4)).status).toBe(409);
   expect(files.has(id)).toBe(true);
@@ -72,7 +72,7 @@ it("заявка помнит автора и того, кто её заверш
     openDraft: async (_id,_t,_n,_d,author) => { drafts.push(author); },
     list: async () => [...rows.values()],
     get: async id => rows.get(id) ?? null,
-    isExample: async () => false,
+    hasActivePost: async () => false,
     image: async () => null,
     remove: async () => true,
     save: async task => { rows.set(task.id, task); return true; },
@@ -102,7 +102,7 @@ it("исполнитель и срок ставятся и снимаются с
     openDraft: async () => {},
     list: async () => [...rows.values()],
     get: async id => rows.get(id) ?? null,
-    isExample: async () => false,
+    hasActivePost: async () => false,
     image: async () => null,
     remove: async () => true,
     save: async (task, previous) => {

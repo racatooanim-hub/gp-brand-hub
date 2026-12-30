@@ -5,11 +5,15 @@ body {
   margin: 0;
   background: var(--c-bg, #000);
   color: var(--c-text, #fff);
-  font-family: var(--font-text, system-ui, sans-serif);
+  font-family: var(--font-text, Roboto, system-ui, sans-serif);
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
 }
+button, input, select, textarea, pre, code, kbd, samp { font-family: inherit; }
+em, i, cite, address { font-style: normal; }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: var(--tracking); line-height: var(--line-height); margin: 0; }
 h1 { font-size: 48px; font-weight: 900; }
 h2 { font-size: 32px; font-weight: 900; }

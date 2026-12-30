@@ -938,7 +938,15 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
   const isTall = layoutClassOf(format) === "tall";
   // Прямоугольник стека + фактический низ отрисованного текста (probe-замер, как у карточки fit=content)
   const stackRects: { r: Rect; bottom: number }[] = [];
-  if (vertical && !badges && elements.some(e => (e.type === "object" || e.type === "image") && !e.parent && e.storyFill !== false && !assetRefOf(data,e.field)?.place)) {
+  const centeredModel = elements.find(e => {
+    if (e.type !== "object" || e.parent || e.photoField || e.storyFill === false || !template.solidBg ||
+        fieldDef(e.field)?.category !== "3d" || (H > W && !vertical) || rightDates) return false;
+    const ref = assetRefOf(data, e.field);
+    if (!ref?.assetId || ref.place) return false;
+    return !elements.some(other => other !== e && other.type === "object" && !other.parent && assetRefOf(data, other.field)?.assetId);
+  });
+  const packSquare = centeredModel && W === H && data.dateLayout !== "template";
+  if ((vertical || packSquare) && !badges && elements.some(e => (e.type === "object" || e.type === "image") && !e.parent && e.storyFill !== false && !assetRefOf(data,e.field)?.place)) {
     const stacks = elements.filter((e): e is Extract<Element,{type:"stack"}> => e.type==="stack" && !e.parent && e.valign==="top")
       .sort((a,b)=>a.box.y-b.box.y);
     let cursor = safe.y;
@@ -1000,30 +1008,37 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
       it.enabled !== false && data.decor?.[it.id]?.on !== false && lowerSlot(data.decor?.[it.id]?.slot ?? it.slot))) ||
     placedObjects.some(({ ref }) => ref.place?.mode === "slot" && lowerSlot(ref.place.slot) && ref.assetId && input.assets[ref.assetId]?.category === "abstract")
   );
-  const autoVertical = (el: Extract<Element, {type:"object"|"image"}>, ref: AssetRef | null | undefined) => {
-    if (!vertical || el.parent || el.storyFill === false || el.box.h >= 0.98 || ref?.place) return null;
+  const autoFit = (el: Extract<Element, {type:"object"|"image"}>, ref: AssetRef | null | undefined) => {
+    const centered = el === centeredModel;
+    if ((!vertical && !centered) || el.parent || el.storyFill === false || el.box.h >= 0.98 || ref?.place) return null;
     const original = place(el.box, el.abs ? full : safe);
     let top = safe.y, end = safe.y + safe.h;
-    const gap = Math.max(logoGap, W * 0.04);
+    const gap = Math.max(logoGap, Math.min(W, H) * 0.04);
+    const beside = centered && W > H && el.box.y < 0.4;
+    let left = safe.x, right = safe.x + safe.w;
     let hasText = false;
     for (const e of elements) {
       if (e.type !== "stack" || e.parent) continue;
       const t = stackExtent(e);
       if (!t.total) continue;
       hasText = true;
-      if (e.valign === "bottom" || t.r.y > original.y + original.h * 0.7)
+      if (beside) {
+        if (t.r.x + t.r.w / 2 < original.x + original.w / 2) left = Math.max(left, t.r.x + t.r.w + gap);
+        else right = Math.min(right, t.r.x - gap);
+      } else if (e.valign === "bottom" || (!centered && t.r.y > original.y + original.h * 0.7))
         end = Math.min(end, t.top - gap);
       else top = Math.max(top, t.top + t.total + gap);
     }
-    if (!hasText) return null;
+    if (!hasText || right - left < gap) return null;
+    if (centered && el.type === "object" && el.box.y >= 0.4 && (W > H || (W === H && el.anchor === "center"))) top = Math.max(top, original.y);
     const logo = badges?.rect ?? slotRect;
-    if (logo) {
+    if (logo && logo.x < right + gap && logo.x + logo.w > left - gap) {
       if (lowBadges || (slotRect && corner.startsWith("b")) || bottomTitle) end = Math.min(end, logo.y - gap);
       else top = Math.max(top, logo.y + logo.h + gap);
     }
     if (bottomDecor) end = Math.min(end, H - W * 0.24);
     if (end - top < gap) return null;
-    return { x: safe.x, y: top, w: safe.w, h: end - top };
+    return { x: left, y: top, w: right - left, h: end - top };
   };
   const storyFillRect = (r: Rect, anchor: "center" | "bottom" | "bottom-right" | undefined): Rect => {
     // Верх — фактический нижний край текста самого низкого блока выше объекта (+ зазор), низ — край холста
@@ -1091,7 +1106,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         const r0 = el.abs || (badges && !el.parent) ? visualRect(place(el.box, el.abs ? full : safe)) : place(el.box, baseFor(el.parent));
         // Парение: покачивание вверх-вниз; в сторис объект заполняет свободное место под заголовком
         let r = ms?.float != null ? { ...r0, y: r0.y + ms.float * r0.h * 0.035 } : r0;
-        const fitted = autoVertical(el, ref);
+        const fitted = autoFit(el, ref);
         if (fitted) r = ms?.float ? { ...fitted, y: fitted.y + ms.float * fitted.h * 0.025 } : fitted;
         else if (isTall && !(badges && bottomTitle) && el.storyFill !== false && !el.parent) r = lowBadges ? visualRect(storyFillRect(r0, el.anchor), true) : storyFillRect(r, el.anchor);
         let img = ref?.assetId ? input.images[ref.assetId] : undefined;
@@ -1258,7 +1273,7 @@ export function renderPost(ctx: Ctx, env: RenderEnv, input: RenderInput): Render
         let r = el.abs || (badges && !el.parent) ? visualRect(place(el.box, el.abs ? full : safe)) : place(el.box, baseFor(el.parent));
         const ref = assetRefOf(data, el.field);
         const img = ref?.assetId ? input.images[ref.assetId] : undefined;
-        const fitted = autoVertical(el,ref);
+        const fitted = autoFit(el,ref);
         // Сторис: картинка заполняет безопасную зону по ширине и тянется вверх до заголовка
         if (fitted) {
           r = fitted;

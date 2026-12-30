@@ -86,7 +86,7 @@ function toDraft(r: any): DraftRow {
 
 export const drafts = {
   list(): DraftRow[] {
-    return db.prepare("SELECT * FROM drafts ORDER BY updated_at DESC LIMIT 200").all().map(toDraft);
+    return db.prepare("SELECT * FROM drafts ORDER BY updated_at DESC").all().map(toDraft);
   },
   get(id: string): DraftRow | null {
     const r = db.prepare("SELECT * FROM drafts WHERE id = ?").get(id);

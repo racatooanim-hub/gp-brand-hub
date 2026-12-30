@@ -1,5 +1,5 @@
 import { ReleaseNotice } from "../cloud/ReleaseNotice";
-import { draftWriter, type SaveState } from "../studio/draftWriter";
+import { draftWriter, flushOnLeave, type SaveState } from "../studio/draftWriter";
 import { Icon } from "../components/Icon";
 import { TaskBrief } from "../studio/TaskBrief";
 import { FeedPreview } from "../studio/FeedPreview";
@@ -120,9 +120,9 @@ export function StudioEditor({ draftId }: { draftId: string }) {
     window.addEventListener("beforeunload", guard);
     return () => {
       window.removeEventListener("beforeunload", guard);
-      if (loaded.current) void writer.flush();
+      if (loaded.current) flushOnLeave(draftId, writer);
     };
-  }, [writer]);
+  }, [draftId, writer]);
 
   // ── Форматы шаблона ──
   const allFormats = useMemo(
@@ -305,7 +305,15 @@ export function StudioEditor({ draftId }: { draftId: string }) {
       <ReleaseNotice status={status} busy={showExport || !!copying} retry={writer.flush} />
       {task && !taskError && <TaskBrief task={task} templates={allTemplates ?? []} />}
       <div className="editor-bar">
-        <a className="btn ghost" href="#/studio">← Студия</a>
+        <a className="btn ghost" href="#/studio" onClick={async e => {
+          if (!writer.dirty() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          const route = location.hash;
+          await writer.flush();
+          if (route !== location.hash) return;
+          if (!writer.dirty()) location.hash = "#/studio";
+          else if (loaded.current) toast("Не удалось сохранить последние правки. Повторите сохранение.", "error");
+        }}>← Студия</a>
         <input className="name-input" value={name} placeholder={title} onChange={(e) => setName(e.target.value)} aria-label="Название поста" />
         {!STATIC && <span className="editor-author"><small>автор</small><AuthorChip login={author} /></span>}
         <select value={template.id} onChange={(e) => switchTemplate(e.target.value)} aria-label="Шаблон">

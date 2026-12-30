@@ -97,12 +97,20 @@ export function useObjectFormats(formatIds: string[]) {
     const active = formats.find(f => f.id === selected[key]);
     const id = active?.id ?? "";
     const choose = (value: string) => select(prev => ({ ...prev, [key]: value }));
+    const shared = formats.filter(f => !overrides?.[f.id]);
     const controls = (
-      <div className="chips" role="group" aria-label="Объект по форматам">
-        <button type="button" className={!id ? "chip on" : "chip"} aria-pressed={!id} onClick={() => choose("")}>Общий</button>
-        {formats.map(f => <button key={f.id} type="button" className={id === f.id ? "chip on" : "chip"}
-          aria-pressed={id === f.id} onClick={() => choose(f.id)}>{f.title}{overrides?.[f.id] != null && <i className="chip-dot" />}</button>)}
-      </div>
+      <>
+        <div className="chips" role="group" aria-label="Объект по форматам">
+          <button type="button" className={!id ? "chip on" : "chip"} aria-pressed={!id} onClick={() => choose("")}>Общий</button>
+          {formats.map(f => <button key={f.id} type="button" className={id === f.id ? "chip on" : "chip"}
+            aria-pressed={id === f.id} onClick={() => choose(f.id)}>{f.title}{overrides?.[f.id] != null && <i className="chip-dot" />}</button>)}
+        </div>
+        {!active && shared.length < formats.length && (
+          <span className="ff-hint">{shared.length
+            ? "Общие настройки применятся здесь — " + shared.map(f => f.title).join(", ")
+            : "У всех форматов свои настройки. Выберите формат для правки."}</span>
+        )}
+      </>
     );
     const resetButton = active && overrides?.[id] != null && (
       <button type="button" className="btn ghost small" onClick={() => reset(id)}>Вернуть общие настройки · {active.title}</button>

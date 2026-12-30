@@ -40,9 +40,9 @@ describe("объекты по форматам", () => {
     expect(saved.fields.object.place.mode).toBe("free");
   });
 
-  it.each(["slot", "free"] as const)("рисует модель поверх и под текстом на широком формате в режиме %s", mode => {
+  it.each([["wide", "slot"], ["wide", "free"], ["square", "free"]] as const)("рисует модель поверх и под текстом · %s · %s", (id, mode) => {
     const template = read("templates/service-notice.json");
-    const format = formats.find((f: { id: string }) => f.id === "wide");
+    const format = formats.find((f: { id: string }) => f.id === id);
     const img = createCanvas(100, 100);
     const ctx = img.getContext("2d");
     ctx.fillStyle = "#ff0000";
@@ -56,12 +56,56 @@ describe("объекты по форматам", () => {
       const place: AssetRef["place"] = mode === "slot"
         ? { mode, slot: "br", size: .6 }
         : { mode, x: .5, y: .7, size: .6 };
-      data.fields.model = changeObject(model, "wide", { place, front });
+      data.fields.model = changeObject(model, id, { place, front });
+      const saved = JSON.parse(JSON.stringify(data));
       const canvas = createCanvas(format.width, format.height);
       const output = canvas.getContext("2d");
-      renderPost(output, { createCanvas }, { format, brand, data, template, lang: "ru", images: { cube: img }, assets: {}, logos: {} });
+      renderPost(output, { createCanvas }, { format, brand, data: saved, template, lang: "ru", images: { cube: img }, assets: {}, logos: {} });
       const x = mode === "slot" ? format.width - 180 : format.width / 2 + 150;
-      expect([...output.getImageData(x, 500, 1, 1).data]).toEqual([255, 0, 0, 255]);
+      expect([...output.getImageData(x, Math.round(format.height * .7), 1, 1).data]).toEqual([255, 0, 0, 255]);
+    }
+  });
+
+  it.each(["square", "portrait", "story", "wide"])("вписывает цельную модель в свободное место · %s", id => {
+    const template = read("templates/service-notice.json");
+    const format = formats.find((f: { id: string }) => f.id === id);
+    const img = createCanvas(120, 120);
+    const ctx = img.getContext("2d");
+    ctx.fillStyle = "#ff0000";
+    ctx.fillRect(0, 0, 120, 120);
+    const data = defaultPostData(template);
+    data.fields.date = { ru: "*2027*", en: "" };
+    data.highlightStyles = { date: "marker" };
+    data.grainOn = false;
+    const { width, height, safe } = format;
+    function bounds(title: string, dx = 0) {
+      data.fields.title = { ru: title, en: "" };
+      data.fields.model = { ...model, dx };
+      const canvas = createCanvas(width, height);
+      renderPost(canvas.getContext("2d"), { createCanvas }, { format, brand, data, template, lang: "ru", images: { cube: img }, assets: {}, logos: {} });
+      const pixels = canvas.getContext("2d").getImageData(0, 0, width, height).data;
+      let left = width, right = 0, top = height, bottom = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] !== 255 || pixels[i + 1] !== 0 || pixels[i + 2] !== 0) continue;
+        const x = (i / 4) % width, y = Math.floor(i / 4 / width);
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+      return { x: (left + right + 1) / 2, top, bottom, right };
+    }
+    const box = bounds("С Новым Годом!");
+    expect(box.bottom - box.top).toBeGreaterThan(height * .25);
+    expect(box.bottom).toBeLessThanOrEqual(height - safe.bottom);
+    expect(box.right).toBeLessThanOrEqual(width - safe.right);
+    if (id === "wide") {
+      expect(box.x).toBeGreaterThan(width * .65);
+    } else {
+      expect(box.x).toBeCloseTo(width / 2, 0);
+      expect(box.top).toBeGreaterThan(safe.top + 180);
+      expect(bounds("С Новым\nГодом!").top).toBeGreaterThan(box.top);
+      expect(bounds("С Новым Годом!", .01).x - box.x).toBeLessThan(20);
     }
   });
 

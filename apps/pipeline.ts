@@ -6,7 +6,7 @@ type Store = {
   openDraft(id: string, templateId: string, name: string, data: PostData, author: string): Promise<void>;
   list(): Promise<PipelineTask[]>;
   get(id: string): Promise<PipelineTask | null>;
-  isExample(id: string): Promise<boolean>;
+  hasActivePost(id: string): Promise<boolean>;
   image(id: string): Promise<Uint8Array | null>;
   remove(id: string, revision: number): Promise<boolean>;
   save(task: PipelineTask, previous?: number, image?: Uint8Array): Promise<boolean>;
@@ -90,8 +90,8 @@ export function pipeline<E extends object>(store: (env: E) => Store) {
     if (body?.stage === undefined) body = { ...body, stage: task.stage, example: task.example };
     if (!["new", "ready", "done"].includes(body?.stage)) return c.json({error:"Выберите этап"}, 400);
     const example = body.stage === "done" ? body.example ?? null : null;
-    if (example !== null && (typeof example !== "string" || !await db.isExample(example))) {
-      return c.json({error:"Выберите пост из образцов"}, 400);
+    if (example !== null && example !== task.example && (typeof example !== "string" || !await db.hasActivePost(example))) {
+      return c.json({error:"Выберите доступный пост вне архива"}, 400);
     }
     const next: PipelineTask = { ...task, stage: body.stage, example, revision: task.revision + 1 };
     if (body.stage === "done" && task.stage !== "done" && author(c)) next.completedBy = author(c);
